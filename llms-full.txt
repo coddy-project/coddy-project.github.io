@@ -5179,6 +5179,8 @@ After **`--reasoning `** (or **`-r`**) the list holds **`default`** and the leve
 
 ## Transcript message types
 
+Each message is an article named "Your message" or "Agent reply". A screen reader uses its name to distinguish prompts and replies in the transcript. The message names do not appear in the heading list. Markdown headings inside replies remain there at their original levels.
+
 ![A thinking block expanded above the answer](../assets/thinking-block-open-dark-1280.png)
 
 *A thinking block expanded above the answer*
@@ -5594,9 +5596,9 @@ what opened the window; whatever the dock showed stays under it, on a phone or a
 tablet too, and a click beside the window closes it the same way. Reopened, the window
 shows the files it had open, each at its line, and the address names the one on show.
 
-A path an answer names opens the same way. Written as inline code (`internal/foo.go:12`), as the target of a link or in the prose (internal/foo.go), it becomes a link once the server says it is a file of the chat's workspace (**`POST /coddy/sessions/{id}/workspace/stat`**). The link opens the file in a tab, on the line when the path names one (`:12`, `#L12`), and its address is the window's own, so a middle click opens the file in a new browser tab. A path in prose needs a folder and an extension, since prose is full of words with a slash; inline code may be a name alone (`README.md`, `Makefile`). A folder, a path outside the workspace, a name the workspace does not have and every path of an answer still arriving stay as they were, and such inline code still copies itself on a click. Paths are asked about only in a chat; the documentation and a canvas card show them as text.
+A path an answer names opens the same way. Written as inline code (`internal/foo.go:12`), as the target of a link or in the prose (internal/foo.go), it becomes a link once the server says it is a file of the chat's workspace (**`POST /coddy/sessions/{id}/workspace/stat`**). The link opens the file in a tab, on the line when the path names one (`:12`, `#L12`), and its address is the window's own, so a middle click opens the file in a new browser tab. A path in prose needs a folder and an extension, since prose is full of words with a slash; inline code may be a name alone (`README.md`, `Makefile`). A folder, a path outside the workspace, a name the workspace does not have and every path of an answer still arriving keep their original form. Inline code stays ordinary text. Select inline-code text and use the browser's normal copy command to copy it. Paths are asked about only in a chat; the documentation and a canvas card show them as text.
 
-Inline code in an answer stays readable as part of the sentence. A screen reader names the command itself rather than a generic copy action, while the tooltip and accessible description say what activating it does. A click, Enter or Space copies it. A fenced code block has a separate copy button.
+Inline code in an answer is ordinary text inside the sentence, not a separate copy control. A screen reader encounters it in the sentence, and copying uses normal text selection. A fenced code block has a separate copy button.
 
 ![An answer whose paths are links to the Files window: a path in inline code with a line, a path in the prose and a link](../assets/web-ui/answer-file-links-dark-1280.png)
 
@@ -6656,7 +6658,7 @@ or the relay's mount.
 
 A row wider than the transcript scrolls the whole page sideways on the stacked shell, and whether a row fits is a layout fact jsdom cannot answer. **`external/ui/scripts/phone-overflow-check.mjs`** measures it in a real engine at the verification widths of the grid (**360**, **375**, **393**, **430**, **599**, **600**, **834**, **1199**, **1280px**) in both shipped languages, after the fonts have loaded and the rows' animations have ended: the page must not scroll sideways, nothing may stick out of **`.messages-inner`** except inside a box the reader can scroll sideways (a table, a code block; a box that only clips excuses nothing), every tool row keeps its duration inside the row and its target, marker and duration on one line, no target is narrower than its first 24px, the line range of a **`read`** of part of a file is shown whole however long its path, and the rows with a short label keep one line at every width. It exits non-zero on any of them.
 
-The script ends with one check that is not about width. On an emulated iPhone it takes **`navigator.clipboard`** away from the page, as a page served over plain HTTP from another machine lacks it, and taps the copy control of the code block, of the inline code and of the user message. The page starts scrolled and the control starts focused. A tap at the centre of each control has to reach the control itself. The check fails unless each control puts its whole text where a paste into a field finds it, copies it from a selection of that text in a read-only text area at 16px or more, and leaves no text area behind and the focus, the scroll position and the zoom as the tap found them. It also fails unless the code block and the inline code say **Copied**. Playwright's WebKit runs on a Mac, not on iOS, so the check cannot see how iOS selects text or zooms into a field.
+The script ends with one check that is not about width. On an emulated iPhone it takes **`navigator.clipboard`** away from the page, as a page served over plain HTTP from another machine lacks it, and taps the copy control of the code block and of the user message. The page starts scrolled and the control starts focused. A tap at the centre of each control has to reach the control itself. The check fails unless each control puts its whole text where a paste into a field finds it, copies it from a selection of that text in a read-only text area at 16px or more, and leaves no text area behind and the focus, the scroll position and the zoom as the tap found them. The code block must say **Copied**. Playwright's WebKit runs on a Mac, not on iOS, so the check cannot see how iOS selects text or zooms into a field.
 
 It drives **`src/phone-overflow-check.html`**, a stand that mounts the rows that used to overflow - tool rows named after MCP tools (one answering with a JSON document that carries an unbroken token, failed ones with long durations), a long command, a built-in tool whose output is one unbroken line, an answer with a table, a code block, a long link and a long identifier, a user message of one unbroken word - from the real components against the real stylesheet, in a column with the chat's margins and its 920px desktop stripe, every tool row open, so it needs a **`vite`** dev server and no backend.
 
@@ -19041,8 +19043,7 @@ The composer is a plain `textarea`; keys not listed here keep their browser mean
 | Escape | composer expanded over the chat | fold it back to the height of its text; the next Escape leaves an edit when one is open ([Web UI](../surfaces/web-ui.md#long-prompts-in-the-composer)) |
 | Ctrl+Z / Cmd+Z | composer, right after Improve prompt | restore the draft from before the improvement, once |
 | Enter / Space | context ring button focused | open or close the breakdown |
-| Enter / Escape | model menu filter (shown with more than five backends) | pick the first match / close the menu |
-| Escape | a menu of the composer (Mode, Model, Reasoning, Permission), the environment, folder or branch menu | close it, wherever the focus is |
+| Escape | environment menu | close it, wherever the focus is |
 | Escape | folder browser (Open folder…) | fold the new folder row when it is open, else close the browser as Cancel does |
 | Escape | Skills install search in Settings, with a query typed | clear it and take the marketplace results away; the next Escape is the drawer's |
 | / | Settings, outside a text field or a select | put the cursor in the settings search and show its results; on a narrow screen with a section open, go back to the tiles first; a `/` badge in the empty field shows the key while the field is not focused, on every width, and a touch-only device has none ([Web UI](../surfaces/web-ui.md#settings-search)) |
@@ -19063,6 +19064,23 @@ The composer is a plain `textarea`; keys not listed here keep their browser mean
 | ArrowUp / ArrowDown, Enter, Escape | documentation search box | move the selected hit, open it at its section, clear the search; in an empty box Escape closes the reader |
 
 Stopping a turn has no key: it is the Stop button in the composer bar. The `@` menu opens as you type an `@` ([Mentions](../features/mentions.md#in-the-web-ui)), and a `:` after a file turns it into the line-range picker; neither is a binding.
+
+### Composer and workspace pickers
+
+Mode, Model, Reasoning, Service tier, Permissions, Toolset, and the folder and branch pickers expose the current selection to assistive technology. Use the keys below while the chip or its picker has focus. There is no global shortcut for these pickers.
+
+| Key | Where | Action |
+|---|---|---|
+| Enter / Space | picker chip | open the picker and focus the first option in a menu without a filter; focus the existing filter in the folder and branch pickers and in Model when there are more than five backends |
+| ArrowUp / ArrowDown | filter or options | move between options |
+| Home / End | options | move to the first or last option |
+| Enter | option | select it and close the picker |
+| Enter | model filter | select the first match |
+| Tab | menu without a filter | close the menu and continue in the page's tab order |
+| Tab | picker with a filter | reach separate actions such as Open folder…, Create branch… or Commit history, when present; individual options are not Tab stops |
+| Escape | open picker | close it without changing the selection |
+
+Escape and selection return focus to the chip. If `/model`, `/reasoning`, `/effort`, `/permissions` or `/toolset` opened the picker, focus returns to the message field instead. Open folder…, Create branch… and Commit history move focus straight into their dialogs. Closing a dialog returns focus to the folder or branch chip that opened the picker.
 
 
 # Reference / Tools
