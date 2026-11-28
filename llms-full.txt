@@ -2783,7 +2783,9 @@ pipes and CI keep the usage contract), explicitly `coddy cli [flags]`, or with
 flag-style shortcuts routed to the console: `coddy -c` continues the latest
 session in this folder and `coddy -p "..."` runs one non-interactive prompt
 (`coddy -p -` and `coddy -i FILE` read it from stdin or from a file).
-Startup runs before the terminal enters raw mode: the config, the session
+If `coddy serve` is running for the same agent home, interactive `coddy` connects to it over a Unix socket or Windows named pipe. It uses the service's session manager and opens new sessions in the folder where you launched the console. No public HTTP port or bearer token is needed. With no runtime running for that home, the console starts its own manager. An explicit `--remote` still selects the named server; `-p` does not probe for a local runtime.
+
+Standalone startup runs before the terminal enters raw mode: the config, the session
 store, the skills and the rule folders, then the first frame. The skills are
 read from their folders only, never from the marketplaces of
 `marketplaces.json`, so hundreds of installed skills cost a fraction of a
@@ -6929,10 +6931,11 @@ coddy desktop [--window auto|browser|native] [--browser PATH] [--frame] [--auth]
 | `-t`, `--test-config` | check the configuration file and exit, starting nothing |
 
 The desktop runs the same site `coddy serve` runs. If a service for the same agent home is already
-running, the window connects to that process over a private local channel and starts no second
+running, the window connects to that process over a Unix socket or Windows named pipe and starts no second
 session manager, scheduler or gateway. The service keeps running when the window closes. This also
-works when the public HTTP listener is disabled. Restart an older background service that does not
-yet offer the channel before opening the window.
+works when the public HTTP listener is disabled. If the service predates this support, update its binary and restart it.
+On Windows, rerun `coddy serve install` with the same home and config from an elevated shell
+as the user who will open the window. This grants that user access to the pipe.
 
 Otherwise the desktop starts the surfaces the configuration enables - the public HTTP surface, the
 Telegram and Pachca bots, the swarm relay, the scheduler, the exporter and the browser endpoint -
