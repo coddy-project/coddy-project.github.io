@@ -1,0 +1,125 @@
+name: coddy-web
+
+services:
+  traefik:
+    image: traefik:v3.6
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      static:
+        condition: service_healthy
+    command:
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=coddy-web_web
+      - --certificatesresolvers.letsencrypt.acme.email=pavel@ivinco.com
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge=true
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+      - --log.level=INFO
+      - --accesslog=true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./letsencrypt:/letsencrypt
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  static:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    networks:
+      - web
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./site:/srv/www/coddy:ro
+      - ./demo:/srv/www/demo:ro
+    labels:
+      traefik.enable: "true"
+      traefik.http.services.static.loadbalancer.server.port: "80"
+
+      traefik.http.routers.coddy.rule: Host(`coddy.dev`)
+      traefik.http.routers.coddy.entrypoints: websecure
+      traefik.http.routers.coddy.service: static
+      traefik.http.routers.coddy.tls: "true"
+      traefik.http.routers.coddy.tls.certresolver: letsencrypt
+
+      traefik.http.routers.coddy-www.rule: Host(`www.coddy.dev`)
+      traefik.http.routers.coddy-www.entrypoints: websecure
+      traefik.http.routers.coddy-www.service: static
+      traefik.http.routers.coddy-www.tls: "true"
+      traefik.http.routers.coddy-www.tls.certresolver: letsencrypt
+      traefik.http.routers.coddy-www.middlewares: coddy-www-redirect
+      traefik.http.middlewares.coddy-www-redirect.redirectregex.regex: ^https?://www\.coddy\.dev/(.*)
+      traefik.http.middlewares.coddy-www-redirect.redirectregex.replacement: https://coddy.dev/$${1}
+      traefik.http.middlewares.coddy-www-redirect.redirectregex.permanent: "true"
+
+      traefik.http.routers.demo.rule: Host(`demo1.drteam.rocks`)
+      traefik.http.routers.demo.entrypoints: websecure
+      traefik.http.routers.demo.service: static
+      traefik.http.routers.demo.tls: "true"
+      traefik.http.routers.demo.tls.certresolver: letsencrypt
+
+      traefik.http.routers.demo-ws.rule: Host(`demo1.drteam.rocks`) && Path(`/ws29c15d3048bc`)
+      traefik.http.routers.demo-ws.entrypoints: websecure
+      traefik.http.routers.demo-ws.tls: "true"
+      traefik.http.routers.demo-ws.tls.certresolver: letsencrypt
+      traefik.http.routers.demo-ws.service: demo-ws
+      traefik.http.services.demo-ws.loadbalancer.server.url: http://127.0.0.1:8081
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "5"
+
+  runner:
+    build:
+      context: ./runner
+      args:
+        RUNNER_VERSION: 2.338.2
+        RUNNER_SHA256: baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
+    image: coddy-github-runner:local
+    restart: unless-stopped
+    profiles: ["runner"]
+    environment:
+      REPO_URL: https://github.com/coddy-project/coddy-project.github.io
+      RUNNER_NAME: tun-tw
+      RUNNER_LABELS: self-hosted,Linux,X64,tun-tw
+      RUNNER_TOKEN_FILE: /run/secrets/github_runner_token
+    secrets:
+      - github_runner_token
+    volumes:
+      - runner-state:/runner
+      - ./site:/site
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "5"
+
+networks:
+  web:
+    name: coddy-web_web
+
+volumes:
+  runner-state:
+
+secrets:
+  github_runner_token:
+    file: ./runner/token

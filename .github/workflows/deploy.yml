@@ -1,0 +1,63 @@
+name: Deploy to tun-tw
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tun-tw-static-site
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Russian pages, translations and copy
+        run: python -m unittest discover -s scripts -v
+      - name: Shared header script
+        run: node --check nav.js
+
+  deploy:
+    needs: test
+    runs-on: [self-hosted, tun-tw]
+    env:
+      DEPLOY_ROOT: /site
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish release
+        run: |
+          set -euo pipefail
+          release="${DEPLOY_ROOT}/releases/${GITHUB_SHA}-$(date -u +%Y%m%dT%H%M%SZ)"
+          temporary="${release}.tmp"
+          mkdir -p "${DEPLOY_ROOT}/releases"
+          rm -rf -- "$temporary"
+          mkdir -p "$temporary"
+          rsync -a \
+            --exclude=.git/ \
+            --exclude=.github/ \
+            --exclude=deploy/ \
+            --exclude=scripts/ \
+            --exclude=AGENTS.md \
+            --exclude=CLAUDE.md \
+            --exclude=README.md \
+            ./ "$temporary/"
+          mv "$temporary" "$release"
+          next="${DEPLOY_ROOT}/.current-${GITHUB_SHA}"
+          ln -sfn "releases/$(basename "$release")" "$next"
+          mv -Tf "$next" "${DEPLOY_ROOT}/current"
+          find "${DEPLOY_ROOT}/releases" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' \
+            | sort -rn | tail -n +6 | cut -d' ' -f2- | xargs -r rm -rf --
+      - name: Verify deployment
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 5 --retry-delay 2 https://coddy.dev/ >/dev/null
+          curl -fsS --retry 5 --retry-delay 2 https://coddy.dev/ru/ >/dev/null
+          curl -fsS --retry 5 --retry-delay 2 https://coddy.dev/config.schema.json >/dev/null

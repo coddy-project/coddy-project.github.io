@@ -26,6 +26,8 @@ Custom domain: **https://coddy.dev** (`CNAME` → `coddy.dev`).
 | `sitemap.xml` | Sitemap for the English and Russian pages with language alternates and image entries |
 | `404.html` | Branded not-found page served by GitHub Pages. An HTML comment at the top tells coding agents, which fetch `/docs/<path>` without JavaScript and get this page, where the Markdown is: `llms.txt`, `llms-full.txt` and the raw file on `main` |
 | `CNAME` | GitHub Pages custom domain |
+| `.github/workflows/deploy.yml` | Tests and atomic deployment to the self-hosted runner on tun-tw after pushes to `main` |
+| `deploy/tun-tw/` | Docker Compose, nginx and GitHub Actions runner configuration for the direct static mirror |
 
 Install scripts are maintained **only in this repo**, not in coddy-agent.
 
