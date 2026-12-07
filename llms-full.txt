@@ -7477,7 +7477,7 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/su
 
 The messenger gateway lets you drive a Coddy agent directly from a chat application such as Telegram. The agent runs the same ReAct loop, tools, and skills as in the HTTP UI or ACP mode — the gateway is only a transport layer.
 
-This page is about the Telegram bot and the gateway's common parts. The Pachca (Пачка) integration bot has a page of its own: [Pachca gateway](pachca.md).
+This page is about the Telegram bot and the gateway's common parts. The Pachca (Пачка) integration bot has a page of its own: [Pachca gateway](pachca.md). An installed extension can also contribute a host-managed channel without a native gateway build; the [Extensions API v2](../features/extensions.md#extension-channels) page describes the loopback Telnet driver.
 
 ## Contents
 
@@ -9942,6 +9942,37 @@ The cron parser uses **five fields** (**minute hour day month weekday**) in **UT
 
 Changes to the **`schedule`** field in a job file are read on the next scan (no restart).
 
+## Extension schedules
+
+An enabled Extensions API v2 package can declare direct WASM schedules beside the Markdown cron jobs. These schedules use seconds rather than the cron minute grid and never create an LLM request, agent turn, job session or run transcript.
+
+```json
+{
+  "api": 2,
+  "id": "scheduled-task",
+  "name": "Scheduled WASM task",
+  "version": "1.0.0",
+  "backend": { "type": "wazero", "entry": "backend.wasm", "abi": 1 },
+  "permissions": ["schedules.run"],
+  "contributes": {
+    "schedules": [
+      {
+        "id": "heartbeat",
+        "interval_seconds": 10,
+        "timeout_seconds": 5,
+        "payload": { "source": "scheduled-task" }
+      }
+    ]
+  }
+}
+```
+
+`interval_seconds` is required and accepts 1-86400. `timeout_seconds` defaults to 30 and accepts 1-3600. `payload` is optional JSON of at most 64 KiB. The scheduler invokes `schedule.run` immediately after the enabled package appears and then after each interval. A slow invocation delays its own next run instead of overlapping itself. Enabling, disabling or replacing a package reconciles its schedules without a process restart.
+
+The invocation carries the full schedule id, the actual UTC `fired_at` and the declared payload. Its response is ordinary JSON and produces no transcript. State belongs in the extension's KV or another granted host capability. Failures are logged under the scheduler component. There is no session prompt capability in this direct runtime.
+
+Extension schedules require the `scheduler` build tag and `scheduler.enable: true`, like the daemon itself. The reference package is under [`scheduled-task`](https://github.com/coddy-project/coddy-extentions/tree/main/scheduled-task); package its `manifest.json` and `backend.wasm`, enable it and start the scheduler. This mechanism also supports short-period REST polling, but it does not provide inbound sockets or the other messenger capabilities described in [Extensions](../features/extensions.md#extension-channels).
+
 ## Build
 
 - Scheduler only - `go build -tags=scheduler ./cmd/coddy`
@@ -10300,6 +10331,12 @@ Made for questions about the codebase, review, diagnosis and web research. The m
 ### What they share
 
 The allowlists are fixed in `internal/agent.ToolSetForMode`; agent mode is unrestricted. `load_skill` exists only while `skills.auto_discovery` is on, and `spawn_agent` only while `subagents.enable` is; a subagent definition's own `mode` applies only under an agent-mode parent. Each mode renders its own system prompt from the embedded `agent.md`, `plan.md` or `ask.md`, replaceable through `prompts.dir` with `prompts.agent_prompt`, `plan_prompt` and `ask_prompt` ([config reference](../reference/config.md#prompts)). A toolset - the one the session picked with `/toolset` or the one its model names - can narrow the offer further ([Toolsets](../getting-started/configuration.md#toolsets)); the mode's list always applies first and a toolset never adds a tool to it. The choice is stored with the session in `session.json`.
+
+Enabled API v2 extensions can add modes through `contributes.modes[]`. A custom mode uses `agent`, `plan`, `ask` or `empty` as its base and may add its own tools and prompt. Extension tools can also join a built-in mode through their `modes` list. The same resolved policy controls the model's tool definitions and execution-time checks on every surface. `GET /coddy/modes` lists the modes; `/v1/models` marks their rows with `profile: true`. If a custom mode's extension is disabled or removed, the session falls back to read-only `ask`. See [Extensions](extensions.md#extensions-api-v2).
+
+![Custom Debug and Review modes in the composer](../assets/extensions/extensions-custom-mode-dark-1280.png)
+
+*Modes contributed by enabled extensions appear in the same menu as the built-in modes.*
 
 ![The mode menu in the web UI composer](../assets/modes-menu-dark-1280.png)
 
@@ -12947,15 +12984,15 @@ Shell-form commands go through the shell `run_command` detected (pwsh, PowerShel
 - End-to-end against a real model on every surface, wired into the three runners: `examples/acp/acp_e2e_hooks.py` (ACP over stdio; `coddy hooks list` and `coddy hooks trust` between the turns), `examples/httpserver/http_e2e_hooks.py` (`GET /coddy/hooks` with the held project file, the `notice` row in `uiLog`, `POST /coddy/hooks/trust`, a second turn that runs the approved hook, `POST /coddy/hooks/untrust`) and `examples/cli/cli_e2e_hooks.py` (the console TUI with the same recorder hooks, the notice in the session's `ui_log.json`, approval through the CLI). Each records every `PreToolUse` and `PostToolUse` payload of a real `run_command` through user-scope hooks, checks that the project-scope hook stays held, approves it and checks that the next turn of the same session runs it.
 
 
-# Features / JavaScript extensions
+# Features / Extensions
 
 Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/features/extensions.md
 
-# JavaScript extensions
+# Extensions
 
 The web UI can load operator-installed JavaScript extensions. Open **Extensions** in the navigation menu, or **Settings → Extensions**, to install a ZIP and switch extensions on or off.
 
-An extension can add pages, panels and menu actions, process incoming turn data, observe lifecycle events and every stream frame, render tool calls and transcript rows, decorate permission prompts, paint with and override the app's theme colours, translate its own strings, add fields and sections to Settings and narrow the session list. This first version covers the browser UI. Native executables, agent tools, composer controls and marketplaces from the [extension issue](https://github.com/coddy-project/coddy-agent/issues/347) and [expanded specification](https://gist.github.com/hijera/95b016e1721608e8c3974fe3b80e29dc) are not implemented.
+An extension can add pages, panels and menu actions, process incoming turn data, observe lifecycle events and every stream frame, render tool calls and transcript rows, decorate permission prompts, paint with and override the app's theme colours, translate its own strings, add fields and sections to Settings and narrow the session list. The browser UI is available in both API versions. API v2 also runs WASM backends with agent tools, modes, commands, mentions and host capabilities. Native executables and marketplaces from the [extension issue](https://github.com/coddy-project/coddy-agent/issues/347) and [expanded specification](https://gist.github.com/hijera/95b016e1721608e8c3974fe3b80e29dc) are not implemented.
 
 Start with [Your first JavaScript extension](../tutorials/first-extension.md) for a short walkthrough, or use the [example index](https://github.com/coddy-project/coddy-extentions/blob/main/README.md).
 
@@ -13005,7 +13042,7 @@ The id uses lowercase ASCII letters, digits and hyphens, starts with a letter an
 
 Before the first app render, the browser fetches the enabled packages' `ui.styles` and the legacy engine's `ui.compat_styles` and installs them. Activation adopts the same nodes later, so nothing flashes or loads twice. This gate waits for CSS only, never for JavaScript evaluation or `activate()`; a stalled or broken asset gives up after five seconds and is reported on the extension card instead of holding the app off the screen.
 
-The optional top-level `permissions` lists the scopes the package declares: `ui.page`, `ui.alter`, `sessions.read`, `sessions.assets.write`, `sessions.title`, `sessions.prompt`, `workspace.switch`, `events.publish`, `ide.actions`, `kv`, `config.read`, `config.write` and `llm.complete`. The vocabulary is closed - at most 32 dotted lowercase names, and an unknown one is refused at install. Enablement stays the authority gate: the declaration is the vocabulary a later phase enforces, and nothing checks the code against it today.
+The optional top-level `permissions` lists the scopes the package declares: `ui.page`, `ui.alter`, `sessions.read`, `sessions.assets.write`, `sessions.title`, `sessions.prompt`, `workspace.switch`, `workspace.read`, `workspace.write`, `process.exec`, `net.fetch`, `events.publish`, `ide.actions`, `kv`, `config.read`, `config.write` and `llm.complete`. The vocabulary is closed - at most 32 dotted lowercase names, and an unknown one is refused at install. Enablement stays the authority gate for browser code; v2 backend host calls also check these scopes and the calling tool's `uses`.
 
 `required_features` names the API capabilities the package needs, such as `composer.controls`, `stream.text`, `providers.upsert` or `theme.color`. `engines.coddy` holds space-separated semver comparisons, for example `>=1.4.23 <2.0.0`. Coddy checks both before it reads or imports the module. A missing feature or an incompatible host leaves an actionable error in Settings and runs no package code.
 
@@ -13517,6 +13554,153 @@ From `stream-tools` in a clone of the [coddy-extentions repository](https://gith
 python -m zipfile -c stream-tools.zip manifest.json main.js
 ```
 
+## Extensions API v2
+
+API v2 adds server-side WASM backends, agent tools, custom modes, commands, mention providers and turn context. A package may be manifest-only, UI-only, backend-only or combine both sides. API 1 packages keep the existing browser behavior. A package with `api` 3 or higher is refused at installation with an unsupported-version error.
+
+![Extensions v2 package, backend runtime and browser WebAssembly paths](../assets/diagrams/extensions-v2.png)
+
+*Static validation, wazero compilation, capability checks and frontend WebAssembly use the same approved ZIP.*
+
+![Extensions v2 packages in Settings](../assets/extensions/extensions-v2-settings-dark-1280.png)
+
+*Manifest-only, backend and browser packages share the same enable and approval lifecycle; only a package with a backend shows its runtime.*
+
+A backend package names a WebAssembly file of the same ZIP:
+
+```json
+{
+  "api": 2,
+  "id": "demo",
+  "name": "Demo backend",
+  "version": "1.0.0",
+  "backend": { "type": "wazero", "entry": "backend.wasm", "abi": 1 },
+  "permissions": ["kv", "workspace.read"],
+  "contributes": {
+    "tools": [
+      {
+        "name": "demo_echo",
+        "description": "Return data computed by the backend",
+        "input_schema": { "type": "object" },
+        "modes": ["agent", "plan", "demo/review"],
+        "effect": "read",
+        "uses": ["workspace.read"],
+        "requires_permission": false,
+        "kind": "read"
+      }
+    ],
+    "modes": [
+      {
+        "id": "demo/review",
+        "base": "ask",
+        "label": { "en": "Demo review", "ru": "Demo-ревью" },
+        "tools": ["demo_echo"],
+        "prompt": { "file": "review.md", "inherit": true }
+      }
+    ]
+  }
+}
+```
+
+The manifest is validated before any WASM executes. Tool names use the extension id as a snake_case prefix and cannot contain the MCP separator `__`. A mode id is `<extension-id>/<name>` and uses `agent`, `plan`, `ask` or `empty` as its base. `empty` starts without built-in tools, MCP or subagents; the mode's own `tools` list defines its set. A custom prompt can append to the base prompt or replace the base text of that custom mode. Host identity, project instructions and safety blocks remain mandatory. A disabled custom mode falls back to read-only `ask`.
+
+A tool listed in a built-in `modes` array adds only itself. In read-only `ask` and `plan`, including a custom mode based on either one, a tool whose declared effect is `write` or `execute` must keep the ordinary permission prompt; the manifest cannot combine such an effect with `requires_permission: false` there. An extension cannot remove or replace a built-in tool, change the permission engine, replace the ReAct loop or override a built-in command. Definitions and the execution-time mode check use the same resolved set. Toolsets and subagent restrictions still narrow it afterwards.
+
+The backend answers `tool.call` with JSON containing `content`, optional `is_error`, `display`, `data` and `images`. `content` is the standalone text the model and every surface read. `display` supports UI-specific data, while `data` is opaque JSON for the extension's registered tool renderer. Both survive a reload through the tool-call store. Images use base64 and the ordinary session-asset and multimodal checks. The host applies the usual output limits.
+
+Other backend operations are `command.run`, `prompt.context`, `mention.search`, `mention.resolve`, `event.notify`, `extension.request` and `http.request`. Prompt context travels in the trailing ephemeral turn-context message, never in the cached system prompt or the stored user message. A resolved mention is persisted with the message like any other mention. Commands run only for input that starts with `/`, can return `message`, `prompt` or `mode`, and have a two-minute backend budget. Custom HTTP APIs live at `/coddy/extensions/{id}/api/{path}` and require the enabled package digest. They accept request bodies up to 2 MiB and are machine APIs, not extension-hosted document surfaces: responses are forced to attachment disposition with `nosniff` and a sandboxing CSP so HTML or SVG cannot execute as Coddy-origin content, while fetch and other programmatic clients still read the bytes. `/coddy/modes` lists every mode, and `/coddy/extensions-events` provides backend and file-edit events over SSE.
+
+### Backend host capabilities
+
+The module has no ambient filesystem, process, network or credential access. `permissions` grant host operations; `uses` narrows them again for one tool call. Available groups include `workspace.read`, `workspace.write`, `workspace.switch`, `process.exec`, `net.fetch`, `sessions.read`, `sessions.prompt`, `sessions.title`, `sessions.assets.write`, `kv`, `events.publish`, `llm.complete`, `ide.actions` and `config.read`.
+
+`grants.process.exec.programs` is a required allowlist for process execution. Programs run directly with an argument array, not through a shell, and return binary-safe base64 stdout and stderr. The child receives only a small non-secret runtime environment (paths, locale, temporary and platform directories, certificate locations and the SSH agent socket), never Coddy tokens, provider keys or proxy credentials. `grants.workspace.write.globs` is a required allowlist for writes, matching paths such as `**/*.md`; a write outside it is refused. Filesystem operations stay in the workspace and use rooted paths; in an event context without a workspace they fail closed rather than operating in the daemon's working directory. `contributes.workspace.ignore_dirs` prunes directories by literal name from workspace mentions, `print_tree`, `glob` and `grep`. KV values are JSON, at most 64 KiB each. The `global` scope is shared by the extension, while `project` and `session` scopes are isolated by workspace and session; every scope is limited to 1 MiB in total and is stored per extension under the Coddy home. `llm.complete` supports chat and raw completion on providers that implement it, with model selection, stop sequences and a private timeout; provider credentials and proxy settings stay in Coddy.
+
+These scopes constrain the WASM backend only. JavaScript UI still runs in the application origin with the risk described above; backend sandboxing does not turn same-origin JavaScript into a permission boundary.
+
+### Events, session actions and message transformation
+
+Backend subscriptions use `contributes.events` and require `events.read`. The event vocabulary includes session creation/loading/viewing/closing/deletion, `turn.started`, `turn.first_answer`, `turn.ended`, `turn.cancelled`, `message.user_received`, `message.assistant_started`, `message.assistant_completed`, `message.appended`, `message.updated`, `step.started`, `step.completed`, `tool.started`, `tool.updated`, `tool.finished`, `permission.requested`, `permission.answered`, `question.asked` and `question.answered`. Events carry identifiers and metadata by default. `question.asked` includes question content and requires `events.content.read`. The stream is ephemeral, not a durable queue; reconnect and read the session when continuity matters.
+
+In JavaScript, `coddy.events.onBackend(type, listener)` subscribes to these events over `/coddy/extensions-events`. The `events.read` declaration is checked by the SDK, but same-origin JavaScript remains outside the backend permission boundary. `sessions.onMessage` already decodes live text and tool rows for one session.
+
+WASM and JavaScript share these action contracts:
+
+| Action | Permission and behavior |
+| --- | --- |
+| `tools.call` | Calls `name` with JSON `arguments`; requires `tools.call` and a nonempty `grants.tools.allow` list (`*` or exact names). The call uses the ordinary mode, hook, permission, output-limit and tool-event path. |
+| `questions.ask` | Publishes `question.asked` with a request id and waits for answers or a timeout; requires `questions.ask`. |
+| `questions.answer` | Resolves an extension-owned question, or an ordinary pending question when the active surface supports it; requires `questions.answer`. Another extension cannot consume the wait entry. |
+| `permissions.answer` | Resolves a pending permission through the active surface; requires `permissions.answer`. |
+| `sessions.stop` | Cancels the named session through the ordinary cancellation path; requires `sessions.stop`. |
+| `sessions.append` | Appends a nonempty user or assistant message of at most 1 MiB without rewriting earlier history; requires `sessions.append`. |
+| `sessions.prompt` | Sends a prompt to the explicit session id, or the current backend session; requires `sessions.prompt`. |
+
+The JavaScript counterparts are `coddy.tools.call`, `coddy.questions.ask`, `coddy.questions.answer`, `coddy.sessions.stop`, `coddy.sessions.append` and `coddy.sessions.send`. Existing `chat.answerPermission` answers permission prompts. Every action endpoint checks the enabled package digest.
+
+A package with `contributes.message_transform: true` and the `messages.transform` permission receives a stateful `message.transform_begin`, `message.transform_delta` and `message.transform_end` lifecycle. One WASM instance per extension stays alive for the session turn, so the extension can assemble the incoming deltas itself. Delta calls carry `message_id`, `sequence`, the new `delta`, the current `text` and a `final` flag. The transformer answers with `patches`: `append` text, `replace` a range, or `clear`. Range offsets count Unicode code points and the patched text is capped at 1 MiB.
+
+Transformers run in extension-id order, with a one-second budget per operation. Coddy applies their patches to the current text, emits one normalized `message_patch` update with an increasing `revision`, and persists and reuses the same final text. Clients ignore older revisions. A failed operation after visible patches rolls the message back to the full original text through a replacement, so the transcript cannot silently diverge. Interactive clients apply patches as they arrive; one-shot console output and the strict OpenAI `/v1/chat/completions` stream flush the patched result at the end because stdout and that protocol cannot retract earlier text. The browser-only `stream.transformText` remains display-only and does not alter the server transcript.
+
+### Scheduled backend calls
+
+With `scheduler.enable: true`, a package can declare `contributes.schedules[]` with `id`, `interval_seconds`, optional `timeout_seconds` and a JSON `payload`. The scheduler invokes `schedule.run` directly, without an LLM, agent turn or run transcript. Intervals use seconds, state persists through KV and one schedule never overlaps itself. The [`schedules.run` permission](../operate/scheduler.md#extension-schedules) and the scheduler build tag are required. See [`scheduled-task`](https://github.com/coddy-project/coddy-extentions/tree/main/scheduled-task).
+
+### Extension channels
+
+A v2 backend can expose Coddy through a host-managed channel beside Telegram and Pachca. The first driver is `telnet`. The package declares a numeric loopback listener and the `channels.listen` permission; WASM never binds a socket itself.
+
+```json
+{
+  "api": 2,
+  "id": "telnet",
+  "name": "Telnet channel",
+  "version": "1.0.0",
+  "backend": { "type": "wazero", "entry": "backend.wasm", "abi": 1 },
+  "permissions": ["channels.listen"],
+  "contributes": {
+    "channels": [
+      { "id": "local", "driver": "telnet", "listen": "127.0.0.1:2323" }
+    ]
+  }
+}
+```
+
+For every nonempty line, the host calls `channel.message` with the full channel id, driver, peer address and text. The backend returns `{"prompt":true}` to run that text through the shared session manager, `{"message":"..."}` for a local answer, or `{"ignore":true}` to stay silent. A prompt has a stable session per extension and channel, is mirrored into the web UI and uses the ordinary agent loop. Turns of one channel are serialized.
+
+Telnet listeners accept only numeric loopback addresses, at most eight clients, 64 KiB per line and 1 MiB per answer. `/quit` and `/exit` close the client connection. The loopback peer has no operator permission surface: permission requests are answered as cancelled and structured questions are unavailable. Do not expose this unencrypted listener through a proxy or port forward. Enable, disable or change a channel and then restart `coddy serve`; the supervisor reads the enabled package set at startup.
+
+The complete example is under [`telnet`](https://github.com/coddy-project/coddy-extentions/tree/main/telnet). Package `manifest.json` and `backend.wasm` from that directory, install and enable the ZIP, restart Coddy, then run `telnet 127.0.0.1 2323`. The server also accepts raw line-oriented TCP for tests and local tooling.
+
+A full messenger adapter such as [M-G](https://github.com/mrbp-20/M-G) needs more than this line channel: chat/user identity and ACL persistence, attachments, delivery retries and platform-specific rendering. Polling can use scheduled backend calls; a long-lived service is a separate lifecycle capability. Those belong in a later channel driver or separate host capabilities; the Telnet driver does not hide that scope.
+
+### WASM ABI and compilation
+
+The ABI is versioned separately as `backend.abi: 1`. The guest exports `memory`, `coddy_alloc(size)` and `coddy_invoke(pointer, length)`. The host imports `coddy.host_call(pointer, length)`. Invocation and host-call payloads are JSON with bounded binary data. SDKs hide allocation and the packed pointer/length result from extension authors.
+
+Coddy uses `wazero` with its compiler where the platform supports it and the interpreter elsewhere. `CompileModule` performs AOT compilation into machine code of the current OS and architecture. The compilation cache under `<home>/extensions/.wazero-cache` is shared across calls and persisted between restarts. It is tied to the platform and `wazero` version; it is not a portable bytecode artifact and is not part of the extension package. There is no separate build step or user action. The first uncached call pays compilation, later calls reuse it. Each invocation has a separate runtime, a 64 MiB memory limit, cancellation and the tool's timeout.
+
+### WebAssembly in the browser
+
+`coddy.assets.bytes(path)` returns the exact enabled package resource as an `ArrayBuffer`, alongside `assets.text()`. Use it directly with the browser's WebAssembly API:
+
+```js
+export async function activate(coddy) {
+  const bytes = await coddy.assets.bytes("module.wasm");
+  const { instance } = await WebAssembly.instantiate(bytes, {});
+  coddy.ui.registerPage({
+    id: "wasm-demo",
+    title: "WASM demo",
+    mount(element) {
+      element.textContent = `2 + 3 = ${instance.exports.add(2, 3)}`;
+    },
+  });
+}
+```
+
+No manifest key is needed for a frontend `.wasm` file. The complete `wasm-ui` example is under [`wasm-ui`](https://github.com/coddy-project/coddy-extentions/tree/main/wasm-ui); `wasm-backend` and the manifest-only `debug-mode` show the other package forms.
+
+
 ## Gaps for alternative interfaces
 
 An alternative interface built as an extension - the `ok-coddy` panel after the coddy-duck-prototype - draws its own surfaces, reads the theme layer, observes the live stream, and reaches the network, the configuration and the hook slots. What the API still owes such an interface is listed below by area. Every item marks where the work lands: **frontend** is the SPA layer of the SDK (wrappers, placements and registries over routes the server already serves), and **host** is Go and server work. Most of the conversation surface is frontend: the endpoints exist and the SPA already calls them.
@@ -13558,16 +13742,16 @@ These ship as `coddy.nav`, `coddy.chat`, `openModal`/`openOverlay`, `takeOverShe
 
 Reading, stopping and clearing tasks and answering permission prompts ship as `coddy.tasks` and `coddy.chat.answerPermission`; an agent's own tools, spawning a subagent and handling a call from the interface stay with the host.
 
-- **Own agent tools** (`manifest.tools[]` with execution in the ReAct loop) - host;
+- **Own agent tools** (`contributes.tools[]` with execution in the ReAct loop) - ship in the v2 WASM backend;
 - **A say in tool execution** - allow, deny or handle a call from the UI, the browser side of the PreToolUse `handled` outcome - host;
 - **Subagents** - spawn, observe, approve - host;
 - **Background tasks as an API** - list, stop, read output - frontend.
 
 ### Events and lifecycle
 
-Surface openings and closings, window focus, unloading and the configuration swap ship as the `surfaceChanged`, `overlaysChanged`, `focusChanged`, `beforeUnload` and `configReloaded` events; the specification's full host set and synchronous decisions remain.
+Surface openings and closings, window focus, unloading and the configuration swap ship as the `surfaceChanged`, `overlaysChanged`, `focusChanged`, `beforeUnload` and `configReloaded` events. Backend session, turn, tool, permission and question events ship on the extension event stream, and assistant text has a synchronous transform path.
 
-- **The full host event set** of the specification (`session.created`, `turn.started`, `tool.finished`, `config.reloaded`, ...) - host;
+- **The host event set** (`session.created`, `turn.started`, `tool.finished`, `question.asked`, ...) ships through backend subscriptions - host;
 - **Synchronous hooks with a decision**, the `handled` shape of the PreToolUse handlers - host;
 - **Surface events** - opened, closed, focus and beforeunload ship; `beforeUnload` is observational and cannot cancel the unload - frontend.
 
@@ -13599,14 +13783,14 @@ Token contract version `1` pins both the keys `theme.tokens()` returns and the n
 
 ### Trust
 
-- **Enforcement of `permissions`** - scopes are declared and not checked; enablement is the whole gate - host;
+- **Enforcement of `permissions`** - backend host calls check scopes and per-tool `uses`; the same-origin JavaScript UI remains outside that boundary - host;
 - **Revocation without a reload** - frontend for the cooperative part, host for isolation;
 - **Sandboxed rendering** - the specification's later iframe option - frontend architecture.
 
 ### Platforms
 
 - **The IDE action bridge** (`ide.actions`) - open a file, a terminal, a notification in the editor; `coddy.host.request` already carries the call and its answer, the shape the IDE tool-delegation bridge speaks - the contract is missing, the pieces are not;
-- **Console, Telegram and `coddy -p`** - extensions are a browser surface only - host;
+- **Console, Telegram and `coddy -p`** - v2 backend tools, modes, commands and mentions work there; UI contributions remain browser-only - host;
 - **Native executables and marketplaces** - the later phases of the specification - host.
 
 Each of these lands with the phase of the specification that owns it. The frontend-marked conversation items are the ones that turn an interface mock into a working client.
@@ -13615,7 +13799,7 @@ Each of these lands with the phase of the specification that owns it. The fronte
 
 - `ext_frame` rows are live only. They are never persisted, and a later history read replaces them with the original data.
 - `host.capabilities()` names honoured manifest permissions, while `host.info()` reports the SDK and Coddy versions and the feature contract. Compatibility checks run before module import.
-- A declared `permissions` list is vocabulary, not enforcement: every scope, `ui.alter` included, is declared but not yet checked, and enablement stays the authority gate. `ide.actions` is reserved for an IDE action bridge that no build honours yet.
+- Backend `permissions`, grants and per-tool `uses` are enforced by the host. UI declarations do not sandbox same-origin JavaScript. `ide.actions` uses the host request bridge and the extension event stream.
 - One panel is open at a time, whatever extension owns it.
 - An anchor box is an empty div the host keeps at a named place, and the host mounts it only while its surface is open: `ui.anchor(name)` is `null` otherwise, and `ui.onAnchor` is how an extension waits for one.
 
@@ -19037,6 +19221,7 @@ The built-in commands on each surface and how skills become commands. A slash co
 | `/context` | Telegram, Pachca | The context window usage of the chat's session by category. | [Telegram gateway](../surfaces/gateway.md#commands) |
 | `/clear` | Telegram, Pachca | Starts a new session for the chat (in a group the bots take it from their admins only, like the settings commands); the old one stays on disk. In Telegram `/resume` brings it back; Pachca has no `/resume`, and the web UI or the console continues it. | [Telegram gateway](../surfaces/gateway.md#session-lifecycle), [Pachca gateway](../surfaces/pachca.md#commands) |
 | `/<skill>` | console, web UI, ACP editors, `POST /v1/responses` | Runs a skill: the full `SKILL.md` body is written into the message that invokes it, as an attachment after the typed text, and later turns replay it. | [Skills](../features/skills.md#how-skills-are-applied) |
+| `/<extension-command>` | console, web UI, ACP editors, `POST /v1/responses` | Runs a v2 extension command through its WASM backend. The response can show a message, start a prompt or switch to a registered mode. Names are declared in `contributes.commands[]` and use the extension id as a prefix. | [Extensions API v2](../features/extensions.md#extensions-api-v2) |
 
 Four boundaries follow from the code:
 
@@ -19267,6 +19452,8 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/re
 
 The built-in tools the model can call, their arguments, permissions and the modes that expose them. Names, argument names and permission flags are taken from the constructors under `internal/tools` and the optional packages; `internal/tools.NewRegistryFor` builds the registry from them, and `internal/agent.ToolSetForMode` in `internal/agent/toolsets.go` decides which definitions each mode sends to the model. Agent mode is unrestricted; plan and ask carry fixed allowlists, and both re-check their list at execution time so a call replayed from history cannot cross it. The reasoning behind the modes is in [Operating modes](../features/modes.md#the-three-modes); how to add a tool is in [Custom tools](../contributing/custom-tools.md).
 
+Enabled API v2 extensions add their `contributes.tools[]` to the same registry and permission gate. Their `modes` list controls access to built-in and custom modes; the mode is checked again at execution time. Structured `display`, `data` and images travel beside the model-readable `content`. See [Extensions API v2](../features/extensions.md#extensions-api-v2).
+
 ## Permissions
 
 The Permission column uses the classes the gate in `internal/agent/react.go` applies under the session's permission mode (`ask` until another is chosen, `accept_edits`, `bypass`; see [Security and trust](../operate/security.md#permission-modes-and-prompts)):
@@ -19483,7 +19670,14 @@ The [JavaScript extensions guide](../features/extensions.md) describes package c
 | `POST /coddy/extensions` | Raw `application/zip` body, at most 8 MiB. Returns the disabled entry with `201`; `400` invalid package, `409` existing id, `413` oversized body. |
 | `PUT /coddy/extensions/{id}` | JSON `{sha256, enabled, accept_risk}`. Enabling requires `accept_risk: true`; `409` if the package digest changed. Returns the current entry. |
 | `DELETE /coddy/extensions/{id}` | Removes the package, `204`. Reload affected browsers to revoke code already executed. |
-| `GET /coddy/extensions/{id}/assets/{file}?sha256=...` | Bytes from the exact enabled bundle, fetched as attachments with `no-store` and a sandbox CSP; `409` for a disabled or changed bundle. |
+| `GET /coddy/extensions/{id}/assets/{file}?sha256=...` | Bytes from the exact enabled bundle, fetched as attachments with `no-store` and a sandbox CSP; `409` for a disabled or changed bundle. The browser SDK exposes this as `assets.text()` and `assets.bytes()`; the latter feeds `WebAssembly.instantiate` directly. |
+| `GET /coddy/modes` | `{items: [{id, base, label, description, color, source}]}` with the built-in modes and every enabled v2 extension mode. |
+| `GET /coddy/extensions-events` | SSE stream of `extension_backend_event` with `{type, session_id, data}` for backend subscriptions, session/turn/step/tool/question lifecycle, `message.updated` revisions and `file.edit_proposed` / `file.edit_applied`. Assistant patches use the named `message_patch` frame on the turn stream with `{messageId, revision, patches}`. |
+| `POST /coddy/extensions/{id}/tools/call` | Calls an allowed tool with `{sha256, session_id, name, arguments}` through the ordinary execution and permission path. |
+| `POST /coddy/extensions/{id}/questions/ask` | Publishes a question and waits for an answer or timeout. Body: `{sha256, session_id, payload: {questions, timeout_ms?}}`. |
+| `POST /coddy/extensions/{id}/questions/answer` | Resolves an extension-owned question with `{sha256, session_id, request_id, payload: {answers}}`. |
+| `POST /coddy/sessions/{id}/messages/append` | Appends a user or assistant message with `{extension, sha256, role, content}`; never rewrites earlier history. |
+| `ANY /coddy/extensions/{id}/api/{path}?sha256=...` | Calls the exact enabled v2 WASM backend with `http.request`; the request body is at most 2 MiB. The backend chooses base64 or JSON response bytes and a status clamped to 2xx or 4xx-5xx (a 3xx or an out-of-range value answers `502`); only content headers (`Content-Type`, `Content-Language`, `Content-Disposition`) reach the Coddy origin, never cookies, redirects or challenges. The route is a machine API, not a same-origin document surface: every response is forced to `Content-Disposition: attachment` with `X-Content-Type-Options: nosniff` and a sandboxing CSP, while programmatic clients still read the body normally. `409` for a disabled or changed package, `502` for an invalid backend response. |
 | `POST /coddy/extensions/{id}/fetch` | `application/json` `{sha256, url, method?, headers?, body?}` with optional base64 `body`. Performs HTTP(S) from the server for the exact enabled digest, including local/private targets; returns `200` with target `{status, status_text, headers, body}` (base64 bytes, header arrays), even for target HTTP errors or redirects. No automatic credentials, cookies or redirect following. Limits: 6 MiB JSON, 4 MiB request bytes, 8 MiB response bytes, 32/64 KiB request/response headers, 30 seconds. `400` invalid request or forbidden headers, `409` unavailable package or cancelled call, `413` oversized request, `415` wrong content type, `502` target/read/size failure, `504` timeout. |
 | `POST /coddy/extensions/{id}/events` | `application/json` `{sha256, type, data}` - one host event for the exact enabled digest. `type` matches `^[a-z][a-z0-9-]{0,63}$`, `data` is one JSON value. Publishes `event: extension_event` on `GET /coddy/events` (`{object: coddy.extension_event, extension, type, data}`) for hook handlers and an IDE bridge to answer; the SDK delivers it to the extension's `ext.<id>.<type>` listeners as well. `204`; `400` invalid request, `409` unavailable package. |
 | `POST /coddy/extensions/{id}/request` | `application/json` `{sha256, type, data?, timeout_ms?}` - one host request for the exact enabled digest, waiting for its answer (default 30 s, at most 60 s). Publishes `event: extension_request` on `GET /coddy/events` (`{object: coddy.extension_request, extension, request_id, nonce, type, data}`); whoever handles it answers through `POST /coddy/extensions/{id}/requests/{requestId}`. `200` `{request_id, answered: true, data}`, or `{request_id, answered: false}` at the timeout. `400` invalid request, `409` unavailable package. |
@@ -19746,7 +19940,7 @@ In `stats.json`, `tokenUsageTotal.usageKnown` is false when any call represented
 | GET, HEAD | `/coddy/wallpapers/{name}` | Original bytes of a recognized image, streamed from the opened file. Normal API authentication; no query tokens. [Wallpaper gallery](#wallpaper-gallery). |
 | POST | `/coddy/wallpapers/{name}` | Upload raw image bytes. SHA-256 deduplication returns `200` for identical existing bytes or `201` for a new file, with `{"wallpaper":{"name":"landscape.png"},"created":true}` (`false` for a duplicate). The response names the actual stored file. [Wallpaper gallery](#wallpaper-gallery). |
 | DELETE | `/coddy/wallpapers/{name}` | Delete the named server file; `204` with no body. [Wallpaper gallery](#wallpaper-gallery). |
-| GET | `/v1/models` | Merged list: **`agent`**, **`plan`**, **`ask`** (each **`owned_by`**: **`coddy`**), then every YAML **`models[].model`** row (**`id`** is the selector; **`owned_by`** is the provider prefix). A client tells a profile by its **`id`**: a provider row may itself be named **`coddy`** (a **`coddy acp`** agent served as a model), and its rows carry **`owned_by`** **`coddy`** too. Ordering is **`agent`**, **`plan`**, **`ask`**, then **`models`** in configuration order (same ordering the server emits). Use any returned **`id`** as **`model`** on POST. The row a session that selects no model runs on carries **`default: true`**: the configured **`agent.model`**, or the first **`models[]`** row when **`agent.model`** names a model the configuration does not list; while **`agent.model`** is empty no row carries it. The remote console shows that model for a session with none of its own; the bundled UI picks its default from its remembered choice (**`coddy_llm_model`**) or the alphabetically first row instead. Every row carries **`max_context_tokens`**, the context window a session on that model measures its usage and its automatic compaction threshold against: the model's **`max_context_tokens`**, else the window its provider's model listing reports, else **`128000`** (the profile rows carry the window of the model an unconfigured session resolves to; the bundled UI draws its context ring against it). **`context_length`** carries the same number under the name OpenAI-compatible clients read, so a Coddy whose provider is this API takes its windows from here. Each **`models[].model`** row also carries **`multimodal`** (**`true`** when **`models[].multimodal: true`** in YAML; the bundled UI shows a file attachment button in the composer when the selected model has **`multimodal: true`**). Reasoning models also carry **`reasoning_levels`** (array, e.g. **`["minimal","low","medium","high"]`**; absent for non-reasoning models) and optional **`reasoning_default`** (level pre-selected for new chats); **`off`** joins `reasoning_levels` only when that logical model sets **`allow_reasoning_off: true`**. The bundled UI shows a reasoning-level selector in the composer when **`reasoning_levels`** is non-empty. Models served by a **`type: codex`** provider report **`none`** where the model id alone would imply **`minimal`**, because the Codex backend rejects that tier. Every row also carries **`limits`**, the bounds a request on it is measured against, so a client sizes one before it sends it instead of losing a turn to a **`400`**: **`client_tools`** says whether the row takes the client's own **`tools`** at all (**`false`** on the three profiles, which run coddy's tools and reject the client's), **`tools`** and **`tool_schema_bytes`** repeat the server's **`httpserver.max_client_tools`** and **`httpserver.max_client_tool_schema_bytes`** and are present only where **`client_tools`** is **`true`**, and **`images_per_message`** and **`image_bytes`** are the built-in picture bounds; **`images_per_message`** is **`0`** on a **`models[].model`** row without **`multimodal`**, because a picture in the last message is refused; pictures in replayed history are dropped. Profile rows retain the built-in bounds because their effective model is chosen per session. **`max_output_tokens`** carries the bound on completion tokens a request on the row runs under: **`models[].max_tokens`**, which supplies the cap when the request names none and clamps **`max_tokens`**, **`max_completion_tokens`** or **`max_output_tokens`** that asks for more (on a profile row, the bound of the model an unconfigured session resolves to; omitted for a row without a configured bound, on a model behind a **`type: codex`** provider whose backend takes no output cap, and on a model served by an **`acp`** agent, where no direct request can run under it). **`supported_parameters`** names the request parameters the two endpoints accept on the row, in both dialects, so a client knows what it may send instead of learning it from a **`400`** - the structural **`model`**, **`messages`**, **`input`** and **`stream`** are left out, and **`store`** is unlisted because only **`store: false`** passes. A profile row takes **`attachments`**, **`inline_files`**, **`metadata`** and **`stream_options`**; a direct row takes **`metadata`**, **`stream_options`** and the generation parameters its provider type accepts - **`max_tokens`** and **`max_completion_tokens`** (chat dialect), **`max_output_tokens`** (Responses), **`temperature`**, **`instructions`**, **`tools`**, **`tool_choice`**, **`top_p`** only behind a **`type: openai`** provider, **`inline_files`** only on a multimodal row, and **`reasoning_effort`** plus **`reasoning`** only with **`reasoning_levels`** on the row - while a **`type: codex`** model drops only temperature (its output caps are accepted but not enforced and are reported by **`X-Coddy-Ignored-Params`**), and a model served by an **`acp`** agent lists none because it refuses a direct completion wholesale. |
+| GET | `/v1/models` | Merged list: **`agent`**, **`plan`**, **`ask`** (each **`owned_by`**: **`coddy`**), then every YAML **`models[].model`** row (**`id`** is the selector; **`owned_by`** is the provider prefix). A session profile carries **`profile: true`**: this covers the built-ins and every enabled extension mode. A provider row may itself be named **`coddy`** (a **`coddy acp`** agent served as a model), and its rows carry **`owned_by`** **`coddy`** too. Ordering is **`agent`**, **`plan`**, **`ask`**, extension modes in id order, then **`models`** in configuration order (same ordering the server emits). Use any returned **`id`** as **`model`** on POST. The row a session that selects no model runs on carries **`default: true`**: the configured **`agent.model`**, or the first **`models[]`** row when **`agent.model`** names a model the configuration does not list; while **`agent.model`** is empty no row carries it. The remote console shows that model for a session with none of its own; the bundled UI picks its default from its remembered choice (**`coddy_llm_model`**) or the alphabetically first row instead. Every row carries **`max_context_tokens`**, the context window a session on that model measures its usage and its automatic compaction threshold against: the model's **`max_context_tokens`**, else the window its provider's model listing reports, else **`128000`** (the profile rows carry the window of the model an unconfigured session resolves to; the bundled UI draws its context ring against it). **`context_length`** carries the same number under the name OpenAI-compatible clients read, so a Coddy whose provider is this API takes its windows from here. Each **`models[].model`** row also carries **`multimodal`** (**`true`** when **`models[].multimodal: true`** in YAML; the bundled UI shows a file attachment button in the composer when the selected model has **`multimodal: true`**). Reasoning models also carry **`reasoning_levels`** (array, e.g. **`["minimal","low","medium","high"]`**; absent for non-reasoning models) and optional **`reasoning_default`** (level pre-selected for new chats); **`off`** joins `reasoning_levels` only when that logical model sets **`allow_reasoning_off: true`**. The bundled UI shows a reasoning-level selector in the composer when **`reasoning_levels`** is non-empty. Models served by a **`type: codex`** provider report **`none`** where the model id alone would imply **`minimal`**, because the Codex backend rejects that tier. Every row also carries **`limits`**, the bounds a request on it is measured against, so a client sizes one before it sends it instead of losing a turn to a **`400`**: **`client_tools`** says whether the row takes the client's own **`tools`** at all (**`false`** on profile rows, which run coddy's tools and reject the client's), **`tools`** and **`tool_schema_bytes`** repeat the server's **`httpserver.max_client_tools`** and **`httpserver.max_client_tool_schema_bytes`** and are present only where **`client_tools`** is **`true`**, and **`images_per_message`** and **`image_bytes`** are the built-in picture bounds; **`images_per_message`** is **`0`** on a **`models[].model`** row without **`multimodal`**, because a picture in the last message is refused; pictures in replayed history are dropped. Profile rows retain the built-in bounds because their effective model is chosen per session. **`max_output_tokens`** carries the bound on completion tokens a request on the row runs under: **`models[].max_tokens`**, which supplies the cap when the request names none and clamps **`max_tokens`**, **`max_completion_tokens`** or **`max_output_tokens`** that asks for more (on a profile row, the bound of the model an unconfigured session resolves to; omitted for a row without a configured bound, on a model behind a **`type: codex`** provider whose backend takes no output cap, and on a model served by an **`acp`** agent, where no direct request can run under it). **`supported_parameters`** names the request parameters the two endpoints accept on the row, in both dialects, so a client knows what it may send instead of learning it from a **`400`** - the structural **`model`**, **`messages`**, **`input`** and **`stream`** are left out, and **`store`** is unlisted because only **`store: false`** passes. A profile row takes **`attachments`**, **`inline_files`**, **`metadata`** and **`stream_options`**; a direct row takes **`metadata`**, **`stream_options`** and the generation parameters its provider type accepts - **`max_tokens`** and **`max_completion_tokens`** (chat dialect), **`max_output_tokens`** (Responses), **`temperature`**, **`instructions`**, **`tools`**, **`tool_choice`**, **`top_p`** only behind a **`type: openai`** provider, **`inline_files`** only on a multimodal row, and **`reasoning_effort`** plus **`reasoning`** only with **`reasoning_levels`** on the row - while a **`type: codex`** model drops only temperature (its output caps are accepted but not enforced and are reported by **`X-Coddy-Ignored-Params`**), and a model served by an **`acp`** agent lists none because it refuses a direct completion wholesale. |
 | GET | `/v1/models/{id}` | One row of the **`GET /v1/models`** list for the named **`id`** - a profile (**`agent`**, **`plan`**, **`ask`**) or a configured **`models[].model`** selector, the same object the list serves in **`data`**, so an OpenAI client that asks for **`GET /v1/models/{model}`** gets the row with its **`max_context_tokens`**, **`context_length`**, **`max_output_tokens`**, **`supported_parameters`**, **`reasoning_levels`** and **`limits`**. An id that carries a slash (**`local/qwen3-1.7b`**) works plain or percent-escaped (**`local%2Fqwen3-1.7b`**). **404** in the OpenAI error shape (**`model_not_found`**) for an id the listing does not know. |
 | GET | `/v1/limits` | Account usage of a configured provider in the NeuralDeep hub's schema-1 shape (**`schema`**, **`observed_at`**, **`tier`**, **`key`**, **`decision`**, **`chat`** with the **`session`** and **`week`** gates, **`rpm`** and **`cooldown_sec`**, **`daily_capacity`**, **`wallet`**, **`blocked_models`**, **`options`**, **`fair_use`**, **`unlimited_volume`**), so an OpenAI-type client reads the quota with the same `GET {api_base}/limits` probe it uses against a hub instead of learning about it from a **`429`**. The **`coddy`** member carries the full **`provider_usage`** update (the shape of **`GET /coddy/providers/{name}/usage`**), which keeps what schema-1 cannot express: windows beyond **`session`**/**`week`**/**`day`**, percent-only windows, per-blocker retry times. Provider selection: **`?provider=<name>`** (**`404`** for an unknown row), else **`?model=<id>`** (the provider of that **`models[].model`** row, **`404`** for an unknown id), else the provider of the default model, else the single row that has a usage source. **`404`** when the row has no usage source; **`502`** when the read failed outright. **`?refresh=1`** asks for a fresh read under the same 20 s cache and 15 s pacing floor as the **`/coddy`** route. **`Cache-Control: no-store`**. |
 | POST | `/v1/chat/completions` | **`stream`**, **`messages`** (last **`user`**), optional **`stream_options.include_usage`**. With **`stream: true`** the body is the strict OpenAI **`chat.completion.chunk`** stream described under [Two stream dialects](#two-stream-dialects). **`409`** when another turn, a direct completion as well as an **agent**, **plan** or **ask** turn, already holds the session turn lock (exclusive per persisted bundle), and **`409`** when **`X-Coddy-Session-ID`** names a child session spawned by **`spawn_agent`**: this route refuses every model kind and the error names the parent session. |
@@ -20107,7 +20301,7 @@ Process logs for scheduler stay short; a run's full trace is its run session und
 
 ## **`model`**, profiles, and direct completion
 
-- **`POST /v1/chat/completions`** and **`POST /v1/responses`** require **`model`** to be exactly one **`id`** from **`GET /v1/models`** (session operating profiles **agent** / **plan** / **ask** or a **`models[].model`** entry).
+- **`POST /v1/chat/completions`** and **`POST /v1/responses`** require **`model`** to be exactly one **`id`** from **`GET /v1/models`** (a built-in or enabled extension session profile, or a **`models[].model`** entry).
 - **agent** / **plan** / **ask** selects the Coddy agent (ReAct, tools). Optional JSON **`metadata.model`** (**`models[].model`** selector) updates the session **`SelectedModelID`**. Omit **`metadata`** or omit **`metadata.model`** to follow **`EffectiveModelID`** (session **`selectedModelId`** then **`agent.model`**). **`metadata.model`** set to **`null`**, **`""`**, or an unknown selector is **400**. Optional **`metadata.settingsVersion`** is the version of the last settings snapshot the client applied: when the server has published a newer one since, the request's **`metadata.model`**, **`metadata.reasoning`** and mode are ignored and the session's own settings stand, so a tab that has not seen a change made elsewhere cannot undo it. Optional **`metadata.reasoning`** sets the session reasoning level (resolved after any **`metadata.model`** change); it must be one of the effective model's **`reasoning_levels`** (**`null`** / **`""`** clears it; any other unsupported value is **400**). The agent maps the level to OpenAI **`reasoning_effort`**, Anthropic extended-thinking **`budget_tokens`** or, for the Claude models with adaptive thinking, Anthropic **`output_config.effort`**; **`qwen3*`** models on OpenAI-compatible providers (including **`neuraldeep`**) also send **`chat_template_kwargs`** **`{"enable_thinking": true}`** so the chat-template thinking switch stays on; **`codex`** providers send it as Codex **`reasoning.effort`** (**`minimal`** becomes **`none`**) together with **`summary: auto`** and encrypted reasoning replay.
 - **`model`** listing a **`models[].model`** YAML selector runs **one direct LLM request** per call (no ReAct); **`metadata`** with a **`model`** key on that branch is rejected with **400** (use **`model`** as the routing field only).
 - A direct call without **`X-Coddy-Session-ID`** is stateless: Coddy writes nothing, lists no session and names none in the answer. The client sends its whole conversation with every request, so the call needs nothing stored. With the header the call is kept in that session, which is created if it does not exist yet: a client that wants to read the transcript later, or to stop the call with **`POST /coddy/sessions/{id}/cancel`**, sends an id of its own. Without the header, closing the connection stops the call. An **agent** / **plan** / **ask** turn always runs in a session and creates one when the header is absent.
@@ -24421,8 +24615,7 @@ The agent uses a **tool registry** (`internal/tools`) to expose capabilities to 
 action the agent can take — reading files, running commands, searching code — is implemented as
 a tool. This guide explains how to add new built-in tools directly to the agent binary.
 
-If you want to add tools without modifying the agent source, use
-[MCP servers](../features/mcp.md) instead.
+If you want to add tools without modifying the agent source, use an API v2 WASM extension or an [MCP server](../features/mcp.md). The [extension guide](../features/extensions.md#extensions-api-v2) describes static tool declarations, mode exposure, permissions and the backend ABI.
 
 ---
 
@@ -25955,7 +26148,7 @@ Keep this file under 48 KiB (`make docs-check`). Consult the [repository map](sp
 
 ## Builds
 
-**`coddy serve`** is the only long-running command: it starts every subsystem **`config.yaml`** enables (**`httpserver.enable`**, default true; **`gateways.telegram.enable`**; **`gateways.pachca.enable`**; **`swarm.enable`**; **`scheduler.enable`**; **`browser.enable`**; **`metrics.enable`**, auxiliary: it serves beside the others and never keeps the process up on its own) over one session manager. A subsystem enabled but not compiled in is a startup error naming the tag. Run **`make build TAGS=http`** for the HTTP surface only (REST and **`/docs`**, no **npm**). Run **`make build TAGS=cli`** for the interactive console (**bare `coddy`** on a terminal; see **`docs/surfaces/console.md`**). Run **`make build TAGS="http ui"`** to link the embedded SPA (**Makefile** runs **ui-build** before **go build**). The shipped set is **`FULL_TAGS`** (**`make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"`**), and the image matches it (**`Dockerfile`**, **`ARG BUILD_TAGS`**). Default **`make build`** omits HTTPServer, scheduler, and memory to keep dependency surface lean.
+**`coddy serve`** is the only long-running command: it starts every subsystem **`config.yaml`** enables (**`httpserver.enable`**, default true; **`gateways.telegram.enable`**; **`gateways.pachca.enable`**; enabled v2 extension channels such as the loopback Telnet driver; **`swarm.enable`**; **`scheduler.enable`**; **`browser.enable`**; **`metrics.enable`**, auxiliary: it serves beside the others and never keeps the process up on its own) over one session manager. A subsystem enabled but not compiled in is a startup error naming the tag. Run **`make build TAGS=http`** for the HTTP surface only (REST and **`/docs`**, no **npm**). Run **`make build TAGS=cli`** for the interactive console (**bare `coddy`** on a terminal; see **`docs/surfaces/console.md`**). Run **`make build TAGS="http ui"`** to link the embedded SPA (**Makefile** runs **ui-build** before **go build**). The shipped set is **`FULL_TAGS`** (**`make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"`**), and the image matches it (**`Dockerfile`**, **`ARG BUILD_TAGS`**). Default **`make build`** omits HTTPServer, scheduler, and memory to keep dependency surface lean.
 
 Primary conversational surface for bundled UI lives at **`POST /v1/responses`** with **`stream:true`**. Prefer it over **`POST /v1/chat/completions`** when shipping Coddy-hosted experiences.
 
