@@ -9354,13 +9354,13 @@ httpserver:
   cors:
     enable: true
     allow_loopback: true          # the laptop's own coddy serve, on any loopback address and port
-    allowed_origins: ["https://my-ui.example"]   # exact origins elsewhere; or ["*"]
+    allowed_origins: ["https://my-ui.example", "192.168.1.0/24"] # exact origin or IP CIDR
   remotes:                       # optional: offered in this server's own UI
     - name: "prod box"
       url: "https://box.example:12345"
 ```
 
-With `cors.enable` on, a preflight from an allowed origin gets `204` with `Access-Control-Allow-Origin` (the origin echoed, or `*` when configured) and `Access-Control-Allow-Headers: Authorization, Content-Type, X-Coddy-Session-ID`; an origin that is not listed gets no CORS headers, which the browser reports as a blocked request. Three settings say which origins are allowed. `allowed_origins` names them exactly, and `http://localhost:12345`, `http://127.0.0.1:12345` and `http://localhost:5173` are three different origins. `allow_loopback` admits every page served from the browser's own machine - an `http` or `https` origin whose host is `localhost`, a `*.localhost` name, `127.0.0.0/8` or `[::1]`, on any port - which is the laptop case: the web UI comes from the laptop's own `coddy serve`, and its port moves between installations; the origin is echoed, never widened to `*`. `"*"` admits any page anywhere, and since the list is read first, a `"*"` in it answers loopback origins with `*` too, whether or not `allow_loopback` is on. The bearer token still applies to the real request whichever of the three admits the page: CORS decides whether the browser shows a page the answer, not whether the server gives one, so `allow_loopback` and `"*"` are only as safe as the token or the sign-in form behind the API - `coddy serve` warns at start, and `--dry-run` reports it, when either is on and the server asks for no credential ([Security and trust](security.md#the-http-surface)). A swarm relay has CORS of its own, `swarm.cors`, with the same three keys: a page served elsewhere that talks to a relay needs its origin there, and a node behind the relay is answered by the relay's CORS, never by the node's.
+With `cors.enable` on, a preflight from an allowed origin gets `204` with `Access-Control-Allow-Origin` (the origin echoed, or `*` when configured) and `Access-Control-Allow-Headers: Authorization, Content-Type, X-Coddy-Session-ID`; an origin that is not allowed gets no CORS headers, which the browser reports as a blocked request. The `allowed_origins` list accepts exact origins and CIDR ranges. Exact origins include the scheme, host and port, so `http://localhost:12345`, `http://127.0.0.1:12345` and `http://localhost:5173` are three different entries. A CIDR such as `192.168.1.0/24` admits HTTP(S) origins whose host is an IP literal in that subnet, on any port; host names are not resolved. The server echoes each matching origin rather than widening it to `*`. The list may also contain `"*"` to admit any origin. Entries are checked in order: a matching exact origin or CIDR is echoed, while an earlier `"*"` answers `*`. `allow_loopback` separately admits every page served from the browser's own machine - an `http` or `https` origin whose host is `localhost`, a `*.localhost` name, `127.0.0.0/8` or `[::1]`, on any port - which is the laptop case: the web UI comes from the laptop's own `coddy serve`, and its port moves between installations; the origin is echoed, never widened to `*`. The bearer token still applies to the real request whichever setting admits the page. CORS determines whether the browser exposes the response to the page; the server checks authentication separately. CIDR entries, `allow_loopback` and `"*"` are only as safe as the token or sign-in form behind the API - `coddy serve` warns at start, and `--dry-run` reports it, when any is configured and the server asks for no credential ([Security and trust](security.md#the-http-surface)). A swarm relay has CORS of its own, `swarm.cors`, with the same `allowed_origins` format: a page served elsewhere that talks to a relay needs its exact origin or IP subnet allowed there, and a node behind the relay is answered by the relay's CORS, never by the node's.
 
 ![The health alert for a remote that CORS keeps from a page on a loopback address](../assets/remote/env-banner-cors-loopback-dark-1280.png)
 
@@ -9669,8 +9669,8 @@ Connecting is the ordinary environment flow: the environment menu at the foot of
 relay's address and its client token - or an entry of `httpserver.remotes` that names the relay,
 with its `token` when you keep it there ([Remote mode](remote.md#the-token)). A page served from
 another machine, a laptop's `coddy serve` for one, also needs the relay's `swarm.cors` to admit its
-origin: exactly, in `allowed_origins`, or - for a page on a loopback address, whatever port the
-laptop's `coddy serve` took - through `allow_loopback: true`; the environment menu says so on the
+origin: exactly or by an IP subnet in `allowed_origins`, or - for a page on a loopback address,
+whatever port the laptop's `coddy serve` took - through `allow_loopback: true`; the environment menu says so on the
 relay's line when that is what stands in the way, and lists the relay's agents once it accepts the
 token, so a node is one click
 away from the menu too. Because the environment answers as a relay, a **Swarm** entry appears in
@@ -10253,7 +10253,7 @@ A session that finds a held hooks file records a notice, so you learn that hooks
 - set a bearer token - `httpserver.auth_token` (`${ENV}` expanded), `--auth-token`, or `CODDY_HTTP_TOKEN`; every `/v1/*` and `/coddy/*` route then answers `401` without `Authorization: Bearer`, the SPA shell stays public, and `/docs` and `/openapi.*` are protected unless `httpserver.public_docs: true`;
 - close the browser surface with an account - `coddy serve set-password`, or `CODDY_HTTP_USER` / `CODDY_HTTP_PASSWORD` in `$CODDY_HOME/.env`; a browser then signs in at a form and carries an `HttpOnly` cookie, which gates the same routes the token gates. The web UI adds the one-time code of an authenticator app as a second step and backup codes for a lost phone, both enrolled in **Settings**, **Authentication** ([One-time codes](remote.md#one-time-codes)). A token is for API clients and the form is for browsers: set **both** when anything other than a browser talks to the server, because a password alone leaves `coddy --remote`, `coddy acp --remote`, a swarm relay and every script without a credential;
 - put a TLS-terminating reverse proxy in front, since the server speaks plain HTTP;
-- enable CORS (`httpserver.cors`) only for the origins that need it, and in this order: exact `allowed_origins` first, `allow_loopback` for a laptop's own `coddy serve` on any loopback port, `"*"` last. None of the three is a credential: CORS decides whether a browser shows a page the answer, the token or the sign-in form decides whether the server gives one. So on a server with neither, `allow_loopback` hands the API - `GET /coddy/config` with the provider keys, a turn with the shell tools - to every page served from the browser's own machine (a dev server, a desktop app's page), and `"*"` to every page anywhere; `coddy serve` warns at start and `--dry-run` reports it when either is on without a credential, whatever the bind address, and `httpserver.allow_insecure` silences that warning like the other. Two loopback ports are one site, so the sign-in cookie does travel from a page on another local port; what keeps that page out is that the server never sets `Access-Control-Allow-Credentials` (the browser withholds the answer) and refuses a cookie-authenticated write from another origin with `403`;
+- enable CORS (`httpserver.cors`) only for the origins that need it. Exact entries in `allowed_origins` are the narrowest option; CIDR entries in the same list admit IP origins inside the listed networks on any port, without resolving host names; `allow_loopback` admits pages served from the browser's own machine; `"*"` admits every origin. None is a credential: CORS determines whether the browser exposes the response to the page; authentication determines whether the server grants API access. On a server with neither, a CIDR grants that API access to every browser page served from an IP in that network, `allow_loopback` to every page served from the browser's own machine (a dev server or desktop app), and `"*"` to every page anywhere. `coddy serve` warns at start and `--dry-run` reports it when a CIDR, `allow_loopback` or `"*"` is configured without a credential, whatever the bind address; `httpserver.allow_insecure` silences that warning like the other. Two loopback ports are one site, so the sign-in cookie does travel from a page on another local port; what keeps that page out is that the server never sets `Access-Control-Allow-Credentials` (the browser withholds the answer) and refuses a cookie-authenticated write from another origin with `403`;
 - prefer the header over `?access_token=`, which only the two SSE routes accept and which reaches proxy access logs;
 - leave `httpserver.allow_insecure` unset: it says a server without a credential is open on purpose, so it silences the two startup warnings about one - a non-loopback bind, and CORS that admits pages nobody listed - with the `--dry-run` findings that mirror them, and turns off the refusal of a foreign `Host` on loopback and of a cross-origin write.
 
@@ -18641,11 +18641,11 @@ OpenAI-compatible HTTP API defaults (used only by binaries built with -tags http
 | `httpserver.login.oidc.required_role` | string | "" | Exact role required in the ID token roles array. |
 | `httpserver.login.session_ttl_hours` | integer | 24 | How long a browser stays signed in. Defaults to 24 hours. The sign-in form can request this persistent cookie with remember me, or a browser-session cookie when remember me is unchecked. |
 | `httpserver.public_docs` | boolean | false | When auth is enabled, keep /docs and /openapi.* reachable without a token. |
-| `httpserver.allow_insecure` | boolean | false | Say that a server without authentication is open on purpose: silences the two startup warnings about it - a non-loopback bind, and CORS that admits pages nobody listed (allow_loopback or "*") - and the --dry-run findings that mirror them, and turns off the refusal of a foreign Host on loopback and of a cross-origin write. |
-| `httpserver.cors` | object |  | Cross-origin access so a browser UI on another origin can call this API (e.g. the bundled UI pointed at a remote server). Bearer auth still applies: CORS decides whether a browser shows a page the answer, never whether the server gives one. |
+| `httpserver.allow_insecure` | boolean | false | Say that a server without authentication is open on purpose: silences the two startup warnings about it - a non-loopback bind, and CORS that admits pages nobody listed (a CIDR entry in allowed_origins, allow_loopback or "*") - and the --dry-run findings that mirror them, and turns off the refusal of a foreign Host on loopback and of a cross-origin write. |
+| `httpserver.cors` | object |  | Cross-origin access so a browser UI on another origin can call this API (e.g. the bundled UI pointed at a remote server). Bearer auth still applies: CORS decides whether a browser exposes the response to a page; it does not replace server-side authentication. |
 | `httpserver.cors.enable` | boolean | false | Handle CORS preflight and emit Access-Control-* headers for allowed origins. |
 | `httpserver.cors.allow_loopback` | boolean | false | Also allow any page served from the browser's own machine: an http or https origin whose host is localhost, a *.localhost name, 127.0.0.0/8 or [::1], on any port. The laptop case of a remote coddy serve, where the web UI comes from the laptop's own coddy serve and its port moves. Narrower than "*", and like "*" only as safe as the token or sign-in behind the API. |
-| `httpserver.cors.allowed_origins` | list of strings | [] | Exact origins permitted to call the API, e.g. "http://localhost:5173". A single "*" allows any origin. |
+| `httpserver.cors.allowed_origins` | list of strings | [] | Exact origins or IP CIDR ranges permitted to call the API, e.g. "http://localhost:5173" or "192.168.1.0/24". CIDR entries match HTTP(S) origins whose host is an IP literal, on any port; host names are never resolved. A single "*" allows any origin. |
 | `httpserver.remotes` | list of objects | [] | Remote coddy serve servers and swarm relays offered in the UI environment selector and resolved by `coddy --remote <name>`. An entry may carry the token to present; without one the UI keeps the token in the browser per remote and the console reads --remote-token or CODDY_REMOTE_TOKEN. |
 | `httpserver.remotes[].name` | string |  | Display label for the remote. Empty: the web UI shows the name the remote reports (a relay's swarm.name, else the host name it runs on; an agent's host name), else its address. |
 | `httpserver.remotes[].url` | string |  | Base URL of the remote coddy serve server or relay, e.g. "https://box.example:12345". |
@@ -18669,7 +18669,7 @@ Stateless relay that nodes register into and that chains into other relays. The 
 | `swarm.cors` | object |  | Cross-origin access for the relay API. The SPA reaches a relay from another origin by construction, so this usually has to be on. Allow-Headers includes Last-Event-ID so an SSE stream can be resumed through the relay. |
 | `swarm.cors.enable` | boolean | false | Handle CORS preflight and emit Access-Control-* headers for allowed origins. |
 | `swarm.cors.allow_loopback` | boolean | false | Also allow any page served from the browser's own machine: an http or https origin whose host is localhost, a *.localhost name, 127.0.0.0/8 or [::1], on any port. A laptop's web UI reaching this relay, whatever port its own coddy serve took. Narrower than "*"; the client token still applies. |
-| `swarm.cors.allowed_origins` | list of strings | [] | Exact origins permitted to call the API, e.g. "http://localhost:5173". A single "*" allows any origin. |
+| `swarm.cors.allowed_origins` | list of strings | [] | Exact origins or IP CIDR ranges permitted to call the API, e.g. "http://localhost:5173" or "192.168.1.0/24". CIDR entries match HTTP(S) origins whose host is an IP literal, on any port; host names are never resolved. A single "*" allows any origin. |
 | `swarm.tls` | object |  | Serve the relay over HTTPS. Set both files or neither. Minimum TLS 1.2; certificates are startup state, so rotating them needs a restart. |
 | `swarm.tls.cert_file` | string | "" | PEM certificate chain. |
 | `swarm.tls.key_file` | string | "" | PEM private key. |
@@ -19912,7 +19912,7 @@ httpserver:
   cors:
     enable: true
     allow_loopback: true          # the laptop's own coddy serve, on any loopback address and port
-    allowed_origins: ["https://my-ui.example"]   # exact origins elsewhere; or ["*"]
+    allowed_origins: ["https://my-ui.example", "192.168.1.0/24"] # exact origin or IP CIDR
   remotes:                       # optional: offered in the UI environment selector
     - name: "prod box"
       url: "https://box.example:12345"
@@ -19924,13 +19924,14 @@ When `cors.enable` is true, preflight `OPTIONS` requests for an allowed origin r
 `Access-Control-Allow-Headers: Authorization, Content-Type, X-Coddy-Session-ID`; disallowed origins
 receive no CORS headers. Actual responses also expose `X-Coddy-Ignored-Params` through `Access-Control-Expose-Headers`. A request whose `Origin` is `null` (a sandboxed page, a `file://`
 page) is refused with `403` on every route but a canvas frame's address
-([Canvas](#canvas)). An origin is allowed when `allowed_origins` names it exactly, when
-`allowed_origins` holds `"*"`, or when `allow_loopback` is on and the origin is `http` or `https`
-with a loopback host - `localhost`, a `*.localhost` name, `127.0.0.0/8` or `[::1]` - on any port.
-The list is read first and in order, so a `"*"` in it answers `*` to every origin no entry names
-before it, loopback ones included; an origin admitted by `allow_loopback` alone is echoed, never
-widened to `*`. Bearer auth still applies to the actual request whichever of the three admits
-the page, and `allow_loopback` and `"*"` are only as safe as that credential. A remote's token
+([Canvas](#canvas)). An origin is allowed when `allowed_origins` names it exactly, when an IP CIDR
+entry in that list contains its address, when the list holds `"*"`, or when `allow_loopback` is on
+and the origin is `http` or `https` with a loopback host - `localhost`, a `*.localhost` name,
+`127.0.0.0/8` or `[::1]` - on any port. CIDR entries match IP literals only; host names are never
+resolved. An origin admitted by a CIDR or `allow_loopback` is echoed, never widened to `*`. Entries
+are checked in order: a matching exact origin or CIDR is echoed, while an earlier `"*"` answers `*`.
+Bearer auth still applies to the actual request whichever setting admits the page. CIDR entries,
+`allow_loopback` and `"*"` are only as safe as that credential. A remote's token
 is either the `token` of its `httpserver.remotes` entry, which **`GET /coddy/config`** hands to
 every page that reads it, or one typed into the UI's **Connect to…** form, which the UI keeps client-side per remote. A swarm relay
 answers a cross-origin page through `swarm.cors` instead (same shape), and the UI recognises it by
