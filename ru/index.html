@@ -754,6 +754,7 @@
               </button>
               <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="node-relay" id="map-relay" class="relay">Ретранслятор</button>
             </div>
+            <svg class="transmissions" viewBox="0 0 600 520" aria-hidden="true"></svg>
           </div>
           <div class="activity" role="tabpanel" id="node-mac" aria-labelledby="map-mac"><strong>Описание релиза</strong> Coddy описывает, что изменилось с прошлого релиза.</div>
           <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Сборка для Linux</strong> Coddy собирает приложение для Linux.</div>
@@ -786,7 +787,7 @@
     <section id="faq" class="briefing">
       <div>
         <h2>Брифинг экипажа</h2>
-        <img src="/assets/briefing.svg?v=2" width="840" height="660" loading="lazy" alt="Два космонавта в оранжевых советских скафандрах изучают план полёта" />
+        <img src="/assets/briefing.svg?v=3" width="840" height="660" loading="lazy" alt="Два космонавта в оранжевых советских скафандрах изучают план полёта" />
       </div>
       <div class="questions">
         <details class="faq-item">
@@ -906,14 +907,35 @@
             var length = path.getTotalLength();
             return Array.from({ length: 25 }, function (_, i) {
               var point = path.getPointAtLength(length * i / 24);
-              return { transform: "translate(" + point.x + "px, " + point.y + "px)" };
+              return "translate(" + point.x + "px, " + point.y + "px)";
             });
           });
-          pulses = tracks.map(function (frames, index) {
+          var overlay = document.querySelector(".transmissions");
+          var nodes = document.querySelectorAll(".nodes button:not(.relay)");
+          var colors = Array.from(nodes, function (node) { return getComputedStyle(node).getPropertyValue("--star"); });
+          // Each hop follows a spoke to the relay, then the destination spoke in reverse.
+          var route = [0, 1, 2, 0, 2, 1, 0];
+          var hops = route.length - 1;
+          pulses = tracks.map(function (inbound, source) {
+            var frames = [];
+            for (var hop = 0; hop < hops; hop++) {
+              if (route[hop] !== source) continue;
+              var outbound = tracks[route[hop + 1]].slice(0, -1).reverse();
+              var trip = inbound.concat(outbound);
+              trip.forEach(function (frame, i) {
+                var t = i / (trip.length - 1);
+                frames.push({
+                  offset: (hop + t) / hops,
+                  transform: frame,
+                  opacity: i === 0 || i === trip.length - 1 ? 0 : 1
+                });
+              });
+            }
             var dot = document.createElementNS(network.namespaceURI, "circle");
-            dot.setAttribute("r", "4");
-            network.append(dot);
-            return dot.animate(frames, { duration: 3000, delay: -index * 1000, iterations: Infinity });
+            dot.setAttribute("r", "5");
+            dot.setAttribute("stroke", colors[source]);
+            overlay.append(dot);
+            return dot.animate(frames, { duration: hops * 2100, iterations: Infinity });
           });
         }
         pulses.forEach(function (pulse) {
