@@ -241,6 +241,22 @@ class SitemapTest(unittest.TestCase):
                 self.assertEqual(title, page_title(path))
 
 
+class SocialPreviewTest(unittest.TestCase):
+    def test_localized_cards(self) -> None:
+        for path in (*build_ru.PAGES, *RUSSIAN_PAGES):
+            with self.subTest(page=path):
+                tags = dict(re.findall(r'<meta (?:property|name)="([^"]+)" content="([^"]+)"', read(path)))
+                language = "ru" if path in RUSSIAN_PAGES else "en"
+                card = "compare" if "compare/" in path else "flight"
+                image = f"assets/og-{card}-{language}.jpg"
+                self.assertEqual(tags["og:url"], "https://coddy.dev/" + path.removesuffix("index.html"))
+                self.assertEqual(tags["og:image"], "https://coddy.dev/" + image)
+                self.assertTrue((ROOT / image).is_file())
+                self.assertEqual(tags["twitter:card"], "summary_large_image")
+                for key in ("title", "description", "image", "image:alt"):
+                    self.assertEqual(tags[f"twitter:{key}"], tags[f"og:{key}"])
+
+
 class StructuredDataTest(unittest.TestCase):
     def test_every_page_carries_valid_json_ld(self) -> None:
         for path in SITE_PAGES:
