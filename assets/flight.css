@@ -64,7 +64,9 @@
   --font: Ubuntu, system-ui, sans-serif;
   --gutter: clamp(20px, 6vw, 94px);
   --header: 88px;
-  --route: 84px;
+  --route: 76px;
+  --chapter-space: clamp(32px, 3vw, 48px);
+  --block-space: clamp(24px, 3vw, 40px);
 }
 .mission::before { content: none; }
 .mission :focus-visible { outline: 3px solid var(--dawn); outline-offset: 4px; }
@@ -91,10 +93,10 @@
 /* Ground level */
 .launch {
   position: relative;
-  min-height: clamp(560px, 86svh - var(--header), 840px);
+  min-height: clamp(560px, 82svh - var(--header), 760px);
   display: flex;
   align-items: center;
-  padding-block: 3vh 5vh;
+  padding-block: 20px 36px;
   margin: 0;
 }
 .launch::before {
@@ -147,7 +149,7 @@
 }
 .ship, .airborne { width: 100%; height: auto; display: block; }
 /* Anchor each callout to the 520 x 580 drawing, independently of its label. */
-.ship-guide { width: min(100%, 490px); justify-self: center; }
+.ship-guide { width: min(100%, 420px); justify-self: center; }
 .ship-parts { position: relative; container-type: inline-size; }
 .ship-parts button {
   position: absolute;
@@ -188,7 +190,7 @@
 #part-log { --y: 41%; --line: 12cqw; }
 #part-engine { --y: 58%; --line: 5cqw; }
 #part-boosters { --y: 71%; --line: 19cqw; }
-.ship-notes { position: relative; min-height: 9em; margin-top: -6%; text-shadow: 0 2px 6px var(--bg); }
+.ship-notes { position: relative; min-height: 7em; margin-top: -6%; text-shadow: 0 2px 6px var(--bg); }
 .ship-notes h3 { margin: 0; font-size: 1.4rem; color: var(--dawn); }
 .ship-notes p { margin: 6px 0 0; text-wrap: pretty; }
 #start { position: relative; }
@@ -196,7 +198,7 @@
   content: '';
   position: absolute;
   inset: 0 calc(50% - 50vw) auto;
-  height: min(74vw, 940px);
+  height: min(70vw, 680px);
   z-index: -1;
   background: linear-gradient(90deg, var(--bg) 5%, #09091cbd 32%, transparent 65%), url(launch.webp) center / 100% 100% no-repeat;
   mask-image: linear-gradient(transparent, black 24% 91%, transparent);
@@ -216,7 +218,9 @@
 .commands code { color: var(--dawn); }
 
 /* The route stays in view only while its five stops are on screen. */
-.journey { position: relative; margin-bottom: 5vh; }
+.journey { position: relative; }
+/* Reserve the sticky route when navigating, not between consecutive chapters. */
+.journey [id] { scroll-margin-top: calc(var(--route) + 8px); }
 .journey::before {
   content: '';
   position: absolute;
@@ -289,13 +293,12 @@
   grid-template-columns: 1fr 1fr;
   align-items: center;
   column-gap: 9%;
-  padding: calc(var(--route) + 32px) 2% 72px;
-  min-height: min(91svh, 920px);
+  padding: var(--chapter-space) 2%;
   margin: 0;
 }
 .flight > * { min-width: 0; }
-.stage { display: block; color: var(--dawn); font-weight: 500; margin-bottom: 20px; }
-.chapter p { font-size: clamp(1rem, 1.4vw, 1.2rem); color: var(--muted); margin: 22px 0; }
+.stage { display: block; color: var(--dawn); font-weight: 500; margin-bottom: 12px; }
+.chapter p { font-size: clamp(1rem, 1.4vw, 1.2rem); color: var(--muted); margin: 16px 0; }
 .chapter > a { display: inline-block; font-weight: 500; text-decoration: underline; text-underline-offset: 6px; }
 .chapter a:hover { color: white; }
 .logbook, .activity {
@@ -329,7 +332,8 @@
   --outer: 41%;
   --browser-angle: 220deg;
   --chat-angle: 64deg;
-  width: 100%;
+  width: min(100%, 540px);
+  justify-self: center;
   isolation: isolate;
   grid-area: 1 / 2 / 3 / 3;
   position: relative;
@@ -440,7 +444,7 @@
 .planets button[aria-selected="true"], .planets button:hover { color: var(--dawn); }
 .moons button[aria-pressed="true"]::before, .planets button[aria-selected="true"]::before { outline: 1px solid var(--dawn); outline-offset: 4px; }
 .readout { align-self: start; }
-.readout h3 { margin: 20px 0 8px; font-size: 1.4rem; }
+.readout h3 { margin: 8px 0; font-size: 1.4rem; }
 .readout p { color: var(--muted); margin: 0 0 8px; }
 .readout strong:not([hidden]) { display: block; font-weight: 500; }
 .readout [role=tabpanel] > a:not([hidden]) { display: inline-block; margin-right: 14px; padding-block: 9px; text-decoration: underline; text-underline-offset: 4px; }
@@ -457,7 +461,7 @@
 }
 #remote .commands { margin-bottom: 24px; }
 
-.constellation { text-align: center; }
+.constellation { width: min(100%, 480px); justify-self: center; text-align: center; }
 #map-title { margin: 0; color: var(--muted); text-wrap: balance; }
 .galaxy {
   position: relative;
@@ -540,16 +544,14 @@
 .constellation .activity { padding: 16px 18px; color: var(--muted); text-wrap: pretty; }
 .activity strong { display: block; color: var(--text); margin-bottom: 4px; }
 
-/* Each demo belongs to its chapter, including the sticky route offset for deep links. */
+/* Demos and guides span both columns. */
 .guide, .guide-index, .chapter-demo {
   grid-column: 1 / -1;
   width: min(100%, 940px);
   justify-self: center;
 }
-.chapter-demo {
-  padding-top: calc(var(--route) + 32px);
-}
-.chapter-demo h3 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 0 0 18px; letter-spacing: -.025em; }
+.chapter-demo { margin-top: var(--block-space); }
+.chapter-demo h3 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 0 0 12px; letter-spacing: -.025em; }
 .chapter-demo .showcase-tab[aria-selected="true"] { color: white; background: #433775; border-color: #7262b1; }
 .desktop-views { display: flex; flex-wrap: wrap; gap: 0 18px; margin-bottom: 12px; }
 .desktop-views button {
@@ -590,37 +592,37 @@
 .install-block .install-note { line-height: 1.45; }
 .install-block .install-code pre { font-size: clamp(.88rem, 1.15vw, 1rem); }
 .mission .install-code pre { background: var(--bg); }
-.mission .install-next { margin-top: 34px; }
+.mission .install-next { margin-top: 12px; padding-top: 0; }
 .mission .feature-link { background: transparent; backdrop-filter: none; border-color: transparent; padding-left: 0; }
 .mission .feature-link:hover, .mission .feature-link:focus-visible { box-shadow: none; transform: none; }
 .mission .feature-link:hover h4 { text-decoration: underline; text-underline-offset: 4px; }
 .mission .site-footer, .mission .faq-item, .mission .install-next { border-top: 0; }
-.guide, .guide-index { margin-top: 24px; overflow-wrap: anywhere; }
+.guide, .guide-index { margin-top: 16px; overflow-wrap: anywhere; }
 .guide-index { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
 .guide-index h3 { margin: 0; font-size: 1rem; }
 .guide-index a { padding-block: 10px; font-size: .94rem; }
 .guide summary { color: var(--accent-soft); }
-.guide h3 { margin: 24px 0 8px; font-size: 1.2rem; }
+.guide h3 { margin: 16px 0 8px; font-size: 1.2rem; }
 .guide p { max-width: 68ch; color: var(--muted); }
 .guide .features { margin-top: 4px; }
 .guide .feature { min-width: 0; }
 #compare { display: inline-block; margin-top: 20px; text-decoration: underline; text-underline-offset: 4px; }
-.briefing { display: grid; grid-template-columns: 46% 1fr; gap: 5%; align-items: start; padding: 48px 0; }
+.briefing { display: grid; grid-template-columns: 46% 1fr; gap: 5%; align-items: start; margin: 0; padding: var(--chapter-space) 0; }
 .briefing img { display: block; width: 100%; height: auto; }
 .briefing h2 { text-align: center; }
+.mission .site-footer { margin-top: 0; padding-block: 16px 32px; }
 .questions { min-width: 0; }
-:is(.guide, .questions) summary { display: flex; align-items: center; gap: 16px; padding: 14px 0; cursor: pointer; font-size: clamp(1rem, 1.4vw, 1.15rem); font-weight: 500; list-style: none; }
+.questions .faq-item { padding-top: 0; }
+:is(.guide, .questions) summary { display: flex; align-items: center; gap: 16px; padding: 12px 0; cursor: pointer; font-size: clamp(1rem, 1.4vw, 1.15rem); font-weight: 500; list-style: none; }
 :is(.guide, .questions) summary::-webkit-details-marker { display: none; }
 :is(.guide, .questions) summary::after { content: '+'; margin-left: auto; color: var(--accent-soft); font-size: 1.4rem; line-height: 1; }
 :is(.guide, .questions details)[open] summary, :is(.guide, .questions) summary:hover { color: var(--dawn); }
 :is(.guide, .questions details)[open] summary::after { transform: rotate(45deg); }
 .questions .faq-item p { line-height: 1.65; padding-bottom: 12px; }
 @media (max-width: 720px) {
-  .briefing { grid-template-columns: 1fr; gap: 0; padding-block: 0 24px; }
+  .briefing { grid-template-columns: 1fr; gap: 0; }
   .briefing img { max-width: 420px; margin: auto; }
-}
-@media (max-width: 720px) {
-  .guide, .guide-index { margin-top: 0; }
+  .guide, .guide-index { margin-top: 12px; }
   .guide-index h3 { width: 100%; }
 }
 
@@ -637,7 +639,12 @@
   .mission .nav-release { padding: 8px; }
 }
 @media (max-width: 720px) {
-  .mission { --header: var(--site-header-offset, 58px); --route: 66px; }
+  .mission {
+    --header: var(--site-header-offset, 58px);
+    --route: 62px;
+    --chapter-space: 24px;
+    --block-space: 24px;
+  }
   .mission .site-header { background: #09091cf5; border-bottom: 0; }
   .mission .site-header-inner { min-height: 56px; padding: 8px 0; }
   .mission .shell { padding-top: 0; }
@@ -680,13 +687,14 @@
   .route a { font-size: clamp(.67rem, 2.85vw, .85rem); line-height: 1.15; padding: 36px 0 6px; }
   .route a span { display: block; margin-inline: -12%; white-space: nowrap; }
   .route a[href="#orbit"] { font-size: clamp(.625rem, 2.8vw, .85rem); }
-  .flight { grid-template-columns: 1fr; padding: calc(var(--route) + 30px) 0 44px; gap: 32px; min-height: 0; }
-  #orbit { grid-template-columns: 1fr; gap: 10px; }
-  .solar { grid-area: auto; width: min(100%, 450px); margin: 12px auto 16px; }
-  .readout { margin-top: 4px; }
+  .flight, #orbit { grid-template-columns: 1fr; padding-inline: 0; }
+  .chapter + :is(.logbook, .constellation) { margin-top: var(--block-space); }
+  .ship-notes { min-height: 0; }
+  .solar { grid-area: auto; width: min(100%, 450px); margin: 8px 0 20px; }
   .readout [role=tabpanel] > a:not([hidden]) { padding-block: 12px; font-size: .9rem; }
-  .stage { margin-bottom: 14px; }
-  .chapter p { margin: 14px 0; }
+  .stage { margin-bottom: 8px; }
+  .mission .chapter h2 { margin-bottom: 12px; }
+  .chapter p { margin: 12px 0; }
   .mission .feature { padding: 6px 0; }
   .mission .nav-release { padding: 14px 16px; }
   .mission .tab, .mission .method-tab, .mission .showcase-tab { min-height: 44px; }
