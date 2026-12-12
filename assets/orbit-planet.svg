@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <path d="M-5 25Q44 63 108 38L105 54Q48 74-5 36Z" fill="#211346" opacity=".23"/>
+  <path d="M-4 39Q29 68 82 61Q33 74-4 48M17 11Q46 35 100 20Q62 44 17 11" fill="#fff4da" opacity=".42"/>
+  <path d="M-5 58Q41 89 101 68L98 77Q35 101-5 58" fill="#251744" opacity=".22"/>
+  <path d="M49 0C96 29 76 103 11 81L29 101H101V-1Z" fill="#211344" opacity=".46"/>
+  <path d="M84 12Q112 74 40 100H101V10Z" fill="#150c3c" opacity=".38"/>
+  <path d="M1 56A49 49 0 0 1 53 1Q9 9 1 56" fill="#fff3d4" opacity=".87"/>
+  <path d="M14 32Q18 23 25 19M30 16L32 15" stroke="#fffbeb" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

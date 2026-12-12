@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Near-side landmarks sketched from NASA's LRO mosaic, https://science.nasa.gov/resource/moon-mosaic/ -->
+  <defs>
+    <radialGradient id="shade" gradientUnits="userSpaceOnUse" cx="120" cy="88" r="100">
+      <stop offset=".87" stop-color="#0a0725" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#351535" stop-opacity=".055"/>
+    </radialGradient>
+  </defs>
+  <g fill="url(#shade)">
+    <path d="M10 90Q15 62 30 55L38 58Q41 35 62 31C80 28 83 46 73 58L87 61L81 69L69 66Q61 76 48 73L39 84L44 92Q31 98 37 108L46 113C58 101 75 108 80 119L68 132L55 128C43 144 25 139 16 127L19 117Q5 115 10 90Z"/>
+    <path d="M103 35C119 28 132 34 132 51L141 54Q158 46 157 67L165 74L148 76Q147 86 135 81L123 68L125 58Q117 64 109 59L104 70L94 78L88 91L75 94Q73 84 85 81L92 68L101 61Q92 46 103 35Z"/>
+    <path d="M159 37Q171 34 177 46Q174 56 164 51Z M166 64Q182 61 182 80L177 90L162 82Z M51 144Q65 132 71 148Q69 158 54 155Z M79 119Q108 115 98 143L86 146Z"/>
+  </g>
+  <g fill="#090822" opacity=".65">
+    <circle cx="77" cy="65" r="2.3"/>
+    <circle cx="61" cy="118" r="3.3"/>
+    <circle cx="94" cy="147" r="3.5"/>
+    <ellipse cx="86" cy="164" rx="4.6" ry="3.1"/>
+    <circle cx="147" cy="113" r="2.7"/>
+    <circle cx="123" cy="128" r="2.3"/>
+    <circle cx="98" cy="104" r="2"/>
+    <ellipse cx="76" cy="25" rx="3.5" ry="2.2"/>
+    <circle cx="130" cy="147" r="1.7"/>
+    <circle cx="144" cy="106" r="1.4"/>
+    <circle cx="109" cy="123" r="1.5"/>
+  </g>
+</svg>

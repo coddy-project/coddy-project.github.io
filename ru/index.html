@@ -19,7 +19,7 @@
   <meta property="og:title" content="Coddy - единый ИИ-агент. Где угодно." />
   <meta property="og:description" content="Работайте в приложении, терминале, IDE, браузере или мессенджере. Запустите Coddy на своём сервере или объедините несколько машин в рой." />
   <meta property="og:url" content="https://coddy.dev/ru/" />
-  <meta property="og:image" content="https://coddy.dev/assets/og-flight-ru.jpg" />
+  <meta property="og:image" content="https://coddy.dev/assets/og-flight-ru.jpg?v=2" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -27,7 +27,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Coddy - единый ИИ-агент. Где угодно." />
   <meta name="twitter:description" content="Работайте в приложении, терминале, IDE, браузере или мессенджере. Запустите Coddy на своём сервере или объедините несколько машин в рой." />
-  <meta name="twitter:image" content="https://coddy.dev/assets/og-flight-ru.jpg" />
+  <meta name="twitter:image" content="https://coddy.dev/assets/og-flight-ru.jpg?v=2" />
   <meta name="twitter:image:alt" content="Единый ИИ-агент. Где угодно. Ракета Coddy взлетает над планетой на рассвете." />
   <link rel="icon" href="/assets/coddy-favicon.svg?v=2" type="image/svg+xml" />
   <link rel="icon" href="/assets/favicon-32.png?v=2" sizes="32x32" type="image/png" />
@@ -35,7 +35,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2" />
   <link rel="sitemap" type="application/xml" title="Карта сайта" href="/sitemap.xml" />
   <link rel="stylesheet" href="/styles.css?v=31" />
-  <link rel="stylesheet" href="/assets/flight.css?v=9" />
+  <link rel="stylesheet" href="/assets/flight.css?v=10" />
   <script type="application/ld+json">
   {
   "@context": "https://schema.org",
@@ -45,7 +45,7 @@
   "name": "Coddy Agent - универсальный агент в одном Go-бинарнике",
   "description": "Coddy Agent - агентный харнес для distroless: один Go-бинарник с настольным приложением, терминальной консолью, ACP для редакторов, встроенным веб-интерфейсом, шлюзом Telegram, планировщиком cron, ретранслятором роя и удалённым управлением, а также правилами, навыками, субагентами, хуками, MCP и вашими ключами API.",
   "inLanguage": "ru",
-  "image": "https://coddy.dev/assets/og-flight-ru.jpg",
+  "image": "https://coddy.dev/assets/og-flight-ru.jpg?v=2",
   "isPartOf": {
     "@id": "https://coddy.dev/#website"
   }
@@ -545,7 +545,7 @@
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-chat" id="planet-chat" tabindex="-1">Мессенджеры</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-android" id="planet-android" tabindex="-1">Android</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-app" id="planet-app" tabindex="-1">Десктоп</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="surface-coddy" id="star-coddy" class="sun" tabindex="-1">Coddy</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="surface-coddy" id="star-coddy" class="sun" tabindex="-1"><span>Контур Coddy</span></button>
           </div>
           <div class="moons browsers" role="group" aria-labelledby="planet-extension">
             <button type="button" id="moon-chrome" aria-controls="surface-extension" aria-pressed="true">Chrome</button>
@@ -672,7 +672,7 @@
           <a href="https://coddy.dev/ru/docs/operate/remote#naming-a-remote">Как подключить удалённый сервер</a>
         </div>
         <div class="wormhole" aria-hidden="true">
-          <img src="/assets/wormhole.webp" width="1300" height="1300" alt="" loading="lazy" />
+          <img src="/assets/wormhole.svg" width="1300" height="1300" alt="" loading="lazy" />
           <img src="/assets/coddy-ship.svg" width="520" height="580" alt="" loading="lazy" />
         </div>
         <details class="guide" id="guide-remote">
@@ -754,6 +754,7 @@
               </button>
               <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="node-relay" id="map-relay" class="relay">Ретранслятор</button>
             </div>
+            <svg class="transmissions" viewBox="0 0 600 520" aria-hidden="true"></svg>
           </div>
           <div class="activity" role="tabpanel" id="node-mac" aria-labelledby="map-mac"><strong>Описание релиза</strong> Coddy описывает, что изменилось с прошлого релиза.</div>
           <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Сборка для Linux</strong> Coddy собирает приложение для Linux.</div>
@@ -786,7 +787,7 @@
     <section id="faq" class="briefing">
       <div>
         <h2>Брифинг экипажа</h2>
-        <img src="/assets/briefing.svg?v=2" width="840" height="660" loading="lazy" alt="Два космонавта в оранжевых советских скафандрах изучают план полёта" />
+        <img src="/assets/briefing.svg?v=3" width="840" height="660" loading="lazy" alt="Два космонавта в оранжевых советских скафандрах изучают план полёта" />
       </div>
       <div class="questions">
         <details class="faq-item">
@@ -800,6 +801,10 @@
         <details class="faq-item">
           <summary>С какими провайдерами и моделями работает Coddy?</summary>
           <p>Любой API, совместимый с OpenAI, а также Anthropic: OpenAI, Anthropic, Ollama, llama.cpp, vLLM, NeuralDeep или ваш собственный шлюз, с вашими ключами и адресами серверов. Войти через ChatGPT можно с помощью бэкенда Codex, а в аккаунт Devin входят через браузер. Модели описываются в <code>config.yaml</code> и переключаются отдельно для каждой сессии.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Как настроить единый вход (SSO) через OAuth 2.0?</summary>
+          <p>Для единого входа в веб-интерфейс Coddy использует OpenID Connect (OIDC) поверх OAuth 2.0. Зарегистрируйте у провайдера HTTPS-адрес Вашего сервера с путём <code>/coddy/auth/oidc/callback</code>. В разделе Настройки → Аутентификация включите OIDC. Укажите адрес провайдера, идентификатор и секрет клиента, адрес обратного вызова и нужную роль. Провайдер должен передавать эту роль в массиве <code>roles</code> в ID-токене. Эта роль даёт полные права оператора. <a href="https://coddy.dev/ru/docs/operate/remote#external-sign-in-through-the-browser">Инструкция по настройке OIDC</a>.</p>
         </details>
         <details class="faq-item">
           <summary>Можно ли запускать Coddy на своих серверах с локальными моделями?</summary>
@@ -902,14 +907,35 @@
             var length = path.getTotalLength();
             return Array.from({ length: 25 }, function (_, i) {
               var point = path.getPointAtLength(length * i / 24);
-              return { transform: "translate(" + point.x + "px, " + point.y + "px)" };
+              return "translate(" + point.x + "px, " + point.y + "px)";
             });
           });
-          pulses = tracks.map(function (frames, index) {
+          var overlay = document.querySelector(".transmissions");
+          var nodes = document.querySelectorAll(".nodes button:not(.relay)");
+          var colors = Array.from(nodes, function (node) { return getComputedStyle(node).getPropertyValue("--star"); });
+          // Each hop follows a spoke to the relay, then the destination spoke in reverse.
+          var route = [0, 1, 2, 0, 2, 1, 0];
+          var hops = route.length - 1;
+          pulses = tracks.map(function (inbound, source) {
+            var frames = [];
+            for (var hop = 0; hop < hops; hop++) {
+              if (route[hop] !== source) continue;
+              var outbound = tracks[route[hop + 1]].slice(0, -1).reverse();
+              var trip = inbound.concat(outbound);
+              trip.forEach(function (frame, i) {
+                var t = i / (trip.length - 1);
+                frames.push({
+                  offset: (hop + t) / hops,
+                  transform: frame,
+                  opacity: i === 0 || i === trip.length - 1 ? 0 : 1
+                });
+              });
+            }
             var dot = document.createElementNS(network.namespaceURI, "circle");
-            dot.setAttribute("r", "4");
-            network.append(dot);
-            return dot.animate(frames, { duration: 3000, delay: -index * 1000, iterations: Infinity });
+            dot.setAttribute("r", "5");
+            dot.setAttribute("stroke", colors[source]);
+            overlay.append(dot);
+            return dot.animate(frames, { duration: hops * 2100, iterations: Infinity });
           });
         }
         pulses.forEach(function (pulse) {
