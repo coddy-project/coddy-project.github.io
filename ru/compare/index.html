@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Coddy и другие агентные харнесы - сравнение 2026 года</title>
   <meta name="description" content="Сравнение Coddy с 19 другими агентными харнесами: поставка, интерфейсы, расширяемость, контекст и безопасность." />
-  <meta name="theme-color" content="#9333ea" />
+  <meta name="theme-color" content="#09091c" />
   <link rel="canonical" href="https://coddy.dev/ru/compare/" />
   <link rel="alternate" hreflang="en" href="https://coddy.dev/compare/" />
   <link rel="alternate" hreflang="ru" href="https://coddy.dev/ru/compare/" />
@@ -34,7 +34,9 @@
   <link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2" />
   <link rel="sitemap" type="application/xml" title="Карта сайта" href="/sitemap.xml" />
-  <link rel="stylesheet" href="/styles.css?v=29" />
+  <link rel="stylesheet" href="/styles.css?v=31" />
+  <link rel="stylesheet" href="/assets/flight.css?v=8" />
+  <link rel="stylesheet" href="/compare/compare.css?v=1" />
   <script type="application/ld+json">
   {
   "@context": "https://schema.org",
@@ -51,7 +53,7 @@
 }
   </script>
 </head>
-<body>
+<body class="mission comparison">
   <div class="nav-scrim" id="nav-scrim" hidden></div>
   <header class="site-header">
     <div class="site-header-inner shell-width">
@@ -59,16 +61,13 @@
         <img class="logo-wordmark" src="/assets/coddy-logo-wordmark.svg?v=2" width="188" height="56" alt="Coddy Agent" />
       </a>
       <nav class="nav-drawer" id="site-nav" aria-label="Меню сайта" aria-hidden="true">
+        <a class="nav-drawer-link" href="/ru/#start">План полёта</a>
         <a class="nav-drawer-link" href="/ru/#install">Установка</a>
         <a class="nav-drawer-link" href="/ru/#demos">Демо</a>
         <a class="nav-drawer-link" href="/ru/#features">Возможности</a>
+        <a class="nav-drawer-link" href="/ru/#faq">Брифинг</a>
         <a class="nav-drawer-link" href="/ru/compare/" aria-current="page">Сравнение</a>
         <a class="nav-drawer-link" href="https://github.com/coddy-project/coddy-agent/tree/main/docs/ru" target="_blank" rel="noopener noreferrer">Документация</a>
-        <span class="lang-switch" aria-label="Язык">
-          <a href="/compare/" lang="en" hreflang="en">EN</a>
-          <span aria-hidden="true">/</span>
-          <a href="/ru/compare/" lang="ru" hreflang="ru" aria-current="page">RU</a>
-        </span>
         <a
           class="release-pill nav-release"
           id="release-pill"
@@ -79,9 +78,14 @@
         >
           <svg class="release-pill-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
           <span class="visually-hidden">Последний релиз на GitHub </span>
-          <span class="release-pill-version" id="release-pill-version">v1.0.8</span>
+          <span class="release-pill-version" id="release-pill-version">v1.2.31</span>
         </a>
       </nav>
+      <span class="lang-switch" aria-label="Язык">
+        <a href="/compare/" lang="en" hreflang="en">EN</a>
+        <span aria-hidden="true">/</span>
+        <a href="/ru/compare/" lang="ru" hreflang="ru" aria-current="page">RU</a>
+      </span>
       <button
         type="button"
         class="nav-burger"
@@ -97,106 +101,47 @@
   </header>
   <main class="shell">
 
-    <nav class="crumbs" aria-label="Навигационная цепочка">
-      <a href="/ru/">Coddy Agent</a> / <span aria-current="page">Сравнение</span>
-    </nav>
-
-    <section class="page-hero">
-      <h1>Coddy и агентные харнесы 2026 года</h1>
-      <p class="tagline">
-        Двадцать харнесов в одном сравнении: на чём они написаны, где с ними можно работать, как их расширять, что они делают с длинной сессией и что не даёт им запустить то, о чём вы не просили. Coddy здесь одна строка из двадцати, и места, где он проигрывает, тоже показаны.
-      </p>
-      <p class="page-meta">
-        Составлено в сентябре 2026 года по исходникам Coddy версии v1.0.8, а также по репозиториям, документации и свежим обзорам остальных проектов. Строки Koda и Drift добавлены 12 сентября 2026 года.
-        <a href="#sources">Источники в конце страницы.</a>
-      </p>
-    </section>
-
-    <section id="numbers">
-      <h2>Coddy в цифрах</h2>
-      <div class="stat-row">
-        <div class="glass stat">
-          <span class="stat-value">1 бинарник</span>
-          <span class="stat-label">Статический Go, без среды выполнения, готов к distroless</span>
-        </div>
-        <div class="glass stat">
-          <span class="stat-value">4 интерфейса</span>
-          <span class="stat-label">Терминал, редактор по ACP, веб-интерфейс, Telegram</span>
-        </div>
-        <div class="glass stat">
-          <span class="stat-value">288 сценариев</span>
-          <span class="stat-label">Спецификации Gherkin в 59 feature-файлах</span>
-        </div>
-        <div class="glass stat">
-          <span class="stat-value">17 сборок по тегам</span>
-          <span class="stat-label">Матрица тестов зелёная на каждом сочетании тегов</span>
+    <section class="atlas">
+      <div class="atlas-copy">
+        <p class="stage">Сентябрь 2026 · Coddy <span>v1.0.8</span></p>
+        <h1>20 агентных<br /> харнесов</h1>
+        <p class="tagline">Сравните Coddy и ещё 19 проектов по пяти критериям: установка, интерфейсы, расширения, работа с контекстом и права доступа.</p>
+        <div class="launch-actions">
+          <a class="launch-install" href="#tables">Сравнить харнесы</a>
+          <a href="#verdict">Плюсы и минусы</a>
         </div>
       </div>
-      <p class="cmp-note">
-        За этими цифрами стоят 79 тыс. строк Go, 71 тыс. строк тестов в 254 файлах, 1583 тестовые функции и встроенный SPA на 49 тыс. строк TypeScript. Посчитано на v1.0.8.
-      </p>
-    </section>
-
-    <section id="what-is-coddy">
-      <h2>Что такое Coddy, если коротко</h2>
-      <div class="prose">
-        <p>
-          Coddy называет себя <strong>харнесом</strong> не для красного словца. Ядро состоит из протокольной обвязки (сервер ACP JSON-RPC, менеджер сессий, конфигурация, подключение MCP) и ReAct-цикла поверх сменных провайдеров LLM. Агент для программирования - продуктовый профиль поверх ядра, собранный из промптов и набора инструментов по умолчанию. Смените промпт и набор инструментов, и то же ядро станет другим агентом.
-        </p>
-        <p>
-          На практике это сказывается на поставке. Один статический Go-бинарник ложится в <code>scratch</code> или
-          <code>distroless</code> без системной оболочки. Инструменты <code>grep</code> и <code>glob</code> берут системный ripgrep, если он есть, а без него переходят на встроенную реализацию на Go, так что агент работает даже в контейнере, где нет ничего, кроме него самого.
-        </p>
-        <p>
-          Все точки входа работают с одним каталогом <code>$CODDY_HOME</code>: <code>coddy acp</code> для редакторов,
-          <code>coddy</code> без аргументов для терминальной консоли и <code>coddy serve</code> для REST-шлюза, встроенного веб-интерфейса и мессенджеров в одном процессе. Сессия, начатая в терминале, открывается в браузере и продолжается в редакторе, потому что её каталог лежит в одном месте на диске. Вдобавок <code>--remote</code>
-          подключает консоль или ACP к серверу, запущенному на другой машине.
-        </p>
-        <p>
-          Четыре механизма редко встречаются в других харнесах. <strong>Вытеснение результатов</strong>
-          сворачивает устаревший вывод <code>read</code> и <code>grep</code> в заглушки в той проекции истории, которую получает модель, а <code>keep_result</code> позволяет модели закрепить то, что ей ещё нужно. <strong>Защита от зацикливания</strong> обрывает поток, который скатился в повторы, и не даёт снова запускать инструмент с побайтно одинаковыми аргументами. При упоре в лимит запросов устойчивая обёртка выбрасывает типизированную ошибку
-          <code>QuotaResetError</code>, а с <code>agent.wait_for_limit_reset</code> ход засыпает до возврата квоты и повторяет тот же вызов. <strong>Самонастройка</strong> даёт агенту поэтапные команды в стиле uci для собственного YAML. Файл не меняется до коммита, который вы одобряете, а коммит проверяет конфиг, делает снимок и перезагружает его на лету.
-        </p>
-      </div>
-    </section>
-
-    <section id="field">
-      <h2>Как делится рынок</h2>
-      <div class="prose">
-        <p>
-          К середине 2026 года жанр разделился на четыре лагеря, и мерить их одной меркой только запутывает дело.
-        </p>
-        <p>
-          <strong>CLI от разработчиков моделей</strong> - Claude Code, Codex CLI, Antigravity CLI, Grok Build, Qwen Code, Kimi CLI. Их выпускают сами вендоры моделей. Эти CLI задают соглашения (<code>AGENTS.md</code>, MCP, навыки) и идут в комплекте с подпиской.
-        </p>
-        <p>
-          <strong>Открытые универсальные харнесы</strong> - OpenCode, Pi, OMP, DeepSeek Harness, Crush, Reasonix, CodeWhale, Goose, Aider, Cline, OpenHands, Continue и Coddy. Основная гонка возможностей идёт здесь.
-        </p>
-        <p>
-          <strong>Шлюзы персональных помощников</strong> - OpenClaw, Hermes Agent и целый рой клонов. Они исходят из того, что персональный агент упирается в шлюз раньше, чем в модель, поэтому первым делом строят процесс, который владеет каналами, очередями, сессиями и памятью, а модель подключают сбоку.
-        </p>
-        <p>
-          <strong>Коммерческие платформы</strong> - Amp, Cursor CLI, Factory Droid, Devin. Они продают командные процессы, параллельную работу и интеграции с трекерами.
-        </p>
-        <p>
-          12 сентября в таблицы попали два продукта с российского рынка, по одному с каждой стороны этого деления.
-          <strong>Koda</strong> - закрытый продукт по подписке от бывшей команды GigaCode: плагин для IDE на базе форка Continue, CLI на базе форка Gemini CLI, которым через ACP управляет собственное настольное приложение, и пульт в Telegram для обоих. <strong>Drift</strong> - персональный агент, которого NeuralDeep включает в подписку на свой хаб: размещённый сервис с ботом в Telegram, веб-приложением и API, совместимым с OpenAI, отдельный Docker-контейнер на каждого пользователя и анонсированное на этот год открытие исходного кода.
-        </p>
-        <p>
-          Год определили два события. 18 июня Google отключила Gemini CLI для личных аккаунтов и перевела всех на закрытый Antigravity CLI на Go, по пути сломав CI-конвейеры и урезав бесплатный лимит с тысячи запросов в день примерно до двадцати. А в марте утекли исходники Claude Code, и из этого вырос Claw Code, переписанный по методу чистой комнаты на Python и Rust. Он поставил рекорд GitHub по скорости набора звёзд. Вторая история не меняет техническую картину, зато объясняет, почему число звёзд в 2026 году так скачет.
-        </p>
+      <div class="atlas-map" hidden>
+        <div class="orbits" role="group" aria-labelledby="map-hint">
+          <button type="button" class="sun">Coddy</button>
+        </div>
+        <p id="map-hint">Выберите планету для сравнения с Coddy.</p>
+        <a id="selection" href="#tables" aria-live="polite"></a>
       </div>
     </section>
 
     <section id="tables">
-      <h2>Таблицы</h2>
-      <p class="cmp-caption">
-        Пять таблиц по одним и тем же двадцати харнесам. Если проект не документирует ответ, в ячейке стоит "нет данных", потому что догадка была бы хуже честного пробела. На узких экранах таблицы прокручиваются вбок.
-      </p>
+      <div class="comparison-head">
+        <h2 id="comparison-title">Сравнение</h2>
+        <label class="picker" hidden>
+          <span>Сравнить с Coddy</span>
+          <select id="rival">
+            <option value="">Все харнесы</option>
+          </select>
+        </label>
+      </div>
+      <div class="topics" role="group" aria-labelledby="comparison-title" hidden>
+        <button type="button">Поставка</button>
+        <button type="button">Интерфейсы</button>
+        <button type="button">Расширения</button>
+        <button type="button">Контекст</button>
+        <button type="button">Безопасность</button>
+      </div>
+      <template id="pair-heading">Критерий</template>
       <div class="cmp-block">
         <h3 id="table-foundation">Основа и поставка</h3>
         <p class="cmp-caption">На чём написан каждый харнес, под какой он лицензией и как попадает на вашу машину.</p>
-        <div class="cmp-scroll bleed" tabindex="0" role="region" aria-labelledby="table-foundation">
+        <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="table-foundation">
           <table class="cmp-table">
             <thead>
               <tr>
@@ -376,7 +321,7 @@
       <div class="cmp-block">
         <h3 id="table-surfaces">Интерфейсы</h3>
         <p class="cmp-caption">Где с агентом можно работать и общие ли у этих точек входа сессии.</p>
-        <div class="cmp-scroll bleed" tabindex="0" role="region" aria-labelledby="table-surfaces">
+        <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="table-surfaces">
           <table class="cmp-table">
             <thead>
               <tr>
@@ -598,7 +543,7 @@
       <div class="cmp-block">
         <h3 id="table-extensibility">Расширяемость</h3>
         <p class="cmp-caption">Как рассказать харнесу о проекте и подключить к нему новые возможности.</p>
-        <div class="cmp-scroll bleed" tabindex="0" role="region" aria-labelledby="table-extensibility">
+        <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="table-extensibility">
           <table class="cmp-table">
             <thead>
               <tr>
@@ -799,7 +744,7 @@
       <div class="cmp-block">
         <h3 id="table-context">Контекст, память и автономность</h3>
         <p class="cmp-caption">Что происходит с длинной сессией и сколько работы харнес вытянет без вашего присмотра.</p>
-        <div class="cmp-scroll bleed" tabindex="0" role="region" aria-labelledby="table-context">
+        <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="table-context">
           <table class="cmp-table">
             <thead>
               <tr>
@@ -1000,7 +945,7 @@
       <div class="cmp-block">
         <h3 id="table-security">Безопасность и доверие</h3>
         <p class="cmp-caption">Что не даёт агенту или только что склонированному репозиторию сделать то, о чём вы не просили.</p>
-        <div class="cmp-scroll bleed" tabindex="0" role="region" aria-labelledby="table-security">
+        <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="table-security">
           <table class="cmp-table">
             <thead>
               <tr>
@@ -1156,15 +1101,41 @@
           </table>
         </div>
       </div>
-      <p class="cmp-note">
+      <p class="cmp-note">Если в документации проекта нет сведений о функции, в таблице стоит "нет данных".</p>
+      <p class="cmp-note" id="stars-note">
         Число звёзд показывает только порядок величины. Каталоги расходятся на десятки тысяч, потому что снимки делали в разные дни, а весь этот рынок в 2026 году рос скачками.
+      </p>
+    </section>
+
+    <section id="numbers">
+      <h2>Coddy в цифрах</h2>
+      <div class="stat-row">
+        <div class="stat">
+          <span class="stat-value">1 бинарник</span>
+          <span class="stat-label">Статический Go, без среды выполнения, готов к distroless</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">4 интерфейса</span>
+          <span class="stat-label">Терминал, редактор по ACP, веб-интерфейс, Telegram</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">288 сценариев</span>
+          <span class="stat-label">Спецификации Gherkin в 59 feature-файлах</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">17 сборок по тегам</span>
+          <span class="stat-label">Матрица тестов зелёная на каждом сочетании тегов</span>
+        </div>
+      </div>
+      <p class="cmp-note">
+        За этими цифрами стоят 79 тыс. строк Go, 71 тыс. строк тестов в 254 файлах, 1583 тестовые функции и встроенный SPA на 49 тыс. строк TypeScript. Посчитано на v1.0.8.
       </p>
     </section>
 
     <section id="verdict">
       <h2>Где Coddy выигрывает, а где отстаёт</h2>
       <div class="verdict-grid">
-        <div class="glass verdict">
+        <div class="verdict">
           <h3>Сильные стороны</h3>
           <ul>
             <li>
@@ -1194,7 +1165,7 @@
             </li>
           </ul>
         </div>
-        <div class="glass verdict">
+        <div class="verdict">
           <h3>Пробелы</h3>
           <ul>
             <li>
@@ -1243,21 +1214,75 @@
     </section>
 
     <section id="install-cta">
-      <div class="glass callout">
+      <div class="callout">
         <p>
-          <b>Попробуйте то, о чём только что прочитали.</b> Одна команда ставит бинарник, создаёт
+          <b>Попробуйте Coddy.</b> Одна команда ставит бинарник, создаёт
           <code>~/.coddy/config.yaml</code> и кладёт <code>coddy</code> в PATH. Подключите свой ключ или локальную модель.
         </p>
-        <div class="callout-actions">
-          <a class="btn" href="/ru/#install">Установить Coddy</a>
-          <a class="btn btn--ghost" href="https://github.com/coddy-project/coddy-agent" target="_blank" rel="noopener noreferrer">Исходники на GitHub</a>
+        <div class="launch-actions">
+          <a class="launch-install" href="/ru/#install">Установить Coddy</a>
+          <a href="https://github.com/coddy-project/coddy-agent" target="_blank" rel="noopener noreferrer">Исходники на GitHub</a>
         </div>
       </div>
     </section>
 
-    <section id="sources">
-      <h2>Методика и источники</h2>
+    <details class="guide" id="what-is-coddy">
+      <summary>Что такое Coddy, если коротко</summary>
       <div class="prose">
+        <p>
+          Coddy называет себя <strong>харнесом</strong> не для красного словца. Ядро состоит из протокольной обвязки (сервер ACP JSON-RPC, менеджер сессий, конфигурация, подключение MCP) и ReAct-цикла поверх сменных провайдеров LLM. Агент для программирования - продуктовый профиль поверх ядра, собранный из промптов и набора инструментов по умолчанию. Смените промпт и набор инструментов, и то же ядро станет другим агентом.
+        </p>
+        <p>
+          На практике это сказывается на поставке. Один статический Go-бинарник ложится в <code>scratch</code> или
+          <code>distroless</code> без системной оболочки. Инструменты <code>grep</code> и <code>glob</code> берут системный ripgrep, если он есть, а без него переходят на встроенную реализацию на Go, так что агент работает даже в контейнере, где нет ничего, кроме него самого.
+        </p>
+        <p>
+          Все точки входа работают с одним каталогом <code>$CODDY_HOME</code>: <code>coddy acp</code> для редакторов,
+          <code>coddy</code> без аргументов для терминальной консоли и <code>coddy serve</code> для REST-шлюза, встроенного веб-интерфейса и мессенджеров в одном процессе. Сессия, начатая в терминале, открывается в браузере и продолжается в редакторе, потому что её каталог лежит в одном месте на диске. Вдобавок <code>--remote</code>
+          подключает консоль или ACP к серверу, запущенному на другой машине.
+        </p>
+        <p>
+          Четыре механизма редко встречаются в других харнесах. <strong>Вытеснение результатов</strong>
+          сворачивает устаревший вывод <code>read</code> и <code>grep</code> в заглушки в той проекции истории, которую получает модель, а <code>keep_result</code> позволяет модели закрепить то, что ей ещё нужно. <strong>Защита от зацикливания</strong> обрывает поток, который скатился в повторы, и не даёт снова запускать инструмент с побайтно одинаковыми аргументами. При упоре в лимит запросов устойчивая обёртка выбрасывает типизированную ошибку
+          <code>QuotaResetError</code>, а с <code>agent.wait_for_limit_reset</code> ход засыпает до возврата квоты и повторяет тот же вызов. <strong>Самонастройка</strong> даёт агенту поэтапные команды в стиле uci для собственного YAML. Файл не меняется до коммита, который вы одобряете, а коммит проверяет конфиг, делает снимок и перезагружает его на лету.
+        </p>
+      </div>
+    </details>
+
+    <details class="guide" id="field">
+      <summary>Как делится рынок</summary>
+      <div class="prose">
+        <p>
+          К середине 2026 года жанр разделился на четыре лагеря, и мерить их одной меркой только запутывает дело.
+        </p>
+        <p>
+          <strong>CLI от разработчиков моделей</strong> - Claude Code, Codex CLI, Antigravity CLI, Grok Build, Qwen Code, Kimi CLI. Их выпускают сами вендоры моделей. Эти CLI задают соглашения (<code>AGENTS.md</code>, MCP, навыки) и идут в комплекте с подпиской.
+        </p>
+        <p>
+          <strong>Открытые универсальные харнесы</strong> - OpenCode, Pi, OMP, DeepSeek Harness, Crush, Reasonix, CodeWhale, Goose, Aider, Cline, OpenHands, Continue и Coddy. Основная гонка возможностей идёт здесь.
+        </p>
+        <p>
+          <strong>Шлюзы персональных помощников</strong> - OpenClaw, Hermes Agent и целый рой клонов. Они исходят из того, что персональный агент упирается в шлюз раньше, чем в модель, поэтому первым делом строят процесс, который владеет каналами, очередями, сессиями и памятью, а модель подключают сбоку.
+        </p>
+        <p>
+          <strong>Коммерческие платформы</strong> - Amp, Cursor CLI, Factory Droid, Devin. Они продают командные процессы, параллельную работу и интеграции с трекерами.
+        </p>
+        <p>
+          12 сентября в таблицы попали два продукта с российского рынка, по одному с каждой стороны этого деления.
+          <strong>Koda</strong> - закрытый продукт по подписке от бывшей команды GigaCode: плагин для IDE на базе форка Continue, CLI на базе форка Gemini CLI, которым через ACP управляет собственное настольное приложение, и пульт в Telegram для обоих. <strong>Drift</strong> - персональный агент, которого NeuralDeep включает в подписку на свой хаб: размещённый сервис с ботом в Telegram, веб-приложением и API, совместимым с OpenAI, отдельный Docker-контейнер на каждого пользователя и анонсированное на этот год открытие исходного кода.
+        </p>
+        <p>
+          Год определили два события. 18 июня Google отключила Gemini CLI для личных аккаунтов и перевела всех на закрытый Antigravity CLI на Go, по пути сломав CI-конвейеры и урезав бесплатный лимит с тысячи запросов в день примерно до двадцати. А в марте утекли исходники Claude Code, и из этого вырос Claw Code, переписанный по методу чистой комнаты на Python и Rust. Он поставил рекорд GitHub по скорости набора звёзд. Вторая история не меняет техническую картину, зато объясняет, почему число звёзд в 2026 году так скачет.
+        </p>
+      </div>
+    </details>
+
+    <details class="guide" id="sources">
+      <summary>Методика и источники</summary>
+      <div class="prose">
+        <p>
+          Составлено в сентябре 2026 года по исходникам Coddy версии v1.0.8, а также по репозиториям, документации и свежим обзорам остальных проектов. Строки Koda и Drift добавлены 12 сентября 2026 года.
+        </p>
         <p>
           Coddy изучен по
           <a href="https://github.com/coddy-project/coddy-agent" target="_blank" rel="noopener noreferrer">его собственному репозиторию</a>
@@ -1294,7 +1319,7 @@
         Нашли ошибку или устаревшие сведения о своём проекте?
         <a href="https://github.com/coddy-project/coddy-project.github.io/issues" target="_blank" rel="noopener noreferrer">Откройте issue</a>, и строку исправят.
       </p>
-    </section>
+    </details>
   </main>
   <footer class="site-footer">
     <div class="shell-width">
@@ -1312,6 +1337,7 @@
       </p>
     </div>
   </footer>
-  <script src="/nav.js?v=3" defer></script>
+  <script src="/compare/compare.js?v=1" defer></script>
+  <script src="/nav.js?v=6" defer></script>
 </body>
 </html>
