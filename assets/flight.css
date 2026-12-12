@@ -452,9 +452,10 @@
 .moons button[aria-pressed="true"]::before, .planets button:where(:not(.sun))[aria-selected="true"]::before { outline: 1px solid var(--dawn); outline-offset: 4px; }
 .readout { align-self: start; }
 @media (min-width: 721px) {
-  .readout { display: grid; }
-  .readout > [role=tabpanel] { grid-area: 1 / 1; }
-  .readout > [hidden] { display: block; visibility: hidden; }
+  /* Let the tallest panel size the row so the opposite column stays still. */
+  :is(.ship-notes, .readout) { display: grid; }
+  :is(.ship-notes, .readout) > [role=tabpanel] { grid-area: 1 / 1; }
+  :is(.ship-notes, .readout) > [hidden] { display: block; visibility: hidden; }
 }
 .readout h3 { margin: 8px 0; font-size: 1.4rem; }
 .readout p { color: var(--muted); margin: 0 0 8px; }
