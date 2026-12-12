@@ -172,18 +172,20 @@ html { scrollbar-gutter: auto; }
   aspect-ratio: 520 / 580;
   background: url(pad.svg) center / contain no-repeat;
 }
-.ship, .airborne { width: 100%; height: auto; display: block; }
-/* Anchor each callout to the 520 x 580 drawing, independently of its label. */
+.ship, .ship-parts img { width: 100%; height: auto; display: block; }
+/* Coordinates in the 720 x 768 cutaway. Measure reach from the nearest side. */
 .ship-guide { width: min(100%, 420px); justify-self: center; }
 .ship-parts { position: relative; container-type: inline-size; }
 .ship-parts button {
   position: absolute;
-  top: var(--y);
+  --label: 29.5cqw;
+  --line: calc(var(--reach) * 100cqw / 720 - var(--label) + 1px);
+  top: calc(var(--y) * 100% / 768);
   translate: 0 -50%;
-  width: 32%;
+  width: var(--label);
   min-height: 44px;
   padding: 0;
-  font: 500 clamp(.74rem, 4cqw, 1rem) var(--font);
+  font: 500 clamp(.74rem, 3.8cqw, 1rem) var(--font);
   color: var(--text);
   background: #100e2bee;
   border: 1px solid #736d99;
@@ -211,11 +213,17 @@ html { scrollbar-gutter: auto; }
 .ship-parts button:nth-of-type(even) { right: 0; }
 .ship-parts button:nth-of-type(even)::before { right: 100%; }
 .ship-parts button:nth-of-type(even)::after { right: calc(100% + var(--line)); translate: 50% -50%; }
-#part-cockpit { --y: 28%; --line: 22cqw; }
-#part-log { --y: 41%; --line: 12cqw; }
-#part-engine { --y: 58%; --line: 5cqw; }
-#part-boosters { --y: 71%; --line: 19cqw; }
-.ship-notes { position: relative; min-height: 7em; margin-top: -6%; text-shadow: 0 2px 6px var(--bg); }
+#part-cockpit { --y: 184; --reach: 245; }
+#part-goal { --y: 133; --reach: 259; }
+#part-engine { --y: 308; --reach: 234; }
+#part-log { --y: 254; --reach: 247; }
+#part-boosters { --y: 432; --reach: 246; }
+#part-providers { --y: 395; --reach: 242; }
+#part-memory { --y: 556; --reach: 235; }
+#part-history { --y: 515; --reach: 251; }
+#part-skills { --y: 680; --reach: 230; }
+#part-mcp { --y: 655; --reach: 236; }
+.ship-notes { position: relative; min-height: 7em; text-shadow: 0 2px 6px var(--bg); }
 .ship-notes h3 { margin: 0; font-size: 1.4rem; color: var(--dawn); }
 .ship-notes p { margin: var(--detail-space) 0 0; text-wrap: pretty; }
 #start { position: relative; }

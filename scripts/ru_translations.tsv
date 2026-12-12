@@ -63,16 +63,36 @@ Server	Сервер
 Work surfaces	Поверхности
 Cloud	Облако
 01 / Installation	01 / Установка
-Cockpit	Кабина
+Pilot	Пилот
 You're at the controls	Вы за штурвалом
 You set the goal, decide what Coddy can do on its own and check the result.	Вы ставите цель, решаете, что Coddy может делать самостоятельно, и проверяете результат.
 Flight log	Бортжурнал
-How Coddy keeps track	Что помнит Coddy
-In long conversations, Coddy summarizes earlier messages and keeps recent ones in full. It can save important notes in long-term memory.	В длинной переписке Coddy суммаризирует ранние сообщения, а последние оставляет целиком. Важные заметки он может сохранять в долговременной памяти.
-Engine	Двигатель
+Conversation summaries	Суммаризация переписки
+In long conversations, Coddy summarizes earlier messages and keeps recent ones in full.	В длинной переписке Coddy суммаризирует ранние сообщения, а последние оставляет целиком.
+Controls	Пульт
 How the agent works	Как работает агент
 Coddy picks a tool, runs it and uses the result to decide what to do next.	Coddy выбирает инструмент, запускает его и по результату решает, что делать дальше.
-Boosters	Ускорители
+Goals	Цели
+Session goal	Цель сессии
+Set a goal with	Задайте цель командой
+. After each turn, a supervisor checks the result. If work remains, Coddy can continue without another prompt.	. После каждого хода супервизор проверяет результат. Если осталась работа, Coddy может продолжить без нового запроса.
+Providers	Провайдеры
+Model providers	Провайдеры моделей
+Connect OpenAI, Anthropic or a local model through Ollama. Use	Подключите OpenAI, Anthropic или локальную модель через Ollama. Команда
+to switch models in the same session.	переключает модель в текущей сессии.
+Memory	Память
+Ask Coddy to remember how your team writes meeting minutes. It can save the format in a project note and look it up in a later session.	Попросите Coddy запомнить, как Ваша команда оформляет протоколы встреч. Он может сохранить образец в заметках проекта и найти его в другой сессии.
+History	История
+Session history	История сессий
+Find a conversation by title in the web history. In the console, use	В веб-интерфейсе найдите разговор по названию в разделе История. В консоли введите
+to pick a session and continue where you left off.	, выберите сессию и продолжите с того места, где остановились.
+Agent skills	Скилы
+Your own commands	Свои команды
+Describe how to turn notes into meeting minutes in a	Опишите в файле
+file. Give the skill a name and call it with a slash command.	, как составить протокол встречи по заметкам. Дайте скилу имя и вызывайте его командой через косую черту.
+External tools	Внешние инструменты
+Connect an MCP server in	Подключите MCP-сервер в файле
+to give Coddy new tools. For example, a calendar server can let it look up your next meeting.	, чтобы добавить инструменты. Например, через сервер календаря Coddy сможет узнать время следующей встречи.
 Subagents work in parallel	Субагенты работают параллельно
 Coddy can ask one subagent to find decisions in the notes and another to check deadlines. Each has its own session.	Coddy может поручить одному субагенту найти решения в заметках, а другому проверить сроки. У каждого своя сессия.
 Where do you work?	Где Вам удобнее работать?

@@ -35,7 +35,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2" />
   <link rel="sitemap" type="application/xml" title="Карта сайта" href="/sitemap.xml" />
   <link rel="stylesheet" href="/styles.css?v=31" />
-  <link rel="stylesheet" href="/assets/flight.css?v=12" />
+  <link rel="stylesheet" href="/assets/flight.css?v=13" />
   <script type="application/ld+json">
   {
   "@context": "https://schema.org",
@@ -310,17 +310,24 @@
           <p>Подключите локальную модель или укажите ключ API провайдера. Откройте папку проекта и попросите Coddy подвести итоги встреч по Вашим заметкам.</p>
           <div class="commands">
             <a href="https://coddy.dev/ru/docs/surfaces/console">Консоль <code>coddy</code></a>
+            <a href="https://coddy.dev/ru/docs/getting-started/quickstart#5-the-browser">Веб-интерфейс <code>coddy serve</code></a>
             <a href="https://coddy.dev/ru/docs/surfaces/editors">IDE по ACP <code>coddy acp</code></a>
             <a href="https://coddy.dev/ru/docs/surfaces/desktop">Настольное приложение <code>coddy desktop</code></a>
           </div>
         </div>
         <div class="ship-guide">
           <div class="ship-parts" role="tablist" aria-labelledby="core-title">
-            <img class="airborne" src="/assets/coddy-ship.svg?v=2" width="520" height="580" alt="" />
-            <button type="button" role="tab" id="part-cockpit" aria-controls="core-cockpit" aria-selected="true">Кабина</button>
+            <img src="/assets/cockpit.svg" width="720" height="768" alt="" />
+            <button type="button" role="tab" id="part-cockpit" aria-controls="core-cockpit" aria-selected="true">Пилот</button>
+            <button type="button" role="tab" id="part-goal" aria-controls="core-goal" aria-selected="false" tabindex="-1">Цели</button>
+            <button type="button" role="tab" id="part-engine" aria-controls="core-engine" aria-selected="false" tabindex="-1">Пульт</button>
             <button type="button" role="tab" id="part-log" aria-controls="core-log" aria-selected="false" tabindex="-1">Бортжурнал</button>
-            <button type="button" role="tab" id="part-engine" aria-controls="core-engine" aria-selected="false" tabindex="-1">Двигатель</button>
-            <button type="button" role="tab" id="part-boosters" aria-controls="core-boosters" aria-selected="false" tabindex="-1">Ускорители</button>
+            <button type="button" role="tab" id="part-boosters" aria-controls="core-boosters" aria-selected="false" tabindex="-1">Субагенты</button>
+            <button type="button" role="tab" id="part-providers" aria-controls="core-providers" aria-selected="false" tabindex="-1">Провайдеры</button>
+            <button type="button" role="tab" id="part-memory" aria-controls="core-memory" aria-selected="false" tabindex="-1">Память</button>
+            <button type="button" role="tab" id="part-history" aria-controls="core-history" aria-selected="false" tabindex="-1">История</button>
+            <button type="button" role="tab" id="part-skills" aria-controls="core-skills" aria-selected="false" tabindex="-1">Скилы</button>
+            <button type="button" role="tab" id="part-mcp" aria-controls="core-mcp" aria-selected="false" tabindex="-1">MCP</button>
           </div>
           <div class="ship-notes">
             <span class="visually-hidden" id="core-title">Ядро агента</span>
@@ -328,17 +335,41 @@
               <h3>Вы за штурвалом</h3>
               <p>Вы ставите цель, решаете, что Coddy может делать самостоятельно, и проверяете результат.</p>
             </div>
-            <div role="tabpanel" id="core-log" aria-labelledby="part-log" hidden>
-              <h3>Что помнит Coddy</h3>
-              <p>В длинной переписке Coddy суммаризирует ранние сообщения, а последние оставляет целиком. Важные заметки он может сохранять в долговременной памяти.</p>
+            <div role="tabpanel" id="core-goal" aria-labelledby="part-goal" hidden>
+              <h3>Цель сессии</h3>
+              <p>Задайте цель командой <code>/goal</code>. После каждого хода супервизор проверяет результат. Если осталась работа, Coddy может продолжить без нового запроса.</p>
             </div>
             <div role="tabpanel" id="core-engine" aria-labelledby="part-engine" hidden>
               <h3>Как работает агент</h3>
               <p>Coddy выбирает инструмент, запускает его и по результату решает, что делать дальше.</p>
             </div>
+            <div role="tabpanel" id="core-log" aria-labelledby="part-log" hidden>
+              <h3>Суммаризация переписки</h3>
+              <p>В длинной переписке Coddy суммаризирует ранние сообщения, а последние оставляет целиком.</p>
+            </div>
             <div role="tabpanel" id="core-boosters" aria-labelledby="part-boosters" hidden>
               <h3>Субагенты работают параллельно</h3>
               <p>Coddy может поручить одному субагенту найти решения в заметках, а другому проверить сроки. У каждого своя сессия.</p>
+            </div>
+            <div role="tabpanel" id="core-providers" aria-labelledby="part-providers" hidden>
+              <h3>Провайдеры моделей</h3>
+              <p>Подключите OpenAI, Anthropic или локальную модель через Ollama. Команда <code>/model</code> переключает модель в текущей сессии.</p>
+            </div>
+            <div role="tabpanel" id="core-memory" aria-labelledby="part-memory" hidden>
+              <h3>Долговременная память</h3>
+              <p>Попросите Coddy запомнить, как Ваша команда оформляет протоколы встреч. Он может сохранить образец в заметках проекта и найти его в другой сессии.</p>
+            </div>
+            <div role="tabpanel" id="core-history" aria-labelledby="part-history" hidden>
+              <h3>История сессий</h3>
+              <p>В веб-интерфейсе найдите разговор по названию в разделе История. В консоли введите <code>/resume</code>, выберите сессию и продолжите с того места, где остановились.</p>
+            </div>
+            <div role="tabpanel" id="core-skills" aria-labelledby="part-skills" hidden>
+              <h3>Свои команды</h3>
+              <p>Опишите в файле <code>SKILL.md</code>, как составить протокол встречи по заметкам. Дайте скилу имя и вызывайте его командой через косую черту.</p>
+            </div>
+            <div role="tabpanel" id="core-mcp" aria-labelledby="part-mcp" hidden>
+              <h3>Внешние инструменты</h3>
+              <p>Подключите MCP-сервер в файле <code>mcp.json</code>, чтобы добавить инструменты. Например, через сервер календаря Coddy сможет узнать время следующей встречи.</p>
             </div>
           </div>
         </div>
