@@ -35,7 +35,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
   <link rel="stylesheet" href="styles.css?v=31" />
-  <link rel="stylesheet" href="assets/flight.css?v=8" />
+  <link rel="stylesheet" href="assets/flight.css?v=9" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -816,10 +816,10 @@
         <div class="chapter">
           <span class="stage">04 / Cloud</span>
           <h2>Connect to your cloud agent</h2>
-          <p>Keep your terminal or IDE on your laptop. Connect to a Coddy server named <code>nas02</code> and the agent works with the files on that server. You see the results as they come in.</p>
+          <p>Connect to your Coddy server from the terminal or IDE on your laptop. The agent works with files on the server, and you see the results on your laptop as the task progresses.</p>
           <div class="commands">
-            <div>Console <code>coddy --remote nas02</code></div>
-            <div>IDE over ACP <code>coddy acp --remote nas02</code></div>
+            <div>Console <code>coddy --remote my-server</code></div>
+            <div>IDE over ACP <code>coddy acp --remote my-server</code></div>
           </div>
           <a href="https://coddy.dev/docs/operate/remote#naming-a-remote">Add a remote server</a>
         </div>
@@ -1019,20 +1019,63 @@
       var stops = Array.from(route.querySelectorAll("a"));
       var chapters = stops.map(function (stop) { return document.querySelector(stop.hash); });
       var current = -1;
+      var chapterTops = [];
       function trackFlight() {
+        var cursor = window.scrollY + window.innerHeight * 0.48;
         var next = 0;
-        chapters.forEach(function (chapter, index) {
-          if (chapter.getBoundingClientRect().top <= window.innerHeight * 0.48) next = index;
-        });
+        while (next + 1 < chapterTops.length && chapterTops[next + 1] <= cursor) next++;
         if (next === current) return;
         if (current >= 0) stops[current].removeAttribute("aria-current");
         stops[next].setAttribute("aria-current", "step");
-        route.style.setProperty("--position", (next + 0.5) * 100 / stops.length + "%");
+        route.style.setProperty("--position", (next + 0.5) * 100 / stops.length + "cqw");
         current = next;
       }
+      // Expanding a guide or switching a demo can move every subsequent stop.
+      function measureFlight() {
+        var y = window.scrollY;
+        chapterTops = chapters.map(function (chapter) { return y + chapter.getBoundingClientRect().top; });
+        trackFlight();
+      }
+      var chapterSizes = new ResizeObserver(measureFlight);
+      document.querySelectorAll(".launch, .route, .flight").forEach(function (section) {
+        chapterSizes.observe(section, { box: "border-box" });
+      });
       window.addEventListener("scroll", trackFlight, { passive: true });
-      window.addEventListener("resize", trackFlight);
-      trackFlight();
+      window.addEventListener("resize", measureFlight);
+
+      // Sample the existing curves once. Moving dots leaves the dashed lines and their glow static.
+      var network = document.querySelector(".network");
+      var motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+      var pulses = [];
+      var networkVisible = false;
+      function updateSignals() {
+        var running = networkVisible && motion.matches;
+        if (running && !pulses.length) {
+          var tracks = Array.from(network.querySelectorAll(".signals path"), function (path) {
+            var length = path.getTotalLength();
+            return Array.from({ length: 25 }, function (_, i) {
+              var point = path.getPointAtLength(length * i / 24);
+              return { transform: "translate(" + point.x + "px, " + point.y + "px)" };
+            });
+          });
+          pulses = tracks.map(function (frames, index) {
+            var dot = document.createElementNS(network.namespaceURI, "circle");
+            dot.setAttribute("r", "4");
+            network.append(dot);
+            return dot.animate(frames, { duration: 3000, delay: -index * 1000, iterations: Infinity });
+          });
+        }
+        pulses.forEach(function (pulse) {
+          if (running) pulse.play();
+          else pulse.pause();
+        });
+      }
+      var signals = new IntersectionObserver(function (entries) {
+        networkVisible = entries[entries.length - 1].isIntersecting;
+        updateSignals();
+      });
+      signals.observe(network);
+      motion.addEventListener("change", updateSignals);
 
       var moonSelectors = new Map();
       document.querySelectorAll(".moons").forEach(function (group) {

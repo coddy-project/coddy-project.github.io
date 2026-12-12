@@ -102,8 +102,7 @@ Ask your Telegram bot which decisions still need an owner. The bot has its own s
 Review the summary in one tab and draft a message to the team in another. If the desktop app and service share a Coddy home, both sessions run on the server.	В одной вкладке проверьте сводку, в другой подготовьте сообщение команде. Если у приложения и службы общий домашний каталог Coddy, обе сессии работают на сервере.
 04 / Cloud	04 / Облако
 Connect to your cloud agent	Подключитесь к своему облачному агенту
-Keep your terminal or IDE on your laptop. Connect to a Coddy server named	Из терминала или IDE на ноутбуке подключитесь к серверу Coddy с именем
-and the agent works with the files on that server. You see the results as they come in.	. Агент работает с файлами на сервере, а Вы видите результат на ноутбуке по мере выполнения задачи.
+Connect to your Coddy server from the terminal or IDE on your laptop. The agent works with files on the server, and you see the results on your laptop as the task progresses.	Из терминала или IDE на ноутбуке подключитесь к своему серверу Coddy. Агент работает с файлами на сервере, а Вы видите результат на ноутбуке по мере выполнения задачи.
 Add a remote server	Как подключить удалённый сервер
 05 / Swarm	05 / Рой узлов
 Many Coddy agents	Множество агентов Coddy
