@@ -57,39 +57,44 @@ Python	Python
 Flight plan	План полёта
 One AI agent.	Один ИИ-агент.
 Anywhere.	Где угодно.
-Run Coddy on your desktop, in the terminal, in a browser or through Telegram. Connect more machines and manage a swarm of agents from one screen.	Работайте с Coddy в настольном приложении, терминале, браузере или Telegram. Подключите другие машины и управляйте всем роем агентов с одного экрана.
-Liftoff	Старт
-In orbit	Орбита
-Schedule	Автопилот
-Crew	Экипаж
-01 / Liftoff	01 / Старт
-Start with one task	Начните с одной задачи
-One Go binary runs the agent. Connect a local model or use your own API key. Open a project in the desktop app and ask Coddy why a test failed before a release.	Для запуска агента нужен один Go-бинарник. Подключите локальную модель или укажите свой ключ API. Откройте проект в настольном приложении и спросите Coddy, почему перед релизом упал тест.
-Desktop guide	Как запустить настольное приложение
+Start in the terminal, your IDE or the desktop app. The same Coddy binary runs a server or a swarm relay.	Начните с консоли, IDE или настольного приложения. Тот же бинарник Coddy запускает сервер или ретранслятор роя.
+Setup and other install methods	Настройка и другие способы установки
+Liftoff	Взлёт
+Server	Сервер
+Orbits	Орбиты
+Remote mode	Remote
+01 / Liftoff	01 / Взлёт
+Where do you work?	Где Вам удобнее работать?
+Connect a local model or enter your provider's API key. Open a project and ask Coddy to find out why a test failed.	Подключите локальную модель или укажите ключ API провайдера. Откройте проект и попросите Coddy выяснить, почему упал тест.
+IDE over ACP	IDE по ACP
+02 / Server	02 / Сервер
+Close the window. Keep the tests running.	Тесты идут, даже когда окно закрыто
+Run Coddy as a service and open the web UI. The desktop app connects to the service if both use the same Coddy home. Your agents keep working after you close the app.	Запустите Coddy как службу и откройте веб-интерфейс. Настольное приложение подключится к службе, если у них общий домашний каталог Coddy. Когда Вы закроете приложение, агенты продолжат работу.
+Run Coddy as a service	Как запустить Coddy в фоновом режиме
 Example session	Пример сессии
-Why did the checkout test fail?	Почему упал тест оформления заказа?
-Orders of exactly $50 still pay for shipping. The rule says free shipping starts at $50.	При заказе ровно на 50 долларов доставка остаётся платной. По условиям магазина от 50 долларов доставка бесплатная.
-02 / In orbit	02 / На орбите
-Pick up where you left off	Продолжите с того же места
-Open the desktop session in your terminal to fix the bug. On the way out, ask the Telegram bot to run the tests again. Open that chat in your browser to see the results.	Чтобы исправить ошибку, откройте сессию из настольного приложения в терминале. По пути домой попросите бота в Telegram заново запустить тесты. Откройте этот чат в браузере и посмотрите результаты.
-How sessions work	Как устроены сессии
-Include orders of exactly $50.	Учти заказы ровно на 50 долларов.
 Run the full test suite.	Запусти все тесты.
 All 42 tests passed.	Все 42 теста прошли.
-03 / Autopilot	03 / Автопилот
-Check every morning	Проверяйте каждое утро
-Schedule a daily test run. Keep the Coddy service running on your server and close your laptop. The scheduler starts the job even when no chat is open.	Настройте ежедневный запуск тестов. Оставьте сервис Coddy на сервере и закройте ноутбук. Планировщик запустит задачу, даже если все чаты закрыты.
-Schedule a job	Как настроить расписание
-Daily checkout tests	Тесты оформления заказа
-04 / Crew	04 / Экипаж
-Split the work	Разделите работу
-Ask Coddy to review the release in parallel. One subagent checks the code while another looks for missing tests. Each works in its own session and reports back to the main agent.	Попросите Coddy проверить релиз параллельно в нескольких сессиях. Один субагент проверит код, второй выяснит, каких тестов не хватает. Каждый работает в своей сессии и передаёт результат основному агенту.
-How subagents work	Как работают субагенты
-Check the shipping rule	Проверить условия доставки
-Check the $50 boundary	Проверить порог в 50 долларов
+03 / Orbits	03 / Орбиты
+One server, four ways in	Один сервер, четыре способа подключения
+Pick a planet to see how you can work with Coddy.	Выберите планету, чтобы узнать, как работать с Coddy.
+Extension	Расширение
+Desktop app	Десктоп
+Ask Coddy in the side panel to check a form in an open tab. The extension asks for permission before acting on each new site.	Попросите Coddy в боковой панели проверить форму в открытой вкладке. На каждом новом сайте расширение сначала запросит разрешение.
+Watch the demo	Смотреть демо
+Open the desktop session in your browser. Check the test results, review the changes and approve the next step.	Откройте в браузере сессию из настольного приложения. Посмотрите результаты тестов, проверьте изменения и подтвердите следующий шаг.
+Connect a bot and ask it to rerun the tests from your phone. The bot has its own session. You can open that chat in the web UI too.	Подключите бота и с телефона попросите его ещё раз запустить тесты. У бота своя сессия. Этот чат можно открыть и в веб-интерфейсе.
+Keep the test run open in one tab and ask another agent to review the code in a second tab. Both sessions stay on the server.	В одной вкладке следите за тестами, а в другой попросите второго агента проверить код. Обе сессии останутся на сервере.
+04 / Remote	04 / Remote
+Work on a different machine	Перенесите работу на другую машину
+Keep your terminal or IDE on your laptop. Connect to a Coddy server named	Из терминала или IDE на ноутбуке подключитесь к серверу Coddy с именем
+and the agent works with the files on that server. You see the results as they come in.	. Агент работает с файлами на сервере, а Вы видите результат на ноутбуке по мере выполнения задачи.
+Add a remote server	Как подключить удалённый сервер
 05 / Swarm	05 / Рой узлов
 Manage agents across machines	Управляйте агентами на разных машинах
-Connect your agents to a swarm relay. See their sessions on one map, switch between machines and approve requests without leaving the browser.	Подключите агентов к ретранслятору роя. На общей карте видны сессии агентов. Переключайтесь между машинами и подтверждайте запросы прямо в браузере.
+on each machine. Enable the relay on one with	на каждой машине. На одной из них включите ретранслятор с помощью
+and add its address to	, а на остальных добавьте его адрес в
+on the others.	.
+Open the swarm map to switch between agents, follow their sessions and approve requests from one browser window.	На карте роя можно переключаться между агентами, следить за их сессиями и подтверждать запросы в одном окне браузера.
 Set up a swarm	Как настроить рой узлов
 Explore the example network	Выберите узел в примере роя
 Relay	Ретранслятор

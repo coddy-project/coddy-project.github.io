@@ -1,6 +1,8 @@
 # Names, commands, paths and numbers intentionally kept as written in English.
 /
 Telegram
+Chrome Web Store
+Firefox Add-ons
 2:17
 :
 Aider
