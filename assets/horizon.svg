@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 590" preserveAspectRatio="none" fill="none">
+  <defs>
+    <radialGradient id="sky" cx=".79" cy=".72" r=".54">
+      <stop stop-color="#7153ce" stop-opacity=".85"/>
+      <stop offset=".57" stop-color="#422b8d" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#392978" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dawn">
+      <stop stop-color="#ffdeab"/>
+      <stop offset=".24" stop-color="#ff9551" stop-opacity=".74"/>
+      <stop offset=".58" stop-color="#e8729d" stop-opacity=".37"/>
+      <stop offset="1" stop-color="#cb52de" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="haze" x1=".2" y1=".8" x2="1" y2=".16">
+      <stop stop-color="#8d64ec" stop-opacity="0"/>
+      <stop offset=".65" stop-color="#9f79ff" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#9a8bff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="air">
+      <stop stop-color="#814bd6"/>
+      <stop offset=".32" stop-color="#ffaf77"/>
+      <stop offset=".45" stop-color="#ffe5a8"/>
+      <stop offset=".67" stop-color="#cbbaff"/>
+      <stop offset="1" stop-color="#8f81ff"/>
+    </linearGradient>
+    <linearGradient id="surface" x2="0" y2="1">
+      <stop stop-color="#493399"/>
+      <stop offset=".24" stop-color="#302567"/>
+      <stop offset=".68" stop-color="#131333"/>
+      <stop offset="1" stop-color="#09091c"/>
+    </linearGradient>
+    <path id="spark" d="M0-10Q1-1 6 0Q1 1 0 10Q-1 1-6 0Q-1-1 0-10" fill="#ffdfc8"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1040V590H0Z"/>
+  <g fill="url(#haze)">
+    <path d="M359 505C650 265 885 338 1090 31C925 328 667 318 359 505Z"/>
+    <path d="M639 408C755 287 996 314 1112 144C1009 324 806 308 639 408Z"/>
+    <path d="M770 240Q948 175 1014 36Q964 165 770 240Z"/>
+  </g>
+  <g stroke="#bfabff" stroke-width="2" opacity=".38" stroke-linecap="round">
+    <path d="M424 371L511 329M526 322L542 314M872 194L931 153M940 147L946 143M945 306L1026 265"/>
+  </g>
+  <g opacity=".73">
+    <use href="#spark" x="579" y="218"/><use href="#spark" x="900" y="280"/>
+    <use href="#spark" transform="translate(989 181) scale(.7)"/>
+    <use href="#spark" transform="translate(837 109) scale(.68)"/>
+  </g>
+  <g transform="rotate(-8 650 454)">
+    <ellipse cx="650" cy="454" rx="164" ry="136" fill="url(#dawn)"/>
+    <circle cx="650" cy="462" r="35" fill="#ffcf95"/>
+    <path d="M533 444L610 441L690 444L612 447Z" fill="#ffdfb4"/>
+  </g>
+  <path d="M399 608Q659 319 1064 434L1064 618H399Z" fill="url(#air)" opacity=".21"/>
+  <path d="M399 608Q670 337 1064 445L1064 618H399Z" fill="url(#air)" opacity=".5"/>
+  <path d="M399 608Q679 350 1064 451L1064 618H399Z" fill="url(#surface)" stroke="url(#air)" stroke-width="5"/>
+  <path d="M460 559Q687 387 965 436Q688 405 460 559M738 463Q878 420 1046 471Q907 440 738 463" fill="url(#air)" opacity=".34"/>
+  <path d="M481 560Q730 426 878 478L840 474Q902 489 1004 467L950 488L1040 489V620H425Z" fill="#11102f" opacity=".58"/>
+  <path d="M793 445Q850 439 894 445M923 449L947 453M973 462L986 465M623 495Q642 488 670 482" stroke="#b595fa" opacity=".45" stroke-linecap="round" stroke-width="2"/>
+</svg>

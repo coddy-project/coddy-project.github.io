@@ -58,9 +58,8 @@
   aspect-ratio: 1;
   border-radius: 50%;
   rotate: var(--angle);
-  background: radial-gradient(circle at 20% 39%, #fff9da99, transparent 46%, #14123a99 73%, #08071d),
-              repeating-linear-gradient(15deg, #fff1, #2500372b 7%, transparent 15%), var(--tint);
-  box-shadow: inset 1px 0 5px #fff5, 0 0 18px color-mix(in srgb, var(--tint) 38%, transparent);
+  background: url(/assets/orbit-planet.svg) center / cover var(--tint);
+  box-shadow: 0 0 2cqw color-mix(in srgb, var(--tint) 18%, transparent);
 }
 .planet:is(:hover, :focus-visible, [aria-pressed=true])::before { outline: 2px solid white; outline-offset: 3px; }
 .atlas-map p, #selection { margin: 0; color: var(--muted); font-size: .94rem; }
