@@ -717,7 +717,21 @@
 .briefing { display: grid; grid-template-columns: 46% 1fr; gap: 5%; align-items: start; margin: 0; padding: var(--chapter-space) 0; }
 .briefing img { display: block; width: 100%; height: auto; }
 .briefing h2 { text-align: center; }
-.mission .site-footer { margin-top: 0; padding-block: 16px 32px; }
+.mission .site-footer {
+  margin-top: 0;
+  padding-block: 16px 32px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (min-width: 721px) {
+  .mission .site-footer { font-size: .875rem; line-height: 1.5; }
+  .mission .footer-links + p {
+    display: flex;
+    justify-content: center;
+    gap: .3em;
+    margin: 0;
+  }
+}
 .questions { min-width: 0; }
 .questions .faq-item { padding-top: 0; }
 :is(.guide, .questions) summary { display: flex; align-items: center; gap: 16px; padding: 12px 0; cursor: pointer; font-size: clamp(1rem, 1.4vw, 1.15rem); font-weight: 500; list-style: none; }
