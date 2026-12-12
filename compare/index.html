@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Coddy vs other agent harnesses - 2026 comparison</title>
   <meta name="description" content="Coddy compared with 19 other AI agent harnesses in September 2026: Claude Code, Codex CLI, OpenCode, Pi, OMP, DeepSeek Harness, OpenClaw, Hermes, Goose, Aider, Cline, OpenHands, Crush, Reasonix, CodeWhale, Grok Build, Antigravity CLI, Koda and Drift. Five tables on delivery, surfaces, extensibility, context and security." />
-  <meta name="theme-color" content="#9333ea" />
+  <meta name="theme-color" content="#09091c" />
   <link rel="canonical" href="https://coddy.dev/compare/" />
   <link rel="alternate" hreflang="en" href="https://coddy.dev/compare/" />
   <link rel="alternate" hreflang="ru" href="https://coddy.dev/ru/compare/" />
@@ -34,7 +34,9 @@
   <link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
-  <link rel="stylesheet" href="/styles.css?v=29" />
+  <link rel="stylesheet" href="/styles.css?v=31" />
+  <link rel="stylesheet" href="/assets/flight.css?v=8" />
+  <link rel="stylesheet" href="/compare/compare.css?v=1" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -141,7 +143,7 @@
   }
   </script>
 </head>
-<body>
+<body class="mission comparison">
   <div class="nav-scrim" id="nav-scrim" hidden></div>
   <header class="site-header">
     <div class="site-header-inner shell-width">
@@ -149,16 +151,13 @@
         <img class="logo-wordmark" src="/assets/coddy-logo-wordmark.svg?v=2" width="188" height="56" alt="Coddy agent" />
       </a>
       <nav class="nav-drawer" id="site-nav" aria-label="Site menu" aria-hidden="true">
+        <a class="nav-drawer-link" href="/#start">Flight plan</a>
         <a class="nav-drawer-link" href="/#install">Install</a>
         <a class="nav-drawer-link" href="/#demos">Demo</a>
         <a class="nav-drawer-link" href="/#features">Features</a>
+        <a class="nav-drawer-link" href="/#faq">Briefing</a>
         <a class="nav-drawer-link" href="/compare/" aria-current="page">Compare</a>
         <a class="nav-drawer-link" href="https://github.com/coddy-project/coddy-agent/tree/main/docs" target="_blank" rel="noopener noreferrer">Docs</a>
-        <span class="lang-switch" aria-label="Language">
-          <a href="/compare/" lang="en" hreflang="en" aria-current="page">EN</a>
-          <span aria-hidden="true">/</span>
-          <a href="/ru/compare/" lang="ru" hreflang="ru">RU</a>
-        </span>
         <a
           class="release-pill nav-release"
           id="release-pill"
@@ -169,9 +168,14 @@
         >
           <svg class="release-pill-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
           <span class="visually-hidden">GitHub, latest release </span>
-          <span class="release-pill-version" id="release-pill-version">v1.0.8</span>
+          <span class="release-pill-version" id="release-pill-version">v1.2.31</span>
         </a>
       </nav>
+      <span class="lang-switch" aria-label="Language">
+        <a href="/compare/" lang="en" hreflang="en" aria-current="page">EN</a>
+        <span aria-hidden="true">/</span>
+        <a href="/ru/compare/" lang="ru" hreflang="ru">RU</a>
+      </span>
       <button
         type="button"
         class="nav-burger"
@@ -187,140 +191,47 @@
   </header>
   <main class="shell">
 
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <a href="/">Coddy Agent</a> / <span aria-current="page">Comparison</span>
-    </nav>
-
-    <section class="page-hero">
-      <h1>Coddy vs the 2026 agent harnesses</h1>
-      <p class="tagline">
-        Twenty harnesses side by side. What they are written in, where you can talk to them, how you extend them,
-        what they do to a long session, and what stops them from running something you did not ask for.
-        Coddy is one row among nineteen others, including the places where it loses.
-      </p>
-      <p class="page-meta">
-        Compiled September 2026. Coddy read straight from its own source at v1.0.8; every other project from its
-        repository, docs and current reviews. The Koda and Drift rows were added on 12 September 2026.
-        <a href="#sources">Sources at the bottom.</a>
-      </p>
-    </section>
-
-    <section id="numbers">
-      <h2>Coddy at a glance</h2>
-      <div class="stat-row">
-        <div class="glass stat">
-          <span class="stat-value">1 binary</span>
-          <span class="stat-label">Static Go, no runtime, distroless-ready</span>
-        </div>
-        <div class="glass stat">
-          <span class="stat-value">4 surfaces</span>
-          <span class="stat-label">Terminal, editor over ACP, web UI, Telegram</span>
-        </div>
-        <div class="glass stat">
-          <span class="stat-value">288 scenarios</span>
-          <span class="stat-label">Gherkin specs across 59 feature files</span>
-        </div>
-        <div class="glass stat">
-          <span class="stat-value">17 tag builds</span>
-          <span class="stat-label">Test matrix green on every build-tag combination</span>
+    <section class="atlas">
+      <div class="atlas-copy">
+        <p class="stage">September 2026 · Coddy <span>v1.0.8</span></p>
+        <h1>20 agent<br /> harnesses</h1>
+        <p class="tagline">Compare Coddy with 19 other projects by how you install them, where you use them, how you extend them, how they manage context and what they can access.</p>
+        <div class="launch-actions">
+          <a class="launch-install" href="#tables">Compare harnesses</a>
+          <a href="#verdict">Strengths and gaps</a>
         </div>
       </div>
-      <p class="cmp-note">
-        Behind those numbers: 79k lines of Go, 71k lines of tests in 254 files, 1583 test functions, and an embedded
-        SPA of 49k lines of TypeScript. Counted on v1.0.8.
-      </p>
-    </section>
-
-    <section id="what-is-coddy">
-      <h2>What Coddy is, in one section</h2>
-      <div class="prose">
-        <p>
-          Coddy calls itself a <strong>harness</strong> and means it. The core is protocol plumbing - an ACP JSON-RPC
-          server, a session manager, configuration, MCP wiring - plus a ReAct loop over swappable LLM providers.
-          The coding agent is a product profile on top, assembled from prompts and a default toolset. Change the
-          prompt and the toolset and the same core becomes a different agent.
-        </p>
-        <p>
-          The practical consequence is delivery. One static Go binary drops into <code>scratch</code> or
-          <code>distroless</code> with no system shell. The <code>grep</code> and <code>glob</code> tools use system
-          ripgrep when it exists and fall back to built-in Go implementations when it does not, so the agent still
-          works in a container that holds nothing but the agent.
-        </p>
-        <p>
-          Every entry point shares one <code>$CODDY_HOME</code>: <code>coddy acp</code> for editors, bare
-          <code>coddy</code> for the terminal console, and <code>coddy serve</code> for the REST gateway, the embedded
-          web UI and the messengers, in one process. A session started in the terminal opens in a browser and continues
-          in an editor, because the session bundle lives in one place on disk. On top of that, <code>--remote</code>
-          points the console or ACP at a running server elsewhere.
-        </p>
-        <p>
-          Four mechanisms rarely show up elsewhere. <strong>Result eviction</strong>
-          collapses stale <code>read</code> and <code>grep</code> output into placeholders in the projection sent to
-          the model, while <code>keep_result</code> lets the model pin what it still needs. The <strong>loop
-          guard</strong> cuts a stream that degenerates into repetition and stops re-running a tool called with
-          byte-identical arguments. On a rate limit the resilient wrapper raises a typed
-          <code>QuotaResetError</code>, and with <code>agent.wait_for_limit_reset</code> the turn sleeps until the
-          quota returns and then replays the same call. <strong>Self-configuration</strong> gives the agent
-          staged, uci-style commands over its own YAML, where nothing touches the file until a commit you approve,
-          which validates, snapshots and hot-reloads.
-        </p>
-      </div>
-    </section>
-
-    <section id="field">
-      <h2>How the field splits</h2>
-      <div class="prose">
-        <p>
-          By mid-2026 the genre had separated into four camps, and comparing them on one set of axes only confuses
-          things.
-        </p>
-        <p>
-          <strong>Lab CLIs</strong> - Claude Code, Codex CLI, Antigravity CLI, Grok Build, Qwen Code, Kimi CLI. Built
-          by the model vendors, they set the conventions (<code>AGENTS.md</code>, MCP, skills) and live next to a
-          subscription.
-        </p>
-        <p>
-          <strong>General-purpose open harnesses</strong> - OpenCode, Pi, OMP, DeepSeek Harness, Crush, Reasonix,
-          CodeWhale, Goose, Aider, Cline, OpenHands, Continue and Coddy. Most of the feature race happens here.
-        </p>
-        <p>
-          <strong>Personal assistant gateways</strong> - OpenClaw, Hermes Agent and a swarm of clones. Their premise
-          is that a personal agent hits the gateway problem before it hits the model problem, so the first thing they
-          build is a process owning channels, queues, sessions and memory, with the model attached to the side.
-        </p>
-        <p>
-          <strong>Commercial platforms</strong> - Amp, Cursor CLI, Factory Droid, Devin. They sell team workflows,
-          parallelism and tracker integrations.
-        </p>
-        <p>
-          Two rows from the Russian market joined the tables on 12 September, one on each side of that split.
-          <strong>Koda</strong> is a closed subscription product from the former GigaCode team: an IDE plugin forked
-          from Continue, a CLI forked from Gemini CLI that its own desktop app drives over ACP, and a Telegram remote
-          for both. <strong>Drift</strong> is the personal agent NeuralDeep bundles with its hub subscription: a hosted
-          service with a Telegram bot, a web app and an OpenAI-compatible API, every user in a Docker container of
-          their own, and an open-source release announced for this year.
-        </p>
-        <p>
-          Two events shaped the year. Google switched Gemini CLI off for individual accounts on 18 June and moved
-          everyone to the closed, Go-based Antigravity CLI, breaking CI pipelines on the way and cutting the free
-          tier from a thousand requests a day to roughly twenty. And in March the Claude Code sources leaked, which
-          produced Claw Code, a clean-room rewrite in Python and Rust that set a GitHub record for star velocity.
-          The second story does not affect the technical picture, but it explains why 2026 star counts jump around
-          so much.
-        </p>
+      <div class="atlas-map" hidden>
+        <div class="orbits" role="group" aria-labelledby="map-hint">
+          <button type="button" class="sun">Coddy</button>
+        </div>
+        <p id="map-hint">Pick a planet to compare it with Coddy.</p>
+        <a id="selection" href="#tables" aria-live="polite"></a>
       </div>
     </section>
 
     <section id="tables">
-      <h2>The tables</h2>
-      <p class="cmp-caption">
-        Five views over the same twenty harnesses. Cells read "no data" where a project does not document the
-        answer; guessing would be worse than an honest gap. Tables scroll sideways on narrow screens.
-      </p>
+      <div class="comparison-head">
+        <h2 id="comparison-title">Comparison</h2>
+        <label class="picker" hidden>
+          <span>Compare Coddy with</span>
+          <select id="rival">
+            <option value="">All harnesses</option>
+          </select>
+        </label>
+      </div>
+      <div class="topics" role="group" aria-labelledby="comparison-title" hidden>
+        <button type="button">Delivery</button>
+        <button type="button">Surfaces</button>
+        <button type="button">Extensions</button>
+        <button type="button">Context</button>
+        <button type="button">Security</button>
+      </div>
+      <template id="pair-heading">Criterion</template>
       <div class="cmp-block">
         <h3 id="table-foundation">Foundation and delivery</h3>
         <p class="cmp-caption">What each harness is written in, how it is licensed, and how it reaches your machine.</p>
-        <div class="cmp-scroll bleed" tabindex="0" role="region" aria-labelledby="table-foundation">
+        <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="table-foundation">
           <table class="cmp-table">
             <thead>
               <tr>
@@ -500,7 +411,7 @@
       <div class="cmp-block">
         <h3 id="table-surfaces">Surfaces</h3>
         <p class="cmp-caption">Where you can talk to the agent, and whether those entry points share one set of sessions.</p>
-        <div class="cmp-scroll bleed" tabindex="0" role="region" aria-labelledby="table-surfaces">
+        <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="table-surfaces">
           <table class="cmp-table">
             <thead>
               <tr>
@@ -722,7 +633,7 @@
       <div class="cmp-block">
         <h3 id="table-extensibility">Extensibility</h3>
         <p class="cmp-caption">How you teach a harness about your project and plug new capabilities into it.</p>
-        <div class="cmp-scroll bleed" tabindex="0" role="region" aria-labelledby="table-extensibility">
+        <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="table-extensibility">
           <table class="cmp-table">
             <thead>
               <tr>
@@ -923,7 +834,7 @@
       <div class="cmp-block">
         <h3 id="table-context">Context, memory and autonomy</h3>
         <p class="cmp-caption">What happens to a long session, and how much work a harness can carry without you watching.</p>
-        <div class="cmp-scroll bleed" tabindex="0" role="region" aria-labelledby="table-context">
+        <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="table-context">
           <table class="cmp-table">
             <thead>
               <tr>
@@ -1124,7 +1035,7 @@
       <div class="cmp-block">
         <h3 id="table-security">Security and trust</h3>
         <p class="cmp-caption">What stops an agent, or a repository you just cloned, from doing something you did not ask for.</p>
-        <div class="cmp-scroll bleed" tabindex="0" role="region" aria-labelledby="table-security">
+        <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="table-security">
           <table class="cmp-table">
             <thead>
               <tr>
@@ -1280,16 +1191,43 @@
           </table>
         </div>
       </div>
-      <p class="cmp-note">
+      <p class="cmp-note">If a project does not document a feature, the table says "no data".</p>
+      <p class="cmp-note" id="stars-note">
         Star counts are orders of magnitude. Directories disagree by tens of thousands because the snapshots were
         taken on different days, and this field grew in jumps through 2026.
+      </p>
+    </section>
+
+    <section id="numbers">
+      <h2>Coddy at a glance</h2>
+      <div class="stat-row">
+        <div class="stat">
+          <span class="stat-value">1 binary</span>
+          <span class="stat-label">Static Go, no runtime, distroless-ready</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">4 surfaces</span>
+          <span class="stat-label">Terminal, editor over ACP, web UI, Telegram</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">288 scenarios</span>
+          <span class="stat-label">Gherkin specs across 59 feature files</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">17 tag builds</span>
+          <span class="stat-label">Test matrix green on every build-tag combination</span>
+        </div>
+      </div>
+      <p class="cmp-note">
+        Behind those numbers: 79k lines of Go, 71k lines of tests in 254 files, 1583 test functions, and an embedded
+        SPA of 49k lines of TypeScript. Counted on v1.0.8.
       </p>
     </section>
 
     <section id="verdict">
       <h2>Where Coddy wins, where it lags</h2>
       <div class="verdict-grid">
-        <div class="glass verdict">
+        <div class="verdict">
           <h3>Strengths</h3>
           <ul>
             <li>
@@ -1328,7 +1266,7 @@
             </li>
           </ul>
         </div>
-        <div class="glass verdict">
+        <div class="verdict">
           <h3>Gaps</h3>
           <ul>
             <li>
@@ -1395,22 +1333,106 @@
     </section>
 
     <section id="install-cta">
-      <div class="glass callout">
+      <div class="callout">
         <p>
-          <b>Try the row you just read about.</b> One command installs the binary, writes
+          <b>Try Coddy.</b> One command installs the binary, writes
           <code>~/.coddy/config.yaml</code> and puts <code>coddy</code> on your PATH. Bring your own key, or point it
           at a local model.
         </p>
-        <div class="callout-actions">
-          <a class="btn" href="/#install">Install Coddy</a>
-          <a class="btn btn--ghost" href="https://github.com/coddy-project/coddy-agent" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+        <div class="launch-actions">
+          <a class="launch-install" href="/#install">Install Coddy</a>
+          <a href="https://github.com/coddy-project/coddy-agent" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
         </div>
       </div>
     </section>
 
-    <section id="sources">
-      <h2>Method and sources</h2>
+    <details class="guide" id="what-is-coddy">
+      <summary>What Coddy is, in one section</summary>
       <div class="prose">
+        <p>
+          Coddy calls itself a <strong>harness</strong> and means it. The core is protocol plumbing - an ACP JSON-RPC
+          server, a session manager, configuration, MCP wiring - plus a ReAct loop over swappable LLM providers.
+          The coding agent is a product profile on top, assembled from prompts and a default toolset. Change the
+          prompt and the toolset and the same core becomes a different agent.
+        </p>
+        <p>
+          The practical consequence is delivery. One static Go binary drops into <code>scratch</code> or
+          <code>distroless</code> with no system shell. The <code>grep</code> and <code>glob</code> tools use system
+          ripgrep when it exists and fall back to built-in Go implementations when it does not, so the agent still
+          works in a container that holds nothing but the agent.
+        </p>
+        <p>
+          Every entry point shares one <code>$CODDY_HOME</code>: <code>coddy acp</code> for editors, bare
+          <code>coddy</code> for the terminal console, and <code>coddy serve</code> for the REST gateway, the embedded
+          web UI and the messengers, in one process. A session started in the terminal opens in a browser and continues
+          in an editor, because the session bundle lives in one place on disk. On top of that, <code>--remote</code>
+          points the console or ACP at a running server elsewhere.
+        </p>
+        <p>
+          Four mechanisms rarely show up elsewhere. <strong>Result eviction</strong>
+          collapses stale <code>read</code> and <code>grep</code> output into placeholders in the projection sent to
+          the model, while <code>keep_result</code> lets the model pin what it still needs. The <strong>loop
+          guard</strong> cuts a stream that degenerates into repetition and stops re-running a tool called with
+          byte-identical arguments. On a rate limit the resilient wrapper raises a typed
+          <code>QuotaResetError</code>, and with <code>agent.wait_for_limit_reset</code> the turn sleeps until the
+          quota returns and then replays the same call. <strong>Self-configuration</strong> gives the agent
+          staged, uci-style commands over its own YAML, where nothing touches the file until a commit you approve,
+          which validates, snapshots and hot-reloads.
+        </p>
+      </div>
+    </details>
+
+    <details class="guide" id="field">
+      <summary>How the field splits</summary>
+      <div class="prose">
+        <p>
+          By mid-2026 the genre had separated into four camps, and comparing them on one set of axes only confuses
+          things.
+        </p>
+        <p>
+          <strong>Lab CLIs</strong> - Claude Code, Codex CLI, Antigravity CLI, Grok Build, Qwen Code, Kimi CLI. Built
+          by the model vendors, they set the conventions (<code>AGENTS.md</code>, MCP, skills) and live next to a
+          subscription.
+        </p>
+        <p>
+          <strong>General-purpose open harnesses</strong> - OpenCode, Pi, OMP, DeepSeek Harness, Crush, Reasonix,
+          CodeWhale, Goose, Aider, Cline, OpenHands, Continue and Coddy. Most of the feature race happens here.
+        </p>
+        <p>
+          <strong>Personal assistant gateways</strong> - OpenClaw, Hermes Agent and a swarm of clones. Their premise
+          is that a personal agent hits the gateway problem before it hits the model problem, so the first thing they
+          build is a process owning channels, queues, sessions and memory, with the model attached to the side.
+        </p>
+        <p>
+          <strong>Commercial platforms</strong> - Amp, Cursor CLI, Factory Droid, Devin. They sell team workflows,
+          parallelism and tracker integrations.
+        </p>
+        <p>
+          Two rows from the Russian market joined the tables on 12 September, one on each side of that split.
+          <strong>Koda</strong> is a closed subscription product from the former GigaCode team: an IDE plugin forked
+          from Continue, a CLI forked from Gemini CLI that its own desktop app drives over ACP, and a Telegram remote
+          for both. <strong>Drift</strong> is the personal agent NeuralDeep bundles with its hub subscription: a hosted
+          service with a Telegram bot, a web app and an OpenAI-compatible API, every user in a Docker container of
+          their own, and an open-source release announced for this year.
+        </p>
+        <p>
+          Two events shaped the year. Google switched Gemini CLI off for individual accounts on 18 June and moved
+          everyone to the closed, Go-based Antigravity CLI, breaking CI pipelines on the way and cutting the free
+          tier from a thousand requests a day to roughly twenty. And in March the Claude Code sources leaked, which
+          produced Claw Code, a clean-room rewrite in Python and Rust that set a GitHub record for star velocity.
+          The second story does not affect the technical picture, but it explains why 2026 star counts jump around
+          so much.
+        </p>
+      </div>
+    </details>
+
+    <details class="guide" id="sources">
+      <summary>Method and sources</summary>
+      <div class="prose">
+        <p>
+          Compiled September 2026. Coddy read straight from its own source at v1.0.8; every other project from its
+          repository, docs and current reviews. The Koda and Drift rows were added on 12 September 2026.
+        </p>
         <p>
           Coddy was read directly from
           <a href="https://github.com/coddy-project/coddy-agent" target="_blank" rel="noopener noreferrer">its own repository</a>
@@ -1452,7 +1474,7 @@
         <a href="https://github.com/coddy-project/coddy-project.github.io/issues" target="_blank" rel="noopener noreferrer">Open an issue</a>
         and the row gets fixed.
       </p>
-    </section>
+    </details>
   </main>
   <footer class="site-footer">
     <div class="shell-width">
@@ -1470,6 +1492,7 @@
       </p>
     </div>
   </footer>
-  <script src="/nav.js?v=3" defer></script>
+  <script src="/compare/compare.js?v=1" defer></script>
+  <script src="/nav.js?v=6" defer></script>
 </body>
 </html>
