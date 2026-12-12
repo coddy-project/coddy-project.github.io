@@ -22,7 +22,6 @@ Compose	Compose
 .deb	.deb
 .rpm	.rpm
 Homebrew	Homebrew
-Coddy Agent	Coddy Agent
 Coddy Project ·	Coddy Project ·
 GitHub	GitHub
 llms.txt	llms.txt
@@ -263,7 +262,6 @@ reaches remote hosts over pure-Go SSH, authenticating from your SSH agent or	х�
 keys.	.
 Themes and language	Темы и язык
 Seven web UI themes and an English or Russian interface, switched in Settings → Appearance without touching the config.	Семь тем веб-интерфейса и английский или русский язык. Всё переключается в разделе Настройки → Оформление без правки конфига.
-Coddy vs the 2026 agent harnesses	Coddy и агентные харнесы 2026 года
 Read the full comparison with all five tables	Полное сравнение со всеми пятью таблицами
 Crew briefing	Брифинг экипажа
 Briefing	Брифинг
@@ -292,10 +290,22 @@ How do I run Coddy on more than one machine?	Как запустить Coddy н�
 Run	Запустите
 How is Coddy different from other coding agents?	Чем Coddy отличается от других агентов для программирования?
 from the repository, so it fits projects already set up for other agents. A side-by-side comparison with nineteen other harnesses is published at	из репозитория, поэтому подходит проектам, уже настроенным под других агентов. Сравнение с девятнадцатью другими харнесами опубликовано на
+September 2026 · Coddy	Сентябрь 2026 · Coddy
+20 agent	20 агентных
+harnesses	харнесов
+Compare Coddy with 19 other projects by how you install them, where you use them, how you extend them, how they manage context and what they can access.	Сравните Coddy и ещё 19 проектов по пяти критериям: установка, интерфейсы, расширения, работа с контекстом и права доступа.
+Compare harnesses	Сравнить харнесы
+Strengths and gaps	Плюсы и минусы
+Pick a planet to compare it with Coddy.	Выберите планету для сравнения с Coddy.
+Compare Coddy with	Сравнить с Coddy
+All harnesses	Все харнесы
+Extensions	Расширения
+Context	Контекст
+Security	Безопасность
+Criterion	Критерий
+If a project does not document a feature, the table says "no data".	Если в документации проекта нет сведений о функции, в таблице стоит "нет данных".
 Comparison	Сравнение
-Twenty harnesses side by side. What they are written in, where you can talk to them, how you extend them, what they do to a long session, and what stops them from running something you did not ask for. Coddy is one row among nineteen others, including the places where it loses.	Двадцать харнесов в одном сравнении: на чём они написаны, где с ними можно работать, как их расширять, что они делают с длинной сессией и что не даёт им запустить то, о чём вы не просили. Coddy здесь одна строка из двадцати, и места, где он проигрывает, тоже показаны.
 Compiled September 2026. Coddy read straight from its own source at v1.0.8; every other project from its repository, docs and current reviews. The Koda and Drift rows were added on 12 September 2026.	Составлено в сентябре 2026 года по исходникам Coddy версии v1.0.8, а также по репозиториям, документации и свежим обзорам остальных проектов. Строки Koda и Drift добавлены 12 сентября 2026 года.
-Sources at the bottom.	Источники в конце страницы.
 Coddy at a glance	Coddy в цифрах
 1 binary	1 бинарник
 Static Go, no runtime, distroless-ready	Статический Go, без среды выполнения, готов к distroless
@@ -343,8 +353,6 @@ Two rows from the Russian market joined the tables on 12 September, one on each 
 is a closed subscription product from the former GigaCode team: an IDE plugin forked from Continue, a CLI forked from Gemini CLI that its own desktop app drives over ACP, and a Telegram remote for both.	- закрытый продукт по подписке от бывшей команды GigaCode: плагин для IDE на базе форка Continue, CLI на базе форка Gemini CLI, которым через ACP управляет собственное настольное приложение, и пульт в Telegram для обоих.
 is the personal agent NeuralDeep bundles with its hub subscription: a hosted service with a Telegram bot, a web app and an OpenAI-compatible API, every user in a Docker container of their own, and an open-source release announced for this year.	- персональный агент, которого NeuralDeep включает в подписку на свой хаб: размещённый сервис с ботом в Telegram, веб-приложением и API, совместимым с OpenAI, отдельный Docker-контейнер на каждого пользователя и анонсированное на этот год открытие исходного кода.
 Two events shaped the year. Google switched Gemini CLI off for individual accounts on 18 June and moved everyone to the closed, Go-based Antigravity CLI, breaking CI pipelines on the way and cutting the free tier from a thousand requests a day to roughly twenty. And in March the Claude Code sources leaked, which produced Claw Code, a clean-room rewrite in Python and Rust that set a GitHub record for star velocity. The second story does not affect the technical picture, but it explains why 2026 star counts jump around so much.	Год определили два события. 18 июня Google отключила Gemini CLI для личных аккаунтов и перевела всех на закрытый Antigravity CLI на Go, по пути сломав CI-конвейеры и урезав бесплатный лимит с тысячи запросов в день примерно до двадцати. А в марте утекли исходники Claude Code, и из этого вырос Claw Code, переписанный по методу чистой комнаты на Python и Rust. Он поставил рекорд GitHub по скорости набора звёзд. Вторая история не меняет техническую картину, зато объясняет, почему число звёзд в 2026 году так скачет.
-The tables	Таблицы
-Five views over the same twenty harnesses. Cells read "no data" where a project does not document the answer; guessing would be worse than an honest gap. Tables scroll sideways on narrow screens.	Пять таблиц по одним и тем же двадцати харнесам. Если проект не документирует ответ, в ячейке стоит "нет данных", потому что догадка была бы хуже честного пробела. На узких экранах таблицы прокручиваются вбок.
 Foundation and delivery	Основа и поставка
 What each harness is written in, how it is licensed, and how it reaches your machine.	На чём написан каждый харнес, под какой он лицензией и как попадает на вашу машину.
 Surfaces	Интерфейсы
@@ -391,7 +399,7 @@ when the agent has to live inside a container with no shell, when one session mu
 Choose something else	Выбирайте другое,
 when the day is spent on a large codebase with a strong model and you want fast, symbol-aware edits - OMP or OpenCode give more there. Running unfamiliar code from an unfamiliar repository is safer under Codex CLI and its sandbox. For a personal assistant that lives in messengers, OpenClaw or Hermes are built for exactly that.	если весь день уходит на большую кодовую базу с сильной моделью и нужны быстрые правки с пониманием символов. Здесь OMP или OpenCode дают больше. Незнакомый код из незнакомого репозитория безопаснее запускать в Codex CLI с его песочницей. А для персонального помощника, который живёт в мессенджерах, созданы OpenClaw и Hermes.
 A stack paid in roubles and reachable without a VPN is a separate question. Koda covers the IDE and the terminal on a subscription with its own models; Drift is a personal agent in Telegram with a sandbox, a scheduler and a memory, hosted for you and never pointed at your repository.	Стек с оплатой в рублях и доступом без VPN - отдельный вопрос. Koda закрывает IDE и терминал по подписке со своими моделями. Drift - персональный агент в Telegram с песочницей, планировщиком и памятью. Его хостят за вас, а с вашим репозиторием он не работает.
-Try the row you just read about.	Попробуйте то, о чём только что прочитали.
+Try Coddy.	Попробуйте Coddy.
 One command installs the binary, writes	Одна команда ставит бинарник, создаёт
 and puts	и кладёт
 on your PATH. Bring your own key, or point it at a local model.	в PATH. Подключите свой ключ или локальную модель.
