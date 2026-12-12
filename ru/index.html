@@ -32,7 +32,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="sitemap" type="application/xml" title="Карта сайта" href="/sitemap.xml" />
   <link rel="stylesheet" href="/styles.css?v=31" />
-  <link rel="stylesheet" href="/assets/flight.css?v=4" />
+  <link rel="stylesheet" href="/assets/flight.css?v=5" />
   <script type="application/ld+json">
   {
   "@context": "https://schema.org",
@@ -100,7 +100,7 @@
       <div class="launch-copy">
         <h1>Один ИИ-агент.<br /> Где угодно.</h1>
         <p>Начните с консоли, IDE или настольного приложения. Тот же бинарник Coddy запускает сервер или ретранслятор роя.</p>
-        <div class="glass install-block" id="install">
+        <div class="install-block" id="install">
           <div class="install-block-head">
             <h2>Быстрая установка</h2>
             <div class="tabs" role="tablist" aria-label="Платформа установки">
@@ -112,29 +112,27 @@
           </div>
 
           <div class="code-wrap active" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux">
-            <div class="methods" role="tablist" aria-label="Способ установки в Linux">
-              <button type="button" class="method-tab active" data-method="linux-script" role="tab" aria-selected="true">Скрипт</button>
-              <button type="button" class="method-tab" data-method="linux-deb" role="tab" aria-selected="false">.deb</button>
-              <button type="button" class="method-tab" data-method="linux-rpm" role="tab" aria-selected="false">.rpm</button>
-            </div>
-            <div class="method active" data-method="linux-script">
-              <div class="install-code">
-                <button type="button" class="install-copy" data-copy-for="cmd-linux" aria-label="Копировать команду установки">Копировать</button>
-                <pre><code id="cmd-linux"><span class="cmd">curl -fsSL https://coddy.dev/install.sh | bash</span></code></pre>
+            <div class="install-terminal">
+              <div class="install-toolbar">
+                <div class="methods" role="tablist" aria-label="Способ установки в Linux">
+                  <button type="button" class="method-tab active" data-method="linux-script" role="tab" aria-selected="true">Скрипт</button>
+                  <button type="button" class="method-tab" data-method="linux-deb" role="tab" aria-selected="false">.deb</button>
+                  <button type="button" class="method-tab" data-method="linux-rpm" role="tab" aria-selected="false">.rpm</button>
+                </div>
+                <div class="method active" data-method="linux-script"><button type="button" class="install-copy" data-copy-for="cmd-linux" aria-label="Копировать команду установки">Копировать</button></div>
+                <div class="method" data-method="linux-deb"><button type="button" class="install-copy" data-copy-for="cmd-deb" aria-label="Копировать команды установки deb">Копировать</button></div>
+                <div class="method" data-method="linux-rpm"><button type="button" class="install-copy" data-copy-for="cmd-rpm" aria-label="Копировать команды установки rpm">Копировать</button></div>
               </div>
-            </div>
-            <div class="method" data-method="linux-deb">
-              <div class="install-code">
-                <button type="button" class="install-copy" data-copy-for="cmd-deb" aria-label="Копировать команды установки deb">Копировать</button>
-                <pre><code id="cmd-deb"><span class="cmd">curl -fsSLO https://github.com/coddy-project/coddy-agent/releases/latest/download/coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.deb</span>
-<span class="cmd">sudo apt-get install ./coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.deb</span></code></pre>
+              <div class="install-code method active" data-method="linux-script">
+                <pre><code id="cmd-linux"><span class="cmd"><span class="program">curl</span> <span class="option">-fsSL</span> <span class="value">https://coddy.dev/install.sh</span> | <span class="program">bash</span></span></code></pre>
               </div>
-            </div>
-            <div class="method" data-method="linux-rpm">
-              <div class="install-code">
-                <button type="button" class="install-copy" data-copy-for="cmd-rpm" aria-label="Копировать команды установки rpm">Копировать</button>
-                <pre><code id="cmd-rpm"><span class="cmd">curl -fsSLO https://github.com/coddy-project/coddy-agent/releases/latest/download/coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.rpm</span>
-<span class="cmd">sudo dnf install ./coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.rpm</span></code></pre>
+              <div class="install-code method" data-method="linux-deb">
+                <pre><code id="cmd-deb"><span class="cmd"><span class="program">curl</span> <span class="option">-fsSLO</span> <span class="value">https://github.com/coddy-project/coddy-agent/releases/latest/download/coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.deb</span></span>
+<span class="cmd"><span class="program">sudo</span> apt-get install ./coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.deb</span></code></pre>
+              </div>
+              <div class="install-code method" data-method="linux-rpm">
+                <pre><code id="cmd-rpm"><span class="cmd"><span class="program">curl</span> <span class="option">-fsSLO</span> <span class="value">https://github.com/coddy-project/coddy-agent/releases/latest/download/coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.rpm</span></span>
+<span class="cmd"><span class="program">sudo</span> dnf install ./coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.rpm</span></code></pre>
               </div>
             </div>
             <div class="install-bar">
@@ -154,20 +152,20 @@
           </div>
 
           <div class="code-wrap" id="panel-mac" role="tabpanel" aria-labelledby="tab-mac">
-            <div class="methods" role="tablist" aria-label="Способ установки в macOS">
-              <button type="button" class="method-tab active" data-method="mac-script" role="tab" aria-selected="true">Скрипт</button>
-              <button type="button" class="method-tab" data-method="mac-brew" role="tab" aria-selected="false">Homebrew</button>
-            </div>
-            <div class="method active" data-method="mac-script">
-              <div class="install-code">
-                <button type="button" class="install-copy" data-copy-for="cmd-mac" aria-label="Копировать команду установки">Копировать</button>
-                <pre><code id="cmd-mac"><span class="cmd">curl -fsSL https://coddy.dev/install.sh | bash</span></code></pre>
+            <div class="install-terminal">
+              <div class="install-toolbar">
+                <div class="methods" role="tablist" aria-label="Способ установки в macOS">
+                  <button type="button" class="method-tab active" data-method="mac-script" role="tab" aria-selected="true">Скрипт</button>
+                  <button type="button" class="method-tab" data-method="mac-brew" role="tab" aria-selected="false">Homebrew</button>
+                </div>
+                <div class="method active" data-method="mac-script"><button type="button" class="install-copy" data-copy-for="cmd-mac" aria-label="Копировать команду установки">Копировать</button></div>
+                <div class="method" data-method="mac-brew"><button type="button" class="install-copy" data-copy-for="cmd-brew" aria-label="Копировать команду установки Homebrew">Копировать</button></div>
               </div>
-            </div>
-            <div class="method" data-method="mac-brew">
-              <div class="install-code">
-                <button type="button" class="install-copy" data-copy-for="cmd-brew" aria-label="Копировать команду установки Homebrew">Копировать</button>
-                <pre><code id="cmd-brew"><span class="cmd">brew install coddy-project/coddy-agent/coddy</span></code></pre>
+              <div class="install-code method active" data-method="mac-script">
+                <pre><code id="cmd-mac"><span class="cmd"><span class="program">curl</span> <span class="option">-fsSL</span> <span class="value">https://coddy.dev/install.sh</span> | <span class="program">bash</span></span></code></pre>
+              </div>
+              <div class="install-code method" data-method="mac-brew">
+                <pre><code id="cmd-brew"><span class="cmd"><span class="program">brew</span> install <span class="value">coddy-project/coddy-agent/coddy</span></span></code></pre>
               </div>
             </div>
             <div class="install-bar">
@@ -183,10 +181,13 @@
           </div>
 
           <div class="code-wrap" id="panel-win" role="tabpanel" aria-labelledby="tab-win">
-            <div class="method active">
-              <div class="install-code">
-                <button type="button" class="install-copy" data-copy-for="cmd-win" aria-label="Копировать команду установки">Копировать</button>
-                <pre><code id="cmd-win"><span class="cmd">irm https://coddy.dev/install.ps1 | iex</span></code></pre>
+            <div class="install-terminal">
+              <div class="install-toolbar">
+                <span class="shell-name">PowerShell</span>
+                <div class="method active"><button type="button" class="install-copy" data-copy-for="cmd-win" aria-label="Копировать команду установки">Копировать</button></div>
+              </div>
+              <div class="install-code method active">
+                <pre><code id="cmd-win"><span class="cmd"><span class="program">irm</span> <span class="value">https://coddy.dev/install.ps1</span> | <span class="program">iex</span></span></code></pre>
               </div>
             </div>
             <div class="install-bar">
@@ -198,45 +199,45 @@
           </div>
 
           <div class="code-wrap" id="panel-docker" role="tabpanel" aria-labelledby="tab-docker">
-            <div class="methods" role="tablist" aria-label="Способ установки через Docker">
-              <button type="button" class="method-tab active" data-method="docker-run" role="tab" aria-selected="true">docker run</button>
-              <button type="button" class="method-tab" data-method="docker-compose" role="tab" aria-selected="false">Compose</button>
-            </div>
-            <div class="method active" data-method="docker-run">
-              <div class="install-code">
-                <button type="button" class="install-copy" data-copy-for="cmd-docker" aria-label="Копировать команду Docker">Копировать</button>
-                <pre><code id="cmd-docker"><span class="cmd">docker run -d --name coddy \</span>
-  -p 12345:12345 \
-  -e OPENAI_API_KEY \
-  -e CODDY_CONFIG=/home/user/.coddy/config.yaml \
-  -v "$PWD/workspace:/workspace" \
-  -v "$PWD/coddy_home:/home/user/.coddy" \
-  ghcr.io/coddy-project/coddy-agent:latest</code></pre>
+            <div class="install-terminal">
+              <div class="install-toolbar">
+                <div class="methods" role="tablist" aria-label="Способ установки через Docker">
+                  <button type="button" class="method-tab active" data-method="docker-run" role="tab" aria-selected="true">docker run</button>
+                  <button type="button" class="method-tab" data-method="docker-compose" role="tab" aria-selected="false">Compose</button>
+                </div>
+                <div class="method active" data-method="docker-run"><button type="button" class="install-copy" data-copy-for="cmd-docker" aria-label="Копировать команду Docker">Копировать</button></div>
+                <div class="method" data-method="docker-compose"><button type="button" class="install-copy" data-copy-for="cmd-compose" aria-label="Копировать Compose-файл">Копировать</button></div>
               </div>
-            </div>
-            <div class="method" data-method="docker-compose">
-              <div class="install-code">
-                <button type="button" class="install-copy" data-copy-for="cmd-compose" aria-label="Копировать Compose-файл">Копировать</button>
-                <pre><code id="cmd-compose">services:
-  coddy:
-    image: ghcr.io/coddy-project/coddy-agent:latest
-    command: serve -H 0.0.0.0 -P 12345
-    ports:
+              <div class="install-code method active" data-method="docker-run">
+                <pre><code id="cmd-docker"><span class="cmd"><span class="program">docker</span> run <span class="option">-d</span> <span class="option">--name</span> coddy \</span>
+  <span class="option">-p</span> 12345:12345 \
+  <span class="option">-e</span> OPENAI_API_KEY \
+  <span class="option">-e</span> CODDY_CONFIG=/home/user/.coddy/config.yaml \
+  <span class="option">-v</span> <span class="value">"$PWD/workspace:/workspace"</span> \
+  <span class="option">-v</span> <span class="value">"$PWD/coddy_home:/home/user/.coddy"</span> \
+  <span class="value">ghcr.io/coddy-project/coddy-agent:latest</span></code></pre>
+              </div>
+              <div class="install-code method" data-method="docker-compose">
+                <pre><code id="cmd-compose"><span class="option">services</span>:
+  <span class="option">coddy</span>:
+    <span class="option">image</span>: ghcr.io/coddy-project/coddy-agent:latest
+    <span class="option">command</span>: serve -H 0.0.0.0 -P 12345
+    <span class="option">ports</span>:
       - "12345:12345"
-    working_dir: /workspace
-    environment:
-      CODDY_HOME: /home/user/.coddy
-      CODDY_CWD: /workspace
-      CODDY_CONFIG: /home/user/.coddy/config.yaml
-      OPENAI_API_KEY: ${OPENAI_API_KEY-}
-    volumes:
+    <span class="option">working_dir</span>: /workspace
+    <span class="option">environment</span>:
+      <span class="option">CODDY_HOME</span>: /home/user/.coddy
+      <span class="option">CODDY_CWD</span>: /workspace
+      <span class="option">CODDY_CONFIG</span>: /home/user/.coddy/config.yaml
+      <span class="option">OPENAI_API_KEY</span>: ${OPENAI_API_KEY-}
+    <span class="option">volumes</span>:
       - ./workspace:/workspace
       - ./coddy_home:/home/user/.coddy
-    healthcheck:
-      test: ["CMD", "/bin/coddy", "--version"]
-      interval: 5s
-      timeout: 3s
-      retries: 20</code></pre>
+    <span class="option">healthcheck</span>:
+      <span class="option">test</span>: ["CMD", "/bin/coddy", "--version"]
+      <span class="option">interval</span>: 5s
+      <span class="option">timeout</span>: 3s
+      <span class="option">retries</span>: 20</code></pre>
               </div>
             </div>
             <div class="install-bar">

@@ -48,6 +48,7 @@ OpenCode
 OpenHands
 Paul Gauthier
 Pi
+PowerShell
 Python + Node
 QQ
 RU
