@@ -106,6 +106,20 @@
   inset: calc(-1 * var(--header)) calc(50% - 50vw) -4%;
   background: linear-gradient(90deg, #09091cdd, #09091c80 34%, transparent 58%), url(spaceport.webp) center / 100% 100% no-repeat;
 }
+/* Keep the crescent round when the installer changes the height of the sky. */
+.launch::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: calc(50% + 37.5vw);
+  top: 120px;
+  translate: -50% -50%;
+  width: min(6.75vw, 104px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side at 60% 44%, #242044 95%, #211e3e 115%, #ffc7ad 123%, #ffdec6);
+  box-shadow: 0 0 3vw #c89bff40;
+}
 .launch-copy { width: 55%; position: relative; z-index: 1; }
 .launch h1 {
   font-size: clamp(3rem, 6.15vw, 5.55rem);
@@ -571,8 +585,13 @@
   margin: 10px 0 0;
   color: #d3d2e8;
   font-size: .94rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   line-height: 1.45;
   text-wrap: pretty;
+}
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .chapter-demo .showcase-caption { font-size: .875rem; }
 }
 .showcase-caption a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 720px) {
@@ -622,7 +641,10 @@
 @media (max-width: 720px) {
   .briefing { grid-template-columns: 1fr; gap: 0; }
   .briefing img { max-width: 420px; margin: auto; }
-  .guide, .guide-index { margin-top: 12px; }
+  .guide { margin-top: 4px; }
+  .guide-index + .guide { margin-top: 0; }
+  .guide summary { min-height: 44px; padding-block: 8px; }
+  .guide-index { margin-top: 12px; }
   .guide-index h3 { width: 100%; }
 }
 
@@ -648,11 +670,11 @@
   .mission .site-header { background: #09091cf5; border-bottom: 0; }
   .mission .site-header-inner { min-height: 56px; padding: 8px 0; }
   .mission .shell { padding-top: 0; }
-  .launch { flex-direction: column; align-items: flex-start; padding: 0; min-height: 0; }
+  .launch { flex-direction: column; align-items: flex-start; padding: 0 0 28px; min-height: 0; }
   .launch-copy { width: 100%; }
   .launch h1 { padding-block: 17vw; font-size: 6.45vw; line-height: 1.08; }
   .launch-copy > p { margin: 0 0 14px; font-size: 1rem; line-height: 1.45; }
-  .mission .install-block { position: relative; max-width: none; margin-bottom: 14px; }
+  .mission .install-block { position: relative; max-width: none; margin-bottom: var(--block-space); }
   .mission .install-block-head { margin-bottom: 10px; }
   .mission .install-block-head h2 { display: flex; align-items: center; min-height: 36px; font-size: 1.08rem; }
   .install-block .tabs { display: flex; width: 100%; gap: 0; padding: 3px; border-radius: 12px; background: var(--bg); }
@@ -674,7 +696,10 @@
     height: 48vw;
     background: linear-gradient(90deg, var(--bg), #09091c99 46%, transparent 76%), url(spaceport.webp) center / 100% 100% no-repeat;
   }
+  .launch::after { top: 13vw; }
   .pad { width: 45vw; top: 0; right: -6vw; bottom: auto; }
+  #start { padding-top: 32px; }
+  #start .stage { margin-bottom: 12px; }
   #start::before {
     inset: 0 calc(50% - 50vw);
     grid-row: 2;
