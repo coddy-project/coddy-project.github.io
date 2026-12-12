@@ -24,9 +24,8 @@
     if (!id) return null;
     var target = document.getElementById(id);
     if (!target) return null;
-    var route = target.closest(".journey") && target.matches(".guide, .guide-index, .guide [id]")
-      ? document.querySelector(".route") : null;
-    var offset = scrollHeaderOffset() + (route ? route.offsetHeight : 0);
+    var margin = target.closest(".journey") ? parseFloat(getComputedStyle(target).scrollMarginTop) : 0;
+    var offset = scrollHeaderOffset() + margin;
     return Math.max(0, target.getBoundingClientRect().top + readScrollY() - offset);
   }
 
