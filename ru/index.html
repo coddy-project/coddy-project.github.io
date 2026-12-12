@@ -32,7 +32,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="sitemap" type="application/xml" title="Карта сайта" href="/sitemap.xml" />
   <link rel="stylesheet" href="/styles.css?v=31" />
-  <link rel="stylesheet" href="/assets/flight.css?v=5" />
+  <link rel="stylesheet" href="/assets/flight.css?v=6" />
   <script type="application/ld+json">
   {
   "@context": "https://schema.org",
@@ -340,13 +340,13 @@
         </div>
         <div class="chapter-demo" id="demos">
           <h3>Coddy в работе</h3>
-          <div class="glass showcase">
-            <div class="showcase-tabs" role="tablist" aria-label="Интерфейсы Coddy">
-              <button type="button" class="showcase-tab" role="tab" aria-selected="true" aria-controls="shot-desktop" id="tab-desktop">Десктоп</button>
-              <button type="button" class="showcase-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="shot-terminal" id="tab-terminal">Терминал</button>
-              <button type="button" class="showcase-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="shot-acp" id="tab-acp">Редактор (ACP)</button>
-            </div>
-            <div class="showcase-panel" id="shot-desktop" role="tabpanel" aria-labelledby="tab-desktop">
+          <div class="showcase-tabs" role="tablist" aria-label="Интерфейсы Coddy">
+            <button type="button" class="showcase-tab" role="tab" aria-selected="true" aria-controls="shot-desktop" id="tab-desktop">Десктоп</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="shot-terminal" id="tab-terminal">Терминал</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="shot-acp" id="tab-acp">Редактор (ACP)</button>
+          </div>
+          <div class="showcase-panel" id="shot-desktop" role="tabpanel" aria-labelledby="tab-desktop">
+            <div class="desktop-window">
               <div class="desktop-views" role="tablist" aria-labelledby="tab-desktop">
                 <button type="button" role="tab" aria-selected="true" aria-controls="view-tabs" id="view-tabs-tab">Чаты</button>
                 <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="view-menu" id="view-menu-tab">Меню приложения</button>
@@ -367,34 +367,34 @@
                   <img src="/assets/demo/desktop-light.webp" width="1280" height="800" alt="Чат в настольном приложении Coddy со светлой темой" loading="lazy" />
                 </a>
               </div>
-              <p class="showcase-caption">В приложении каждый чат открывается в отдельной вкладке.</p>
             </div>
-            <div class="showcase-panel" id="shot-terminal" role="tabpanel" aria-labelledby="tab-terminal" hidden>
-              <button
-                type="button"
-                class="demo-player"
-                data-video="/assets/demo/coddy-tui-demo.mp4?v=13"
-                aria-label="Воспроизвести демо терминальной консоли Coddy, 2:11"
-              >
-                <img src="/assets/demo/poster-tui.jpg?v=13" width="1280" height="720" alt="Терминальная консоль Coddy после выполненной цели сессии, статус цели в футере" loading="lazy" />
-                <span class="demo-play" aria-hidden="true"></span>
-                <span class="demo-duration" aria-hidden="true">2:11</span>
-              </button>
-              <p class="showcase-caption">В терминале даём Coddy задачу и ставим следующую в очередь.</p>
-            </div>
-            <div class="showcase-panel" id="shot-acp" role="tabpanel" aria-labelledby="tab-acp" hidden>
-              <button
-                type="button"
-                class="demo-player"
-                data-video="/assets/demo/coddy-zed-acp-demo.mp4?v=13"
-                aria-label="Воспроизвести демо Coddy в Zed через ACP, 2:17"
-              >
-                <img src="/assets/demo/poster-zed.jpg?v=13" width="1280" height="720" alt="Zed с сессией Coddy, в которой показан вердикт цели сессии" loading="lazy" />
-                <span class="demo-play" aria-hidden="true"></span>
-                <span class="demo-duration" aria-hidden="true">2:17</span>
-              </button>
-              <p class="showcase-caption">Просим Coddy внести правки прямо в редакторе Zed.</p>
-            </div>
+            <p class="showcase-caption">В приложении каждый чат открывается в отдельной вкладке.</p>
+          </div>
+          <div class="showcase-panel" id="shot-terminal" role="tabpanel" aria-labelledby="tab-terminal" hidden>
+            <button
+              type="button"
+              class="demo-player"
+              data-video="/assets/demo/coddy-tui-demo.mp4?v=13"
+              aria-label="Воспроизвести демо терминальной консоли Coddy, 2:11"
+            >
+              <img src="/assets/demo/poster-tui.jpg?v=13" width="1280" height="720" alt="Терминальная консоль Coddy после выполненной цели сессии, статус цели в футере" loading="lazy" />
+              <span class="demo-play" aria-hidden="true"></span>
+              <span class="demo-duration" aria-hidden="true">2:11</span>
+            </button>
+            <p class="showcase-caption">В терминале даём Coddy задачу и ставим следующую в очередь.</p>
+          </div>
+          <div class="showcase-panel" id="shot-acp" role="tabpanel" aria-labelledby="tab-acp" hidden>
+            <button
+              type="button"
+              class="demo-player"
+              data-video="/assets/demo/coddy-zed-acp-demo.mp4?v=13"
+              aria-label="Воспроизвести демо Coddy в Zed через ACP, 2:17"
+            >
+              <img src="/assets/demo/poster-zed.jpg?v=13" width="1280" height="720" alt="Zed с сессией Coddy, в которой показан вердикт цели сессии" loading="lazy" />
+              <span class="demo-play" aria-hidden="true"></span>
+              <span class="demo-duration" aria-hidden="true">2:17</span>
+            </button>
+            <p class="showcase-caption">Просим Coddy внести правки прямо в редакторе Zed.</p>
           </div>
         </div>
         <div id="features" class="guide-index">
