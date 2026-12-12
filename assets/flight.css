@@ -458,71 +458,86 @@
 #remote .commands { margin-bottom: 24px; }
 
 .constellation { text-align: center; }
-#map-title { margin: 0 0 16px; color: var(--muted); }
-.galaxy { position: relative; aspect-ratio: 1.16; container-type: inline-size; }
-.galaxy svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
-.galaxy path { stroke: #8d81dc; stroke-width: 1.6; stroke-dasharray: 4 5; }
+#map-title { margin: 0; color: var(--muted); text-wrap: balance; }
+.galaxy {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 600 / 520;
+  container-type: inline-size;
+}
+.galaxy::before {
+  content: '';
+  position: absolute;
+  inset: -5%;
+  z-index: -1;
+  background: url(galaxy.webp) center / contain no-repeat;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse closest-side, #000 62%, transparent 100%);
+  opacity: .8;
+}
+.network { position: absolute; inset: 0; width: 100%; height: 100%; }
+.distant-stars { color: #ceceff; opacity: .68; }
+.signals path { stroke: #c3ccff; stroke-width: 1.8; stroke-dasharray: 4 6; }
 .galaxy:has(#map-mac[aria-selected="true"]) .mac-path,
 .galaxy:has(#map-linux[aria-selected="true"]) .linux-path,
-.galaxy:has(#map-android[aria-selected="true"]) .android-path {
+.galaxy:has(#map-windows[aria-selected="true"]) .windows-path {
   stroke: var(--dawn);
-  stroke-width: 2.5;
-  filter: drop-shadow(0 0 5px #ff8a52);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px #ff8a52);
 }
 .relay {
   position: absolute;
-  inset: 24% 26% auto;
-  background: url(wormhole.webp) center top / 100% auto no-repeat;
-  padding-top: 35%;
-  color: #e7dfff;
-  text-shadow: 0 2px 6px var(--bg);
-  font-size: clamp(.72rem, 3cqw, 1rem);
+  top: calc(50% + 7cqw);
+  left: 50%;
+  translate: -50%;
+  font-size: clamp(.72rem, 3.2cqw, 1rem);
+  text-shadow: 0 1px 5px #09091c, 0 0 8px #09091c;
 }
-.nodes button {
-  position: absolute;
-  width: 33%;
-  padding: 0;
-  border: none;
-  border-radius: 40%;
-  background: none;
-  font: 500 clamp(.82rem, 3.6cqw, 1.2rem) var(--font);
-  cursor: pointer;
-  color: var(--muted);
-}
-#map-mac { left: 2%; top: 0; --star: #ffc073; }
-#map-linux { right: 2%; top: 0; --star: #7fd8ff; }
-#map-android { left: 33.5%; bottom: 0; --star: #ca9aff; }
-.nodes button:hover, .nodes button[aria-selected="true"] { color: var(--dawn); }
-.system {
-  display: block;
-  position: relative;
-  aspect-ratio: 1.25;
-  background: radial-gradient(circle closest-side, #fffcea 6%, var(--star) 24%, transparent 28%),
-    radial-gradient(closest-side, color-mix(in srgb, var(--star) 50%, transparent), transparent 84%);
-  rotate: -22deg;
-}
-#map-linux .system { rotate: 28deg; }
-#map-android .system { rotate: -9deg; }
-.system::before, .system::after {
+.relay::before {
   content: '';
   position: absolute;
-  inset: 15% 2%;
-  border: 1px solid #c8baff70;
-  border-radius: 50%;
-  background: radial-gradient(circle at 16% 15%, #c3ecff, #4a8fcb 5%, transparent 6%),
-              radial-gradient(circle at 93% 73%, #ffd0a6, #a15049 4%, transparent 5%);
+  top: -7cqw;
+  left: 50%;
+  translate: -50% -50%;
+  width: 20cqw;
+  aspect-ratio: 1;
+  z-index: -1;
+  background: url(wormhole.webp) center / contain no-repeat;
 }
-.system::after {
-  inset: 25% 19%;
-  background: radial-gradient(circle at 18% 88%, #93f8de, #419899 7%, transparent 8%),
-              radial-gradient(circle at 72% 5%, #e8c1fd, #735ca3 8%, transparent 9%);
+/* Coordinates match the endpoints in the network's 600 x 520 viewBox. */
+.nodes button {
+  position: absolute;
+  left: calc(var(--x) / 600 * 100%);
+  top: calc(var(--y) / 520 * 100%);
+  translate: -50% -8.67cqw;
+  width: 26.667%;
+  padding: 0;
+  border: none;
+  border-radius: 20%;
+  background: none;
+  font: 500 clamp(.82rem, 3.8cqw, 1.2rem) var(--font);
+  cursor: pointer;
+  color: var(--text);
+  text-shadow: 0 1px 4px #09091c, 0 0 10px #09091c;
 }
-.nodes button[aria-selected="true"] .system::before { border-color: var(--dawn); box-shadow: 0 0 16px #f6aa5133; }
+#map-mac { --x: 105; --y: 165; --star: #ffc073; --tilt: -22deg; }
+#map-linux { --x: 456; --y: 90; --star: #7fd8ff; --tilt: 18deg; }
+#map-windows { --x: 494; --y: 386; --star: #ca9aff; --tilt: -13deg; }
+.nodes svg {
+  display: block;
+  width: 100%;
+  color: var(--star);
+  rotate: var(--tilt);
+  background: radial-gradient(closest-side, var(--star), #09091c99 65%, transparent);
+  filter: drop-shadow(0 0 4px var(--bg));
+}
+.nodes button:hover, .nodes button[aria-selected="true"] { color: var(--dawn); }
+.nodes button[aria-selected="true"] svg { filter: drop-shadow(0 0 5px var(--star)); }
 @media (prefers-reduced-motion: no-preference) {
-  .galaxy path { animation: relay-signal 4s linear infinite; }
+  .signals path { animation: relay-signal 3s linear infinite; }
 }
-@keyframes relay-signal { to { stroke-dashoffset: -45; } }
-.activity { margin-top: 24px; min-height: 8.5em; color: var(--muted); }
+@keyframes relay-signal { to { stroke-dashoffset: -40; } }
+.constellation .activity { padding: 16px 18px; color: var(--muted); text-wrap: pretty; }
 .activity strong { display: block; color: var(--text); margin-bottom: 4px; }
 
 /* Each demo belongs to its chapter, including the sticky route offset for deep links. */

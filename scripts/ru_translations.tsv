@@ -107,20 +107,21 @@ Keep your terminal or IDE on your laptop. Connect to a Coddy server named	Из �
 and the agent works with the files on that server. You see the results as they come in.	. Агент работает с файлами на сервере, а Вы видите результат на ноутбуке по мере выполнения задачи.
 Add a remote server	Как подключить удалённый сервер
 05 / Swarm	05 / Рой узлов
-Manage agents across machines	Управляйте агентами на разных машинах
+A galaxy of Coddy agents	Галактика агентов Coddy
+Agents on different machines can work on the same release at once. One writes the release notes, another builds the app and a third checks the installer.	Агенты на разных компьютерах могут одновременно готовить один релиз. Один пишет описание, другой собирает приложение, третий проверяет установку.
 on each machine. Enable the relay on one with	на каждой машине. На одной из них включите ретранслятор с помощью
 and add its address to	, а на остальных добавьте его адрес в
 on the others.	.
-Open the swarm map to switch between agents, follow their sessions and approve requests from one browser window.	На карте роя можно переключаться между агентами, следить за их сессиями и подтверждать запросы в одном окне браузера.
+A relay brings their sessions together. Switch between agents and approve requests in one browser window.	Ретранслятор собирает сессии в общий список. Переключайтесь между агентами и подтверждайте их запросы в одном окне браузера.
 Set up a swarm	Как настроить рой узлов
-Explore the example network	Выберите узел в примере роя
+Example swarm: choose a star	Выберите звезду в примере роя
 Relay	Ретранслятор
 Release notes	Описание релиза
-Draft ready for review	Черновик готов к проверке
-Server build	Сборка на сервере
-Waiting for permission to build the container	Агент ждёт разрешения на сборку контейнера
-Mobile checks	Проверки на телефоне
-Running tests in Termux	Агент запускает тесты в Termux
+Coddy is summarizing the changes since the last release.	Coddy описывает, что изменилось с прошлого релиза.
+Linux build	Сборка для Linux
+Coddy is building the app for Linux.	Coddy собирает приложение для Linux.
+Windows installer	Установщик для Windows
+Coddy is checking that the app opens after installation.	Coddy проверяет, запускается ли приложение после установки.
 Quick install	Быстрая установка
 from the example when it is missing.	из примера, если его ещё нет.
 Swap	Замените
