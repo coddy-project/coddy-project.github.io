@@ -159,17 +159,19 @@ See it in action	Coddy в работе
 Chats	Чаты
 App menu	Меню приложения
 Light theme	Светлая тема
-to open a window with one chat per tab. Select a view above or open the screenshot at full size.	, чтобы открыть окно с отдельной вкладкой для каждого чата. Переключайтесь между снимками или нажмите на снимок, чтобы увеличить его.
 Web UI	Веб-интерфейс
 Terminal	Терминал
 Editor (ACP)	Редактор (ACP)
-The same agent served by	Тот же агент, запущенный через
+Each desktop chat opens in its own tab.	В приложении каждый чат открывается в отдельной вкладке.
+In the terminal, we give Coddy a task and queue the next one.	В терминале даём Coddy задачу и ставим следующую в очередь.
+We ask Coddy to edit the code right in Zed.	Просим Coddy внести правки прямо в редакторе Zed.
+In the browser, we give Coddy a task and review the changes to each file.	В браузере ставим задачу Coddy и проверяем, что изменилось в файлах.
+Coddy searches the web and shows the answer in the Chrome sidebar.	Coddy ищет информацию в интернете и показывает ответ на боковой панели Chrome.
+We use a laptop to open a note that Coddy saved on an Android phone.	С ноутбука открываем заметку, которую Coddy сохранил на телефоне с Android.
+How Coddy runs on a server	Как Coddy работает на сервере
 Bare	Команда
-in a terminal: pick a model with	без аргументов в терминале. Выберите модель через
-Zed launches	Zed запускает
 What is Coddy	Что такое Coddy
 Installation and model setup	Установка и настройка модели
-Background work and memory	Фоновые задачи и память
 Apps and integrations	Приложения и интеграции
 Remote access and permissions	Удалённый доступ и разрешения
 Nodes and containers	Узлы и контейнеры
@@ -213,7 +215,6 @@ Messenger gateway	Шлюз мессенджеров
 Run Telegram and Pachca bots in the same process, each with its own sessions. Open either conversation in the web UI.	Боты Telegram и Пачки работают в одном процессе. У каждого свои сессии. Оба чата можно открыть в веб-интерфейсе.
 Sessions	Сессии
 Bundles on disk under	Каталоги сессий лежат на диске в
-Operate it	Эксплуатация
 One process for every subsystem	Один процесс для всех подсистем, включённых в
 Swarm	Рой узлов
 Remote control	Удалённое управление
@@ -265,7 +266,6 @@ Coddy vs the 2026 agent harnesses	Coddy и агентные харнесы 2026 
 Read the full comparison with all five tables	Полное сравнение со всеми пятью таблицами
 Crew briefing	Брифинг экипажа
 Briefing	Брифинг
-About this demo	Что показано в демо
 What is Coddy Agent?	Что такое Coddy Agent?
 Coddy Agent is an open-source, general-purpose AI agent that ships as one static Go binary under the MIT license. It runs a ReAct loop with filesystem and shell tools, MCP servers, project rules, skills, subagents, hooks, background tasks, a cron scheduler, and long-term memory, and the same agent is available from the desktop app, a terminal, a browser, an editor over ACP, or Telegram, on one machine or across a swarm of them.	Coddy Agent - универсальный ИИ-агент с открытым исходным кодом, который поставляется одним статическим Go-бинарником под лицензией MIT. Внутри ReAct-цикл с инструментами для файлов и командной строки, MCP-серверы, правила проекта, навыки, субагенты, хуки, фоновые задачи, планировщик cron и долговременная память. Один и тот же агент доступен из настольного приложения, терминала, браузера, редактора по ACP или Telegram, на одной машине или в рое из нескольких.
 Which LLM providers and models does Coddy work with?	С какими провайдерами и моделями работает Coddy?
@@ -649,22 +649,7 @@ tags. Chat, History, plan documents, the Tasks panel, the scheduler, the documen
 that holds rules, plus your own	, где есть правила, а также вашу папку
 the Homebrew page	страницу про Homebrew
 writes Markdown, HTML or JSON.	выгружает сессию в Markdown, HTML или JSON.
-skill, look things up on	, открывайте документацию по
-and resume with	и продолжайте сессию через
-in Termux joins a relay on the laptop with one	в Termux подключается к ретранслятору на ноутбуке одной записью
-The tutorial	Пошаговая инструкция
-: a picture read by the model, a	: картинка, которую читает модель, команда
-that moves the work into a git worktree and that a supervisor model confirms, the edits window with the patch of each file, the Files window, and a	, которая переносит работу в git worktree и результат которой подтверждает модель-супервизор, окно правок с патчем каждого файла, окно "Файлы" и навык
-skill from the slash menu.	из меню слеш-команд.
-, hand the agent a	, ставьте агенту цель командой
-that a second model checks, queue a follow-up while the turn runs, ship the change with a	, а вторая модель её проверяет, добавляйте уточнение в очередь, пока идёт ход, коммитьте изменение навыком
-for the workspace, and coddy's own modes, models and permission policy show up in the editor's agent panel. A	для рабочего каталога. Режимы, модели и политика разрешений Coddy появляются в панели агента. Команда
-runs in a fresh worktree, and a shell command the safety check calls safe runs without a prompt. One entry in Zed's	работает в свежем worktree, а команда оболочки, которую пропустила проверка безопасности, выполняется без запроса. Хватит одной записи в
-entry and no open port on the phone. The laptop connects to the relay from its environment menu, opens the phone from the map canvas, runs	, и открытый порт на телефоне для этого не нужен. Ноутбук подключается к ретранслятору из меню окружения, открывает телефон с холста карты и запускает там
-there and reads the note the agent wrote in the Files window.	, а затем в окне "Файлы" читает заметку, которую записал агент.
 and the shell completions, clears the quarantine flag for you, and	и автодополнение команд, сам снимает флаг карантина, а
-shows the web UI of your	показывает в боковой панели Chrome веб-интерфейс вашего
-in Chrome's side panel. Asked to search, a chat types into the page, opens a result and answers in the panel, and the extension asks before Coddy acts on each new website. A chat of the console, an editor or another machine of the swarm drives the browser the same way.	. По просьбе поискать чат вводит запрос на странице, открывает результат и отвечает в панели, а перед первым действием Coddy на каждом новом сайте расширение спрашивает разрешения. Чат консоли, редактора или другой машины роя управляет браузером так же.
 Connect Chrome, Firefox, Edge or Yandex Browser. Coddy can read and use the tabs you share and asks for permission on each new site.	Подключите Chrome, Firefox, Edge или Яндекс Браузер. Coddy работает с выбранными вкладками и запрашивает разрешение на каждом новом сайте.
 Privacy policy	Политика конфиденциальности
 the desktop app	настольное приложение
