@@ -906,7 +906,7 @@ html { scrollbar-gutter: auto; }
   .route::after { width: 32px; height: 36px; }
   .route a { font-size: clamp(.67rem, 2.85vw, .85rem); line-height: 1.15; padding: 36px 0 6px; }
   .route a span { display: block; margin-inline: -12%; white-space: nowrap; }
-  .route a[href="#orbit"] { font-size: clamp(.625rem, 2.8vw, .85rem); }
+  .route a:is([href="#start"], [href="#orbit"]) { font-size: clamp(.625rem, 2.8vw, .85rem); }
   .flight, #orbit { grid-template-columns: 1fr; padding-inline: 0; }
   .chapter + .constellation, .chapter + .chapter-demo, .readout ~ .chapter-demo { margin-top: var(--content-space); }
   .ship-notes { min-height: 0; }
