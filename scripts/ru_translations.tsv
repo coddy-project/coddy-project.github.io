@@ -64,6 +64,18 @@ Server	Сервер
 Work surfaces	Поверхности
 Cloud	Облако
 01 / Installation	01 / Установка
+Cockpit	Кабина
+You're at the controls	Вы за штурвалом
+You set the goal, decide what Coddy can do on its own and check the result.	Вы ставите цель, решаете, что Coddy может делать самостоятельно, и проверяете результат.
+Flight log	Бортжурнал
+How Coddy keeps track	Что помнит Coddy
+When the conversation gets long, Coddy summarizes earlier steps and keeps recent messages in full.	Когда переписка становится длинной, Coddy кратко пересказывает первые шаги и сохраняет последние сообщения целиком.
+Engine	Двигатель
+How the agent works	Как работает агент
+Coddy picks a tool, runs it and uses the result to decide what to do next.	Coddy выбирает инструмент, запускает его и по результату решает, что делать дальше.
+Boosters	Ускорители
+Subagents work in parallel	Субагенты работают параллельно
+Coddy can ask one subagent to find decisions in the notes and another to check deadlines. Each has its own session.	Coddy может поручить одному субагенту найти решения в заметках, а другому проверить сроки. У каждого своя сессия.
 Where do you work?	Где Вам удобнее работать?
 Connect a local model or enter your provider's API key. Open a project folder and ask Coddy to summarize your meeting notes.	Подключите локальную модель или укажите ключ API провайдера. Откройте папку проекта и попросите Coddy подвести итоги встреч по Вашим заметкам.
 IDE over ACP	IDE по ACP
@@ -156,6 +168,11 @@ Bare	Команда
 in a terminal: pick a model with	без аргументов в терминале. Выберите модель через
 Zed launches	Zed запускает
 What is Coddy	Что такое Coddy
+Installation and model setup	Установка и настройка модели
+Background work and memory	Фоновые задачи и память
+Apps and integrations	Приложения и интеграции
+Remote access and permissions	Удалённый доступ и разрешения
+Nodes and containers	Узлы и контейнеры
 Coddy started as a coding agent and grew into a	Coddy начинался как агент для программирования и вырос в
 general-purpose harness	универсальный харнес
 : Cursor-style rules and skills on disk,	: правила и навыки в стиле Cursor на диске, режимы
@@ -244,17 +261,11 @@ reaches remote hosts over pure-Go SSH, authenticating from your SSH agent or	х�
 keys.	.
 Themes and language	Темы и язык
 Seven web UI themes and an English or Russian interface, switched in Settings → Appearance without touching the config.	Семь тем веб-интерфейса и английский или русский язык. Всё переключается в разделе Настройки → Оформление без правки конфига.
-How Coddy compares	Coddy на фоне других
 Coddy vs the 2026 agent harnesses	Coddy и агентные харнесы 2026 года
-Twenty harnesses read side by side in September 2026 - Claude Code, Codex CLI, OpenCode, Pi, OMP, DeepSeek Harness, OpenClaw, Hermes, Goose, Aider, Cline, OpenHands, Crush, Reasonix, CodeWhale, Grok Build, Antigravity CLI, Koda, Drift and Coddy - across delivery, surfaces, extensibility, context handling and the trust model.	Двадцать харнесов по состоянию на сентябрь 2026 года: Claude Code, Codex CLI, OpenCode, Pi, OMP, DeepSeek Harness, OpenClaw, Hermes, Goose, Aider, Cline, OpenHands, Crush, Reasonix, CodeWhale, Grok Build, Antigravity CLI, Koda, Drift и Coddy. Сравнение идёт по поставке, интерфейсам, расширяемости, работе с контекстом и модели доверия.
-Six of twenty	Шесть из двадцати
-ship as one static file with no runtime. Only Coddy also carries a web UI, a scheduler, memory and a messenger gateway inside it.	поставляются одним статическим файлом без среды выполнения. Только Coddy несёт в том же файле веб-интерфейс, планировщик, память и шлюз мессенджера.
-Nobody else	Больше никто
-in the set lets the agent stage edits to its own YAML with validation, a snapshot and a rollback.	из списка не даёт агенту готовить правки собственного YAML с проверкой, снимком и откатом.
-Where it loses:	Где Coddy проигрывает:
-no kernel sandbox like Codex CLI, no LSP or DAP like OMP, no workspace checkpoints like Reasonix.	нет песочницы на уровне ядра, как у Codex CLI, нет LSP и DAP, как у OMP, и нет снимков рабочего каталога, как у Reasonix.
 Read the full comparison with all five tables	Полное сравнение со всеми пятью таблицами
-Questions	Вопросы
+Crew briefing	Брифинг экипажа
+Briefing	Брифинг
+About this demo	Что показано в демо
 What is Coddy Agent?	Что такое Coddy Agent?
 Coddy Agent is an open-source, general-purpose AI agent that ships as one static Go binary under the MIT license. It runs a ReAct loop with filesystem and shell tools, MCP servers, project rules, skills, subagents, hooks, background tasks, a cron scheduler, and long-term memory, and the same agent is available from the desktop app, a terminal, a browser, an editor over ACP, or Telegram, on one machine or across a swarm of them.	Coddy Agent - универсальный ИИ-агент с открытым исходным кодом, который поставляется одним статическим Go-бинарником под лицензией MIT. Внутри ReAct-цикл с инструментами для файлов и командной строки, MCP-серверы, правила проекта, навыки, субагенты, хуки, фоновые задачи, планировщик cron и долговременная память. Один и тот же агент доступен из настольного приложения, терминала, браузера, редактора по ACP или Telegram, на одной машине или в рое из нескольких.
 Which LLM providers and models does Coddy work with?	С какими провайдерами и моделями работает Coddy?
@@ -654,7 +665,7 @@ there and reads the note the agent wrote in the Files window.	, а затем в
 and the shell completions, clears the quarantine flag for you, and	и автодополнение команд, сам снимает флаг карантина, а
 shows the web UI of your	показывает в боковой панели Chrome веб-интерфейс вашего
 in Chrome's side panel. Asked to search, a chat types into the page, opens a result and answers in the panel, and the extension asks before Coddy acts on each new website. A chat of the console, an editor or another machine of the swarm drives the browser the same way.	. По просьбе поискать чат вводит запрос на странице, открывает результат и отвечает в панели, а перед первым действием Coddy на каждом новом сайте расширение спрашивает разрешения. Чат консоли, редактора или другой машины роя управляет браузером так же.
-An extension for Chrome, Yandex Browser and Firefox. Its side panel is the web UI of your Coddy, any chat opens, reads and works in your tabs, and the extension asks you before each new website.	Расширение для Chrome, Яндекс Браузера и Firefox. В его боковой панели открыт веб-интерфейс вашего Coddy, любой чат открывает ваши вкладки, читает их и работает в них, а перед каждым новым сайтом расширение спрашивает вас.
+Connect Chrome, Firefox, Edge or Yandex Browser. Coddy can read and use the tabs you share and asks for permission on each new site.	Подключите Chrome, Firefox, Edge или Яндекс Браузер. Coddy работает с выбранными вкладками и запрашивает разрешение на каждом новом сайте.
 Privacy policy	Политика конфиденциальности
 the desktop app	настольное приложение
 on Linux, macOS and Windows. Chat tabs share sessions, settings and history with the other surfaces.	в Linux, macOS и Windows. Вкладки чатов используют общие с другими интерфейсами сессии, настройки и историю.

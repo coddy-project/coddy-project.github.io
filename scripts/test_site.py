@@ -77,17 +77,18 @@ class FaqParser(HTMLParser):
         self.text: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag == "section" and ("id", "faq") in attrs:
+        if tag == "details" and ("class", "faq-item") in attrs:
             self.inside = True
-        elif self.inside and tag in ("h3", "p"):
+        elif self.inside and tag in ("summary", "p"):
             self.tag, self.text = tag, []
 
     def handle_endtag(self, tag: str) -> None:
-        if tag == "section":
+        if tag == "details":
             self.inside = False
+            self.question = ""
         elif self.inside and tag == self.tag:
             text = " ".join("".join(self.text).split())
-            if tag == "h3":
+            if tag == "summary":
                 self.question = text
             else:
                 self.answers[self.question] = text
@@ -251,6 +252,7 @@ class StructuredDataTest(unittest.TestCase):
         structured = {item["name"]: item["acceptedAnswer"]["text"] for item in faq["mainEntity"]}
         parser = FaqParser()
         parser.feed(read("index.html"))
+        self.assertEqual(len(faq["mainEntity"]), len(parser.answers))
         self.assertEqual(structured, parser.answers)
 
 
