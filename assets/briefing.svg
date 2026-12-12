@@ -64,8 +64,8 @@
     <ellipse cx="420" cy="546" rx="75" ry="19" stroke="#b9afff" stroke-width="3"/>
     <circle cx="420" cy="546" r="15" fill="#ffba69"/><circle cx="488" cy="538" r="9" fill="#51e4e6"/><circle cx="358" cy="576" r="10" fill="#b8a2ff"/>
     <g stroke="#292345" stroke-width="6">
-      <path d="M180 504L250 483Q278 462 315 473L393 498C414 505 409 532 386 529L337 520Q335 533 324 536Q321 548 307 550Q298 564 265 559L205 572Z" fill="url(#enamel)"/>
-      <path d="M337 520L309 514M324 536L300 531M307 550L292 546" stroke="#8889bc" stroke-width="5"/>
+      <path d="M180 504L250 483Q278 462 315 473Q329 477 338 486L375 499C390 504 385 525 370 522L337 515Q335 533 324 536Q321 548 307 550Q298 564 265 559L205 572Z" fill="url(#enamel)"/>
+      <path d="M337 515L309 509M324 536L300 531M307 550L292 546" stroke="#8889bc" stroke-width="5"/>
       <path d="M666 516L592 496Q554 480 525 495L509 507Q498 525 516 532Q514 546 532 552Q545 571 587 566L647 584Z" fill="url(#enamel)"/>
       <path d="M516 532L540 522M532 552L553 542" stroke="#8889bc" stroke-width="5"/>
     </g>
