@@ -17,13 +17,14 @@
       <path d="M-82 132L-54 267M86 132L71 257" stroke="#482d54" stroke-width="28"/>
       <path d="M-92 111Q7 157 105 109" stroke="#191b40" stroke-width="37"/>
       <path d="M-93 124Q7 170 103 123" stroke="#8374ca" stroke-width="6"/>
-      <rect x="-20" y="177" width="66" height="64" rx="14" fill="#27254f"/>
-      <circle cx="13" cy="208" r="17" stroke="#c5b9ff" stroke-width="6" stroke-dasharray="82 26" transform="rotate(-47 13 208)"/>
-      <circle cx="13" cy="208" r="9" fill="#fff"/>
       <path d="M-97 142Q-157 132-181 197L-199 258Q-214 323-132 333H-39L-33 244L-69 228Q-39 155-97 142Z" fill="url(#suit)"/>
       <path d="M-166 184Q-148 151-107 151" stroke="#ffce88" stroke-width="9"/>
       <path d="M-181 242Q-143 210-87 229" stroke="#dd4944" stroke-width="9"/>
-      <path d="M-134 174L-128 187L-113 188L-124 198L-122 212L-134 205L-147 212L-144 198L-155 188L-140 187Z" fill="#fff1c1"/>
+    </g>
+    <g id="shoulder-patch">
+      <rect x="-26" y="-26" width="52" height="52" rx="13" fill="#27254f"/>
+      <circle r="15" stroke="#c5b9ff" stroke-width="5" stroke-dasharray="72 23" transform="rotate(-47)"/>
+      <circle r="8" fill="#fff"/>
     </g>
     <g id="helmet">
       <circle r="149" fill="url(#enamel)"/>
@@ -51,6 +52,8 @@
     <circle cx="545" cy="57" r="6" fill="#ffdcad"/><circle cx="459" cy="180" r="4" fill="#ffdcad"/>
     <use href="#suit-body" x="223" y="255"/>
     <use href="#suit-body" transform="translate(617 267) scale(-1 1)"/>
+    <use href="#shoulder-patch" transform="translate(93 446) rotate(-8)"/>
+    <use href="#shoulder-patch" transform="translate(747 458) rotate(8)"/>
     <g transform="translate(223 252) rotate(12)">
       <use href="#pilot"/><use href="#insignia" x="10" y="-109"/>
     </g>

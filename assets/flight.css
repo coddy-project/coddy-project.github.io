@@ -321,6 +321,9 @@ html { scrollbar-gutter: auto; }
   padding: var(--chapter-space) 2%;
   margin: 0;
 }
+@media (min-width: 721px) and (pointer: fine) {
+  .flight { padding-bottom: calc(var(--chapter-space) + var(--block-space)); }
+}
 .flight > * { min-width: 0; }
 .stage { display: block; color: var(--dawn); font-weight: 500; margin-bottom: 8px; }
 .mission .chapter h2, .mission .briefing h2 { margin-bottom: var(--content-space); }
