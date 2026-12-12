@@ -254,6 +254,7 @@ html { scrollbar-gutter: auto; }
   mask-image: linear-gradient(transparent, black 10% 93%, transparent);
 }
 .route {
+  container-type: inline-size;
   position: sticky;
   top: 0;
   z-index: 3;
@@ -268,20 +269,20 @@ html { scrollbar-gutter: auto; }
   inset: 0;
   pointer-events: none;
   background: linear-gradient(90deg, #f8ac86, #7861ca 40%, #605b92) center 1.5625rem / 80% 1px no-repeat,
-              linear-gradient(var(--bg) 60%, transparent);
-  mask-image: linear-gradient(90deg, transparent, black 6% 94%, transparent);
+              linear-gradient(var(--bg) 81%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 2% 98%, transparent);
 }
 .route::after {
   content: '';
   pointer-events: none;
   position: absolute;
   top: 25px;
-  left: var(--position, 10%);
+  left: 0;
   width: 43px;
   height: 48px;
   background: url(coddy-ship.svg) center / contain no-repeat;
-  transform: translate(-50%, -50%) rotate(51deg);
-  transition: left .5s ease;
+  transform: translate(calc(var(--position, 10cqw) - 50%), -50%) rotate(51deg);
+  transition: transform .5s ease;
 }
 .route a {
   text-align: center;
@@ -572,10 +573,10 @@ html { scrollbar-gutter: auto; }
 }
 .nodes button:hover, .nodes button[aria-selected="true"] { color: var(--dawn); }
 .nodes button[aria-selected="true"] svg { filter: drop-shadow(0 0 5px var(--star)); }
-@media (prefers-reduced-motion: no-preference) {
-  .signals path { animation: relay-signal 3s linear infinite; }
+.network > circle { fill: #fff3cc; }
+@media (prefers-reduced-motion: reduce) {
+  .network > circle { display: none; }
 }
-@keyframes relay-signal { to { stroke-dashoffset: -40; } }
 /* All panels size the same row so switching nodes never moves the chapter. */
 .constellation .activity {
   grid-area: 2 / 1;
@@ -590,7 +591,7 @@ html { scrollbar-gutter: auto; }
 .constellation .activity[hidden] { display: block; visibility: hidden; }
 .activity strong { display: block; color: var(--text); margin-bottom: 4px; }
 
-/* Demos and guides span both columns. */
+/* Demos and the contents of open guides span both columns. */
 .guide, .guide-index, .chapter-demo {
   grid-column: 1 / -1;
   width: min(100%, 940px);
@@ -599,6 +600,24 @@ html { scrollbar-gutter: auto; }
 .chapter-demo { margin-top: var(--block-space); }
 @media (min-width: 721px) {
   #shot-webui { grid-column: 2; margin-top: 0; }
+  .flight .guide { width: 100%; margin-top: var(--detail-space); }
+  @supports (grid-template-rows: subgrid) and selector(::details-content) {
+    /* The summary follows the copy; the cards start below the taller column. */
+    .flight { grid-template-rows: auto 1fr auto; }
+    #orbit { grid-template-rows: auto auto 1fr auto; }
+    .flight > :is(.ship-guide, #shot-webui, .wormhole, .constellation) { grid-area: 1 / 2 / 3; }
+    .solar { grid-row-end: 4; }
+    .flight .guide {
+      display: grid;
+      grid-template: subgrid / subgrid;
+      grid-row: 2 / 4;
+      align-self: stretch;
+      pointer-events: none;
+    }
+    #guide-orbit { grid-row: 3 / 5; }
+    .flight .guide summary { grid-area: 1 / 1; align-self: start; pointer-events: auto; }
+    .flight .guide::details-content { grid-area: 2 / 1 / 3 / -1; pointer-events: auto; }
+  }
 }
 .chapter-demo h3 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 0 0 var(--content-space); letter-spacing: -.025em; }
 .desktop-window { padding-top: 6px; background: #1b1a31; }
@@ -738,19 +757,29 @@ html { scrollbar-gutter: auto; }
 .install-block .install-note { line-height: 1.5; margin-top: 8px; color: #d1d1e5; }
 .install-block .install-note code { background: #24233c; padding: 1px 3px; border-radius: 4px; overflow-wrap: anywhere; }
 .mission .install-next { margin-top: 12px; padding-top: 0; }
-.mission .feature-link { background: transparent; backdrop-filter: none; border-color: transparent; padding-left: 0; }
-.mission .feature-link:hover, .mission .feature-link:focus-visible { box-shadow: none; transform: none; }
-.mission .feature-link:hover h4 { text-decoration: underline; text-underline-offset: 4px; }
+.mission .feature-link {
+  padding: 1rem;
+  background: #15152cde;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: background-color .15s, border-color .15s;
+}
+.mission .feature-link:is(:hover, :focus-visible) {
+  background: #22203e;
+  border-color: #9282d5;
+  box-shadow: none;
+  transform: none;
+}
+.mission .feature-link:is(:hover, :focus-visible) h4 { color: var(--dawn); }
 .mission .site-footer, .mission .faq-item, .mission .install-next { border-top: 0; }
 .guide, .guide-index { margin-top: var(--content-space); overflow-wrap: anywhere; }
-.guide-index + .guide { margin-top: 0; }
 .guide-index { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
 .guide-index h3 { margin: 0; font-size: 1rem; }
 .guide-index a { padding-block: 10px; font-size: .94rem; }
 .guide summary { color: var(--accent-soft); }
 .guide h3 { margin: 16px 0 8px; font-size: 1.2rem; }
 .guide p { max-width: 68ch; color: var(--muted); }
-.guide .features { margin-top: 4px; }
+.guide .features { margin-top: var(--content-space); gap: var(--content-space); }
 .guide .feature { min-width: 0; }
 #compare { display: inline-block; margin-top: var(--content-space); text-decoration: underline; text-underline-offset: 4px; }
 .briefing { display: grid; grid-template-columns: 46% 1fr; gap: 5%; align-items: start; margin: 0; padding: var(--chapter-space) 0; }
@@ -776,13 +805,15 @@ html { scrollbar-gutter: auto; }
 .questions .faq-item { padding-top: 0; }
 :is(.guide, .questions) summary { display: flex; align-items: center; gap: var(--content-space); min-height: 44px; padding: 8px 0; cursor: pointer; font-size: clamp(1rem, 1.4vw, 1.15rem); font-weight: 500; list-style: none; }
 :is(.guide, .questions) summary::-webkit-details-marker { display: none; }
-:is(.guide, .questions) summary::after { content: '+'; margin-left: auto; color: var(--accent-soft); font-size: 1.4rem; line-height: 1; }
+:is(.guide, .questions) summary::after { content: '+'; color: var(--accent-soft); font-size: 1.4rem; line-height: 1; }
 :is(.guide, .questions details)[open] summary, :is(.guide, .questions) summary:hover { color: var(--dawn); }
 :is(.guide, .questions details)[open] summary::after { transform: rotate(45deg); }
 .questions .faq-item p { line-height: 1.65; padding-bottom: 12px; }
 @media (max-width: 720px) {
   .briefing { grid-template-columns: 1fr; gap: 0; }
+  :is(.guide, .questions) summary::after { margin-left: auto; }
   .guide { margin-top: 4px; }
+  .guide-index + .guide { margin-top: 0; }
   .guide-index h3 { width: 100%; }
 }
 
@@ -804,7 +835,7 @@ html { scrollbar-gutter: auto; }
     --route: 62px;
     --chapter-space: 18px;
   }
-  .mission .site-header { background: #09091cf5; border-bottom: 0; }
+  .mission .site-header { background: var(--bg); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .mission .site-header-inner { min-height: 56px; padding: 8px 0; }
   .mission .shell { padding-top: 0; }
   .launch { flex-direction: column; align-items: flex-start; padding: 0 0 28px; min-height: 0; }
@@ -845,7 +876,7 @@ html { scrollbar-gutter: auto; }
   .ship-notes { min-height: 0; }
   .solar { grid-area: auto; margin: var(--content-space) 0 0; }
   .readout [role=tabpanel] > a:not([hidden]) { font-size: .9rem; }
-  .mission .feature { padding: 6px 0; }
+  .mission .feature { padding: 14px; }
   .mission .nav-release { padding: 14px 16px; }
   .mission .site-header-inner { gap: 8px; }
   .mission .lang-switch { margin-left: auto; padding: 0; gap: 0; font-size: .85rem; }
@@ -883,7 +914,7 @@ html { scrollbar-gutter: auto; }
   to { transform: translate(0, 0) scale(.05); opacity: 0; }
 }
 @keyframes liftoff { to { transform: translateY(-80%); } }
-@keyframes approach { from { opacity: .35; transform: translateY(36px); } }
+@keyframes approach { from { opacity: .35; } }
 /* Scale the scene and controls together on large desktop viewports. */
 @media (min-width: 1921px) {
   html { font-size: clamp(100%, .833333vw, 175%); }

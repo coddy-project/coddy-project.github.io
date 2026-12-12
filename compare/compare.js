@@ -8,7 +8,7 @@
   const selection = document.getElementById('selection');
   const names = Array.from(blocks[0].querySelectorAll('tbody th'), th => th.textContent.trim());
   const planets = [];
-  let current = 0;
+  let current = -1;
   let pendingLink;
 
   function syncLink(hash) {
@@ -52,10 +52,15 @@
   function renderTable() {
     const region = blocks[current].querySelector('.cmp-scroll');
     const source = region.querySelector('table');
-    region.querySelector('.pair')?.remove();
-    source.hidden = !!picker.value;
-    if (picker.value) region.append(pairTable(source, picker.value));
-    region.scrollLeft = 0;
+    const pair = region.querySelector('.pair');
+    const name = picker.value;
+    if (pair && pair.dataset.rival !== name) pair.remove();
+    source.hidden = !!name;
+    if (name && pair?.dataset.rival !== name) {
+      const table = pairTable(source, name);
+      table.dataset.rival = name;
+      region.append(table);
+    }
   }
 
   function choose(name) {
@@ -106,6 +111,7 @@
   }
 
   function showTopic(index) {
+    if (index === current) return;
     current = index;
     blocks.forEach((block, i) => {
       block.hidden = i !== index;
@@ -132,10 +138,10 @@
   });
   topics.hidden = false;
   buildMap();
-  showTopic(0);
   const requested = new URLSearchParams(location.search).get('with');
-  choose(names.slice(1).includes(requested) ? requested : '');
   followLink();
+  if (current < 0) showTopic(0);
+  choose(names.slice(1).includes(requested) ? requested : '');
   syncLink(location.hash);
   window.addEventListener('hashchange', () => {
     followLink();
