@@ -32,7 +32,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="sitemap" type="application/xml" title="Карта сайта" href="/sitemap.xml" />
   <link rel="stylesheet" href="/styles.css?v=31" />
-  <link rel="stylesheet" href="/assets/flight.css?v=2" />
+  <link rel="stylesheet" href="/assets/flight.css?v=3" />
   <script type="application/ld+json">
   {
   "@context": "https://schema.org",
@@ -468,13 +468,7 @@
             <a href="https://coddy.dev/ru/docs/operate/serve">Как настроить службу</a>
           </div>
         </div>
-        <div class="logbook">
-          <div class="window-title"><img src="/assets/coddy-favicon.svg" alt="" width="32" height="32" />Coddy <span>Пример сессии</span></div>
-          <p class="request"><time>21:30</time> К утру собери из моих заметок все решения со встреч.</p>
-          <p class="reply"><time>07:00</time> Нашёл пять решений. Для двух ещё не выбрали ответственных. Сохранил сводку со ссылками на заметки.</p>
-        </div>
         <div class="chapter-demo" id="shot-webui">
-          <h3>Веб-интерфейс</h3>
           <button
             type="button"
             class="demo-player"
@@ -537,16 +531,16 @@
         <div class="chapter">
           <span class="stage">03 / Поверхности</span>
           <h2>Пять способов работать с Coddy</h2>
-          <p id="orbit-title">Выберите планету или один из её спутников.</p>
+          <p id="orbit-title">Выберите звезду, планету или спутник.</p>
         </div>
         <div class="solar">
-          <div class="sun">Coddy</div>
           <div class="planets" role="tablist" aria-labelledby="orbit-title">
             <button type="button" role="tab" aria-selected="true" aria-controls="surface-extension" id="planet-extension">Браузер</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-web" id="planet-web" tabindex="-1">Веб-интерфейс</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-chat" id="planet-chat" tabindex="-1">Мессенджеры</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-android" id="planet-android" tabindex="-1">Android</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-app" id="planet-app" tabindex="-1">Десктоп</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="surface-coddy" id="star-coddy" class="sun" tabindex="-1">Coddy</button>
           </div>
           <div class="moons browsers" role="group" aria-labelledby="planet-extension">
             <button type="button" id="moon-chrome" aria-controls="surface-extension" aria-pressed="true">Chrome</button>
@@ -560,6 +554,11 @@
           </div>
         </div>
         <div class="readout">
+          <div role="tabpanel" id="surface-coddy" aria-labelledby="star-coddy" hidden>
+            <h3>Одна сессия на разных устройствах</h3>
+            <p>Поставьте задачу в настольном приложении и закройте окно. Если приложение подключено к службе Coddy, агент продолжит работу. Откройте ту же сессию в веб-интерфейсе с телефона.</p>
+            <a href="#server">Как работает сервер</a>
+          </div>
           <div role="tabpanel" id="surface-extension" aria-labelledby="planet-extension">
             <h3><a href="https://coddy.dev/ru/docs/features/browser">Coddy for Browser</a></h3>
             <p>Попросите Coddy проверить форму в открытой вкладке. На каждом новом сайте расширение сначала запросит разрешение.</p>
@@ -697,13 +696,12 @@
       <section class="flight" id="swarm">
         <div class="chapter">
           <span class="stage">05 / Рой узлов</span>
-          <h2>Множество агентов Coddy</h2>
+          <h2 id="map-title">Множество агентов Coddy</h2>
           <p>Агенты на разных компьютерах могут одновременно готовить один релиз. Один пишет описание, другой собирает приложение, третий проверяет установку.</p>
           <p>Ретранслятор собирает сессии в общий список. Переключайтесь между агентами и подтверждайте их запросы в одном окне браузера.</p>
           <a href="https://coddy.dev/ru/docs/operate/swarm">Как настроить рой узлов</a>
         </div>
         <div class="constellation">
-          <p id="map-title">Выберите звезду в примере роя</p>
           <div class="galaxy">
             <svg class="network" viewBox="0 0 600 520" aria-hidden="true">
               <defs>
@@ -736,7 +734,6 @@
                 <path class="windows-path" d="M494 386 Q490 230 300 260" />
               </g>
             </svg>
-            <div class="relay">Ретранслятор</div>
             <div class="nodes" role="tablist" aria-labelledby="map-title">
               <button type="button" role="tab" aria-selected="true" aria-controls="node-mac" id="map-mac">
                 <svg viewBox="-80 -52 160 104" aria-hidden="true"><use href="#star-system" /></svg>
@@ -750,11 +747,13 @@
                 <svg viewBox="-80 -52 160 104" aria-hidden="true"><use href="#star-system" /></svg>
                 Windows
               </button>
+              <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="node-relay" id="map-relay" class="relay">Ретранслятор</button>
             </div>
           </div>
           <div class="activity" role="tabpanel" id="node-mac" aria-labelledby="map-mac"><strong>Описание релиза</strong> Coddy описывает, что изменилось с прошлого релиза.</div>
           <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Сборка для Linux</strong> Coddy собирает приложение для Linux.</div>
           <div class="activity" role="tabpanel" id="node-windows" aria-labelledby="map-windows" hidden><strong>Установщик для Windows</strong> Coddy проверяет, запускается ли приложение после установки.</div>
+          <div class="activity" role="tabpanel" id="node-relay" aria-labelledby="map-relay" hidden><strong>Ретранслятор</strong> Ретранслятор показывает, какой узел ждёт Вашего разрешения, и передаёт ему Ваш ответ.</div>
         </div>
         <details class="guide" id="guide-swarm">
           <summary>Узлы и контейнеры</summary>

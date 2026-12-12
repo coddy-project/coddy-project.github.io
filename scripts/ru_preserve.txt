@@ -90,8 +90,6 @@ Android (Termux)
 2:00
 1:50
 2:11
-21:30
-07:00
 Android
 1:38
 Coddy for Browser

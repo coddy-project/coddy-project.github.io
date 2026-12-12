@@ -32,7 +32,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
   <link rel="stylesheet" href="styles.css?v=31" />
-  <link rel="stylesheet" href="assets/flight.css?v=2" />
+  <link rel="stylesheet" href="assets/flight.css?v=3" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -621,13 +621,7 @@
             <a href="https://coddy.dev/docs/operate/serve">Set up the service</a>
           </div>
         </div>
-        <div class="logbook">
-          <div class="window-title"><img src="assets/coddy-favicon.svg" alt="" width="32" height="32" />Coddy <span>Example session</span></div>
-          <p class="request"><time>21:30</time> By morning, summarize the decisions in my meeting notes.</p>
-          <p class="reply"><time>07:00</time> I found five decisions. Two still need an owner. I saved the summary with links to the notes.</p>
-        </div>
         <div class="chapter-demo" id="shot-webui">
-          <h3>Web UI</h3>
           <button
             type="button"
             class="demo-player"
@@ -690,16 +684,16 @@
         <div class="chapter">
           <span class="stage">03 / Work surfaces</span>
           <h2>Five ways to work with Coddy</h2>
-          <p id="orbit-title">Choose a planet or one of its moons.</p>
+          <p id="orbit-title">Choose the star, a planet or a moon.</p>
         </div>
         <div class="solar">
-          <div class="sun">Coddy</div>
           <div class="planets" role="tablist" aria-labelledby="orbit-title">
             <button type="button" role="tab" aria-selected="true" aria-controls="surface-extension" id="planet-extension">Browser</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-web" id="planet-web" tabindex="-1">Web UI</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-chat" id="planet-chat" tabindex="-1">Messengers</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-android" id="planet-android" tabindex="-1">Android</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-app" id="planet-app" tabindex="-1">Desktop app</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="surface-coddy" id="star-coddy" class="sun" tabindex="-1">Coddy</button>
           </div>
           <div class="moons browsers" role="group" aria-labelledby="planet-extension">
             <button type="button" id="moon-chrome" aria-controls="surface-extension" aria-pressed="true">Chrome</button>
@@ -713,6 +707,11 @@
           </div>
         </div>
         <div class="readout">
+          <div role="tabpanel" id="surface-coddy" aria-labelledby="star-coddy" hidden>
+            <h3>One session across devices</h3>
+            <p>Start a task in the desktop app and close the window. If the app uses a running Coddy service, the agent keeps working. Open the same session in the web UI on your phone.</p>
+            <a href="#server">How the server works</a>
+          </div>
           <div role="tabpanel" id="surface-extension" aria-labelledby="planet-extension">
             <h3><a href="https://coddy.dev/docs/features/browser">Coddy for Browser</a></h3>
             <p>Ask Coddy to check a form in an open tab. The extension asks for permission before acting on each new site.</p>
@@ -850,13 +849,12 @@
       <section class="flight" id="swarm">
         <div class="chapter">
           <span class="stage">05 / Swarm</span>
-          <h2>Many Coddy agents</h2>
+          <h2 id="map-title">Many Coddy agents</h2>
           <p>Agents on different machines can work on the same release at once. One writes the release notes, another builds the app and a third checks the installer.</p>
           <p>A relay brings their sessions together. Switch between agents and approve requests in one browser window.</p>
           <a href="https://coddy.dev/docs/operate/swarm">Set up a swarm</a>
         </div>
         <div class="constellation">
-          <p id="map-title">Example swarm: choose a star</p>
           <div class="galaxy">
             <svg class="network" viewBox="0 0 600 520" aria-hidden="true">
               <defs>
@@ -889,7 +887,6 @@
                 <path class="windows-path" d="M494 386 Q490 230 300 260" />
               </g>
             </svg>
-            <div class="relay">Relay</div>
             <div class="nodes" role="tablist" aria-labelledby="map-title">
               <button type="button" role="tab" aria-selected="true" aria-controls="node-mac" id="map-mac">
                 <svg viewBox="-80 -52 160 104" aria-hidden="true"><use href="#star-system" /></svg>
@@ -903,11 +900,13 @@
                 <svg viewBox="-80 -52 160 104" aria-hidden="true"><use href="#star-system" /></svg>
                 Windows
               </button>
+              <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="node-relay" id="map-relay" class="relay">Relay</button>
             </div>
           </div>
           <div class="activity" role="tabpanel" id="node-mac" aria-labelledby="map-mac"><strong>Release notes</strong> Coddy is summarizing the changes since the last release.</div>
           <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Linux build</strong> Coddy is building the app for Linux.</div>
           <div class="activity" role="tabpanel" id="node-windows" aria-labelledby="map-windows" hidden><strong>Windows installer</strong> Coddy is checking that the app opens after installation.</div>
+          <div class="activity" role="tabpanel" id="node-relay" aria-labelledby="map-relay" hidden><strong>Relay</strong> The relay shows which node needs your approval and sends your decision back to that node.</div>
         </div>
         <details class="guide" id="guide-swarm">
           <summary>Nodes and containers</summary>
