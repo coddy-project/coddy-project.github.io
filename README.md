@@ -77,7 +77,7 @@ git diff --stat config.schema.json
 ```
 
 ```bash
-curl -s https://coddy.dev/config.schema.json | head -3          # after the deploy
+curl -s https://coddy.dev/config.schema.json | head -3
 ```
 
 ## Install
@@ -112,7 +112,7 @@ Open Graph and Twitter cards use `assets/og-flight-{en,ru}.jpg` for the homepage
 `assets/og-compare-2026-12-{en,ru}.jpg` for the latest comparison and `assets/og-compare-{en,ru}.jpg` for September. The Russian social titles and descriptions
 live in `scripts/build_ru.py`, separate from the page titles and search descriptions.
 
-`index.html` carries JSON-LD (`Organization`, `WebSite`, `SoftwareApplication`, `FAQPage`) and a visible FAQ section, `compare/index.html` adds `Article`, `WebPage`, `BreadcrumbList` and `ItemList`; `robots.txt`, `sitemap.xml` and `llms.txt` live in the repo root. The domain is proxied by Cloudflare, so crawler access is ultimately decided by the zone's **AI Crawl Control** and **managed robots.txt** settings, not by this repo. Quick checks after a deploy:
+`index.html` carries JSON-LD (`Organization`, `WebSite`, `SoftwareApplication`, `FAQPage`) and a visible FAQ section, `compare/index.html` adds `Article`, `WebPage`, `BreadcrumbList` and `ItemList`; `robots.txt`, `sitemap.xml` and `llms.txt` live in the repo root. Quick checks:
 
 ```bash
 curl -sI -A 'Mozilla/5.0 (compatible; ClaudeBot/1.0)' https://coddy.dev/ | head -1   # expect 200

@@ -35,7 +35,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
   <link rel="stylesheet" href="styles.css?v=31" />
-  <link rel="stylesheet" href="assets/flight.css?v=12" />
+  <link rel="stylesheet" href="assets/flight.css?v=13" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -453,7 +453,7 @@
     <div class="journey">
       <nav class="route" aria-labelledby="route-title">
         <span class="visually-hidden" id="route-title">Flight plan</span>
-        <a href="#install">Install</a>
+        <a href="#start">Preflight</a>
         <a href="#server">Server</a>
         <a href="#orbit"><span>Work surfaces</span></a>
         <a href="#remote">Cloud</a>
@@ -462,22 +462,29 @@
 
       <section class="flight" id="start">
         <div class="chapter">
-          <span class="stage">01 / Installation</span>
+          <span class="stage">01 / Preflight</span>
           <h2>Where do you work?</h2>
           <p>Connect a local model or enter your provider's API key. Open a project folder and ask Coddy to summarize your meeting notes.</p>
           <div class="commands">
             <a href="https://coddy.dev/docs/surfaces/console">Console <code>coddy</code></a>
+            <a href="https://coddy.dev/docs/getting-started/quickstart#5-the-browser">Web UI <code>coddy serve</code></a>
             <a href="https://coddy.dev/docs/surfaces/editors">IDE over ACP <code>coddy acp</code></a>
             <a href="https://coddy.dev/docs/surfaces/desktop">Desktop <code>coddy desktop</code></a>
           </div>
         </div>
         <div class="ship-guide">
           <div class="ship-parts" role="tablist" aria-labelledby="core-title">
-            <img class="airborne" src="assets/coddy-ship.svg?v=2" width="520" height="580" alt="" />
-            <button type="button" role="tab" id="part-cockpit" aria-controls="core-cockpit" aria-selected="true">Cockpit</button>
+            <img src="assets/cockpit.svg" width="720" height="768" alt="" />
+            <button type="button" role="tab" id="part-cockpit" aria-controls="core-cockpit" aria-selected="true">Pilot</button>
+            <button type="button" role="tab" id="part-goal" aria-controls="core-goal" aria-selected="false" tabindex="-1">Goals</button>
+            <button type="button" role="tab" id="part-engine" aria-controls="core-engine" aria-selected="false" tabindex="-1">Controls</button>
             <button type="button" role="tab" id="part-log" aria-controls="core-log" aria-selected="false" tabindex="-1">Flight log</button>
-            <button type="button" role="tab" id="part-engine" aria-controls="core-engine" aria-selected="false" tabindex="-1">Engine</button>
-            <button type="button" role="tab" id="part-boosters" aria-controls="core-boosters" aria-selected="false" tabindex="-1">Boosters</button>
+            <button type="button" role="tab" id="part-boosters" aria-controls="core-boosters" aria-selected="false" tabindex="-1">Subagents</button>
+            <button type="button" role="tab" id="part-providers" aria-controls="core-providers" aria-selected="false" tabindex="-1">Providers</button>
+            <button type="button" role="tab" id="part-memory" aria-controls="core-memory" aria-selected="false" tabindex="-1">Memory</button>
+            <button type="button" role="tab" id="part-history" aria-controls="core-history" aria-selected="false" tabindex="-1">History</button>
+            <button type="button" role="tab" id="part-skills" aria-controls="core-skills" aria-selected="false" tabindex="-1">Agent skills</button>
+            <button type="button" role="tab" id="part-mcp" aria-controls="core-mcp" aria-selected="false" tabindex="-1">MCP</button>
           </div>
           <div class="ship-notes">
             <span class="visually-hidden" id="core-title">Agent core</span>
@@ -485,17 +492,41 @@
               <h3>You're at the controls</h3>
               <p>You set the goal, decide what Coddy can do on its own and check the result.</p>
             </div>
-            <div role="tabpanel" id="core-log" aria-labelledby="part-log" hidden>
-              <h3>How Coddy keeps track</h3>
-              <p>In long conversations, Coddy summarizes earlier messages and keeps recent ones in full. It can save important notes in long-term memory.</p>
+            <div role="tabpanel" id="core-goal" aria-labelledby="part-goal" hidden>
+              <h3>Session goal</h3>
+              <p>Set a goal with <code>/goal</code>. After each turn, a supervisor checks the result. If work remains, Coddy can continue without another prompt.</p>
             </div>
             <div role="tabpanel" id="core-engine" aria-labelledby="part-engine" hidden>
               <h3>How the agent works</h3>
               <p>Coddy picks a tool, runs it and uses the result to decide what to do next.</p>
             </div>
+            <div role="tabpanel" id="core-log" aria-labelledby="part-log" hidden>
+              <h3>Conversation summaries</h3>
+              <p>In long conversations, Coddy summarizes earlier messages and keeps recent ones in full.</p>
+            </div>
             <div role="tabpanel" id="core-boosters" aria-labelledby="part-boosters" hidden>
               <h3>Subagents work in parallel</h3>
               <p>Coddy can ask one subagent to find decisions in the notes and another to check deadlines. Each has its own session.</p>
+            </div>
+            <div role="tabpanel" id="core-providers" aria-labelledby="part-providers" hidden>
+              <h3>Model providers</h3>
+              <p>Connect NeuralDeep, OpenAI, Cursor ACP or a local model through Ollama. Use <code>/model</code> to switch models in the same session.</p>
+            </div>
+            <div role="tabpanel" id="core-memory" aria-labelledby="part-memory" hidden>
+              <h3>Long-term memory</h3>
+              <p>Ask Coddy to remember how your team writes meeting minutes. It can save the format in a project note and look it up in a later session.</p>
+            </div>
+            <div role="tabpanel" id="core-history" aria-labelledby="part-history" hidden>
+              <h3>Session history</h3>
+              <p>Find a conversation by title in the web history. In the console, use <code>/resume</code> to pick a session and continue where you left off.</p>
+            </div>
+            <div role="tabpanel" id="core-skills" aria-labelledby="part-skills" hidden>
+              <h3>Your own commands</h3>
+              <p>Describe how to turn notes into meeting minutes in a <code>SKILL.md</code> file. Give the skill a name and call it with a slash command.</p>
+            </div>
+            <div role="tabpanel" id="core-mcp" aria-labelledby="part-mcp" hidden>
+              <h3>External tools</h3>
+              <p>Connect an MCP server in <code>mcp.json</code> to give Coddy new tools. For example, a calendar server can let it look up your next meeting.</p>
             </div>
           </div>
         </div>
@@ -560,7 +591,7 @@
         </div>
         <div id="features" class="guide-index">
           <h3>Features</h3>
-          <a href="#guide-start">Install</a>
+          <a href="#guide-start">Preflight</a>
           <a href="#guide-server">Server</a>
           <a href="#guide-orbit">Work surfaces</a>
           <a href="#guide-remote">Cloud</a>

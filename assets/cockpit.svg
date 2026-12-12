@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 768" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="enamel" x2=".8" y2=".9">
+      <stop stop-color="#ffebcd"/><stop offset=".25" stop-color="#fff"/><stop offset=".68" stop-color="#dfe1ff"/><stop offset="1" stop-color="#8589ce"/>
+    </linearGradient>
+    <linearGradient id="hull">
+      <stop stop-color="#ffb675"/><stop offset=".06" stop-color="#fff2d6"/><stop offset=".24" stop-color="#e1e3ff"/><stop offset=".6" stop-color="#9898d2"/><stop offset=".94" stop-color="#434076"/><stop offset="1" stop-color="#ab9af5"/>
+    </linearGradient>
+    <linearGradient id="wing" x2=".9" y2=".35">
+      <stop stop-color="#ffceab"/><stop offset=".25" stop-color="#ab85ff"/><stop offset=".6" stop-color="#6c49c2"/><stop offset="1" stop-color="#292052"/>
+    </linearGradient>
+    <linearGradient id="canopy" x2="0" y2="1">
+      <stop stop-color="#141334"/><stop offset=".55" stop-color="#483582"/><stop offset=".85" stop-color="#ed8576"/><stop offset="1" stop-color="#ffcf89"/>
+    </linearGradient>
+    <linearGradient id="panel" x2="0" y2="1">
+      <stop stop-color="#66549e"/><stop offset=".48" stop-color="#352c69"/><stop offset="1" stop-color="#1c193e"/>
+    </linearGradient>
+    <linearGradient id="suit" x2=".7" y2="1">
+      <stop stop-color="#ffbd6f"/><stop offset=".48" stop-color="#ff7737"/><stop offset="1" stop-color="#d64147"/>
+    </linearGradient>
+    <path id="spark" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12" fill="#fff1cd"/>
+    <g id="bot">
+      <ellipse cy="54" rx="33" ry="6" fill="#17152e" opacity=".55"/>
+      <path d="M-24 15L-30 27M24 15L30 27M0-20V-30" stroke="#b6abfd" stroke-width="7"/>
+      <circle cy="-33" r="6" fill="currentColor"/>
+      <rect x="-19" y="10" width="38" height="30" rx="12" fill="currentColor"/>
+      <path d="M-6 28H6" stroke="white" stroke-width="4"/>
+      <rect x="-29" y="-22" width="58" height="43" rx="15" fill="url(#enamel)"/>
+      <rect x="-23" y="-15" width="46" height="28" rx="10" fill="#191b40"/>
+      <path d="M-9-5V3M9-5V3" stroke="#9ef9ff" stroke-width="6"/>
+    </g>
+    <g id="disk">
+      <rect width="90" height="22" rx="6" fill="#171730" stroke="#9791d9" stroke-width="3"/>
+      <path d="M23 11H52" stroke="#7269aa" stroke-width="5"/><circle cx="76" cy="11" r="4" fill="#67e7d8"/>
+    </g>
+    <g id="rib" stroke-width="5">
+      <path d="M166 0H204" stroke="#7570b9"/><circle cx="184" cy="10" r="4" fill="#736c9d"/>
+    </g>
+  </defs>
+  <use href="#spark" x="157" y="64"/><use href="#spark" x="597" y="292"/>
+  <!-- Cutaway hull, with a deck ring and two swept fins -->
+  <path d="M174 492Q68 579 87 743Q132 673 217 682M546 492Q652 579 633 743Q588 673 503 682" fill="url(#wing)" stroke="#bcacff" stroke-width="3"/>
+  <path d="M92 728Q102 679 159 637L165 674Q118 686 92 728M628 728Q618 679 561 637L555 674Q602 686 628 728" fill="#ff9b5b"/>
+  <path d="M156 703Q99 277 232 50Q360 9 488 50Q621 277 564 703Q360 776 156 703Z" fill="url(#hull)"/>
+  <path d="M213 86L242 32Q360 1 478 32L507 86Q360 40 213 86" fill="url(#wing)"/>
+  <path d="M213 86Q360 40 507 86M146 380Q128 557 152 663M574 380Q592 557 568 663" stroke="#fff0dc" stroke-width="4" opacity=".7"/>
+  <path d="M167 703V321L239 104Q242 91 257 88Q360 65 463 88Q478 91 481 104L553 321V703Q360 751 167 703" fill="#161431" stroke="#645b98" stroke-width="9"/>
+  <path d="M169 317L227 343L250 426V582L169 636ZM551 317L493 343L470 426V582L551 636Z" fill="url(#panel)"/>
+  <use href="#rib" y="362"/><use href="#rib" y="490"/><use href="#rib" y="614"/>
+  <g transform="translate(720 0) scale(-1 1)"><use href="#rib" y="362"/><use href="#rib" y="490"/><use href="#rib" y="614"/></g>
+  <path d="M204 311L258 104Q360 82 462 104L516 311Z" fill="url(#canopy)"/>
+  <path d="M217 267Q322 171 492 221L512 318H207Z" fill="#423280"/>
+  <path d="M219 266Q322 171 489 220" stroke="#ffc698" stroke-width="6"/>
+  <path d="M375 109L384 192M241 170L244 185M458 193L461 207" stroke="#a491ec" stroke-width="4"/>
+  <use href="#spark" x="391" y="164"/><use href="#spark" x="284" y="119"/>
+  <!-- Destination and flight path -->
+  <path d="M344 196Q375 210 421 144" stroke="#ffdea1" stroke-width="3" stroke-dasharray="5 8"/>
+  <circle cx="431" cy="133" r="15" fill="#ff995d"/>
+  <ellipse cx="431" cy="133" rx="27" ry="5" transform="rotate(-22 431 133)" stroke="#ffebbf" stroke-width="3"/>
+  <path d="M402 117V106H414M449 106H460V117M402 149V160H414M449 160H460V149" stroke="#8cf1fa" stroke-width="4"/>
+  <!-- Pilot, seat and yoke -->
+  <g transform="translate(73 64) scale(.96)">
+    <rect x="152" y="156" width="185" height="169" rx="46" fill="#191735" stroke="#8675c3" stroke-width="6"/>
+    <path d="M151 292Q146 205 219 196H266Q327 199 333 292" fill="url(#suit)"/>
+    <path d="M197 213L208 272M291 212L273 272" stroke="#462950" stroke-width="15"/>
+    <path d="M192 202Q241 225 299 201" stroke="#201c45" stroke-width="23"/>
+    <g transform="translate(247 144) rotate(6)">
+      <circle r="74" fill="url(#enamel)"/>
+      <rect x="-58" y="-43" width="120" height="107" rx="49" fill="#191b40"/>
+      <path d="M-42-9Q-24-4-10-25Q9-9 44-12Q46 45 4 46Q-39 46-42-9" fill="#ffbe87"/>
+      <path d="M-15 2V9M20 2V9M-6 22Q4 32 15 21" stroke="#39223b" stroke-width="7"/>
+      <path d="M-70-8V12M70-8V12" stroke="#ff6344" stroke-width="11"/>
+      <path d="M-51-40Q-35-58-18-60" stroke="#fff" stroke-width="5"/>
+      <path d="M-12-55a3 3 0 1 0 0 3M-5-55a3 3 0 1 0 0 3M2-55a3 3 0 1 0 0 3M7-57a3 3 0 0 1 0 6" stroke="#e25146" stroke-width="2.5"/>
+    </g>
+    <path d="M174 283L189 259M311 283L294 259" stroke="#ff883f" stroke-width="37"/>
+    <path d="M195 232L199 249Q245 264 288 249L292 232M244 257V283" stroke="#221e44" stroke-width="15"/>
+    <path d="M188 254L197 248M285 248L294 254" stroke="#e9eaff" stroke-width="28"/>
+    <circle cx="244" cy="257" r="15" fill="#302857"/>
+    <circle cx="244" cy="257" r="9" stroke="#c5b9ff" stroke-width="3" stroke-dasharray="43 14" transform="rotate(-47 244 257)"/>
+    <circle cx="244" cy="257" r="4.5" fill="white"/>
+  </g>
+  <!-- Flight log -->
+  <rect x="391" y="202" width="96" height="105" rx="13" fill="#151331" stroke="#aa98f1" stroke-width="5"/>
+  <path d="M410 216H440L455 231V286H410Z" fill="#403c79"/>
+  <path d="M440 216V231H455" fill="#aa98f1"/>
+  <path d="M420 242H435M420 256H446M420 270H440" stroke="#a7dfff" stroke-width="5"/>
+  <path d="M420 242H435" stroke="#ffba83" stroke-width="5"/>
+  <!-- Instrument desk, rear wall and floor -->
+  <path d="M221 366H499V516H221Z" fill="#242047"/>
+  <path d="M221 486L180 614H540L499 486Z" fill="url(#panel)"/>
+  <path d="M333 486L322 606M387 486L398 606M221 486H499M203 547H517" stroke="#a292db" stroke-width="3" opacity=".42"/>
+  <path d="M201 327L327 311H502L534 352H186Z" fill="#9787d4"/>
+  <path d="M186 352H534V382H186Z" fill="url(#panel)"/>
+  <path d="M217 352H496" stroke="#d5d0ff" stroke-width="5"/>
+  <rect x="222" y="288" width="87" height="62" rx="11" fill="#171532" stroke="#8877ca" stroke-width="4"/>
+  <path d="M244 330A24 24 0 0 1 292 330" stroke="#6556af" stroke-width="7"/>
+  <path d="M244 330A24 24 0 0 1 269 306" stroke="#65e4ed" stroke-width="7"/>
+  <path d="M268 330L280 314" stroke="#ffbd7c" stroke-width="5"/>
+  <circle cx="268" cy="330" r="5" fill="#fff1cd"/>
+  <path d="M346 340H362M396 334H417M431 334H452" stroke="#453975" stroke-width="7"/>
+  <path d="M316 340H331M466 334H479" stroke="#ff995d" stroke-width="7"/>
+  <!-- Model selector -->
+  <rect x="393" y="359" width="98" height="72" rx="9" fill="#151331" stroke="#8271be" stroke-width="4"/>
+  <path d="M426 378H459M426 395H459M426 412H459" stroke="#7571ad" stroke-width="6"/>
+  <circle cx="410" cy="378" r="5" fill="#ffbc80"/><circle cx="410" cy="395" r="5" fill="#63e6de"/><circle cx="410" cy="412" r="5" fill="#b797fe"/>
+  <path d="M428 395H455" stroke="#dcfaff" stroke-width="6"/>
+  <!-- Two independent helpers -->
+  <use href="#bot" x="276" y="436" color="#ff8759"/><use href="#bot" x="350" y="459" color="#9471ff"/>
+  <!-- Session history -->
+  <path d="M398 475H481V548H398Z" fill="#191838" stroke="#8578c1" stroke-width="5"/>
+  <path d="M412 464H468M425 454H455" stroke="#948ada" stroke-width="5"/>
+  <path d="M414 495A23 23 0 1 1 411 519M414 482V497H429M436 496V511L447 516" stroke="#ffe2a9" stroke-width="5"/>
+  <!-- Long-term storage -->
+  <use href="#disk" x="224" y="531"/><use href="#disk" x="224" y="557"/><use href="#disk" x="224" y="583"/>
+  <path d="M178 614H542V700Q360 729 178 700Z" fill="url(#panel)"/>
+  <path d="M181 614H539" stroke="#b6a8ff" stroke-width="5"/>
+  <!-- Manuals and connector bay -->
+  <rect x="219" y="633" width="123" height="78" rx="10" fill="#171532"/>
+  <path d="M248 697V652" stroke="#ff9267" stroke-width="16"/>
+  <path d="M271 697V648" stroke="#9c8bff" stroke-width="17"/>
+  <path d="M307 696L293 651" stroke="#6bc9d9" stroke-width="17"/>
+  <path d="M243 664H253M266 658H276M292 665L302 662M235 705H327" stroke="#fff1cd" stroke-width="4"/>
+  <rect x="380" y="633" width="119" height="78" rx="10" fill="#171532"/>
+  <path d="M399 653V669M412 653V669" stroke="#ad99ec" stroke-width="6"/>
+  <path d="M453 656V684C453 718 360 720 360 668C360 637 406 637 406 651" stroke="#7ae0e3" stroke-width="7"/>
+  <rect x="434" y="644" width="38" height="35" rx="8" fill="#ffac71"/>
+  <path d="M445 654H461M445 666H461" stroke="#8c463d" stroke-width="4"/>
+  <path d="M153 701Q360 748 567 701L560 725Q360 774 160 725Z" fill="url(#wing)"/>
+</svg>
