@@ -84,6 +84,7 @@ Run Coddy on your home server or a VPS. Give it a task, close your laptop and pi
 Set up the service	Как настроить службу
 03 / Work surfaces	03 / Поверхности
 Five ways to work with Coddy	Пять способов работать с Coddy
+Coddy system	Контур Coddy
 Choose the star, a planet or a moon.	Выберите звезду, планету или спутник.
 One session across devices	Одна сессия на разных устройствах
 Start a task in the desktop app and close the window. If the app uses a running Coddy service, the agent keeps working. Open the same session in the web UI on your phone.	Поставьте задачу в настольном приложении и закройте окно. Если приложение подключено к службе Coddy, агент продолжит работу. Откройте ту же сессию в веб-интерфейсе с телефона.

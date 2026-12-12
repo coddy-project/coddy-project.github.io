@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" fill="none">
+  <defs>
+    <linearGradient id="dawn" x1=".2" y1="0" x2=".74" y2="1">
+      <stop stop-color="#ffebac"/><stop offset=".62" stop-color="#ffce83"/><stop offset="1" stop-color="#ff995e"/>
+    </linearGradient>
+    <path id="rays" d="M0-60V-66M15-56L16-59M29-50L32-55M41-41L43-43M50-29L53-31M56-15L59-16"/>
+    <path id="spark" d="M0-6Q.7-.7 4 0Q.7.7 0 6Q-.7.7-4 0Q-.7-.7 0-6" fill="#ffeed1"/>
+  </defs>
+  <g stroke="#ffba83" stroke-width="1.7" stroke-linecap="round">
+    <use href="#rays"/><use href="#rays" transform="rotate(90)"/>
+    <use href="#rays" transform="rotate(180)"/><use href="#rays" transform="rotate(270)"/>
+  </g>
+  <circle r="49.5" fill="url(#dawn)" stroke="#ffde95"/>
+  <path d="M-48 12C-36 46 21 55 46 18A49 49 0 0 1-48 12" fill="#f57a4c"/>
+  <path d="M-41 21Q-19 42 13 32Q-16 46-41 21" fill="#ffe3a3"/>
+  <path d="M-46-11A47 47 0 0 1 32-35Q-18-60-46-11" fill="#fff6d5"/>
+  <path d="M-24-25Q-12-36 3-33M25 35L29 32" stroke="#fff2bd" stroke-width="1.8" stroke-linecap="round"/>
+  <use href="#spark" x="29" y="-24"/><use href="#spark" transform="translate(-13 23) scale(.66)"/>
+</svg>
