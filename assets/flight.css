@@ -376,13 +376,23 @@ html { scrollbar-gutter: auto; }
   inset: 37%;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 42% 42%, #fffbea 4%, #ffe994 47%, #ff9847 68%, #ff682d);
+  background: transparent;
+  isolation: isolate;
   border-radius: 50%;
   color: #693319;
   font-size: clamp(1.05rem, 5.2cqw, 2.4rem);
   letter-spacing: -.04em;
   font-weight: 700;
-  box-shadow: inset 0 0 9px #fff8cc, 0 0 12px #fff4bc, 0 0 36px #ff8e37, 0 0 80px #ff6b2966;
+  box-shadow: 0 0 6cqw #ff8e3738;
+}
+.solar .sun span { width: min-content; font-size: 4.65cqw; line-height: 1.03; }
+.sun::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  background: url(orbit-star.svg) center / contain no-repeat;
+  pointer-events: none;
 }
 .planets button:where(:not(.sun)), .moons button {
   position: absolute;
@@ -404,9 +414,9 @@ html { scrollbar-gutter: auto; }
   aspect-ratio: 1;
   margin: 0 auto clamp(5px, 1.5cqw, 9px);
   border-radius: 50%;
-  background: radial-gradient(circle at var(--light), #fffbdb 0%, transparent 50%, #18143199 68%, #0c0b27 85%),
-    repeating-linear-gradient(15deg, #fff1, #2500372b 7%, transparent 15%), var(--planet);
-  box-shadow: inset 0 0 6px var(--planet), 0 0 22px color-mix(in srgb, var(--planet) 48%, transparent);
+  rotate: var(--angle);
+  background: var(--surface, url(orbit-planet.svg)) center / cover var(--planet);
+  box-shadow: 0 0 2cqw color-mix(in srgb, var(--planet) 18%, transparent);
 }
 /* A planet and its satellite track share the same center, independent of the label. */
 .planets button:where(:not(.sun)), .moons {
@@ -416,11 +426,11 @@ html { scrollbar-gutter: auto; }
 }
 #planet-extension, .browsers { --angle: var(--browser-angle); }
 #planet-chat, .messengers { --angle: var(--chat-angle); --radius: var(--inner); }
-#planet-extension { --size: 12cqw; --light: 75% 74%; --planet: #8d78ff; }
-#planet-web { --angle: -35deg; --size: 10cqw; --light: 24% 72%; --planet: #55b3fe; }
-#planet-chat { --size: 11cqw; --light: 27% 26%; --planet: #63e3d3; }
-#planet-app { --angle: 274deg; --size: 9cqw; --light: 52% 85%; --planet: #ed8251; }
-#planet-android { --angle: 158deg; --size: 9cqw; --light: 72% 21%; --planet: #8ccf50; }
+#planet-extension { --size: 12cqw; --planet: #8d78ff; }
+#planet-web { --angle: -35deg; --size: 10cqw; --planet: #55b3fe; }
+#planet-chat { --size: 11cqw; --planet: #63e3d3; }
+#planet-app { --surface: url(orbit-moon.svg); --angle: 274deg; --size: 9cqw; --planet: #ed8251; }
+#planet-android { --surface: url(orbit-moon.svg); --angle: 158deg; --size: 9cqw; --planet: #8ccf50; }
 .moons {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -439,6 +449,8 @@ html { scrollbar-gutter: auto; }
 .messengers::before { transform: rotate(var(--tilt)); }
 .moons button {
   --size: 4.5cqw;
+  --surface: url(orbit-moon.svg);
+  --angle: var(--phase);
   left: calc(50% + 50% * cos(var(--phase)));
   top: calc(50% + 50% * sin(var(--phase)));
   min-width: 44px;
@@ -450,16 +462,16 @@ html { scrollbar-gutter: auto; }
   font-weight: 400;
   pointer-events: auto;
 }
-#moon-chrome { --phase: 235deg; --planet: #86c96d; --light: 74% 77%; }
-#moon-firefox { --phase: 305deg; --planet: #fa7c32; --light: 24% 80%; }
-#moon-edge { --phase: 125deg; --planet: #13bbdf; --light: 79% 24%; }
-#moon-yandex { --phase: 61deg; --planet: #ff6267; --light: 20% 20%; }
+#moon-chrome { --phase: 235deg; --planet: #86c96d; }
+#moon-firefox { --phase: 305deg; --planet: #fa7c32; }
+#moon-edge { --phase: 125deg; --planet: #13bbdf; }
+#moon-yandex { --phase: 61deg; --planet: #ff6267; }
 .messengers button {
   left: calc(50% + 50% * cos(var(--phase)));
   top: calc(50% + 34cqw * sin(var(--phase)));
 }
-#moon-telegram { --phase: calc(180deg + var(--tilt)); --planet: #43b7ff; --light: 78% 30%; }
-#moon-pachca { --phase: var(--tilt); --planet: #eb8cc9; --light: 21% 60%; }
+#moon-telegram { --phase: calc(180deg + var(--tilt)); --planet: #43b7ff; }
+#moon-pachca { --phase: var(--tilt); --planet: #eb8cc9; }
 .moons button[aria-pressed="true"], .moons button:hover,
 .planets button:where(:not(.sun))[aria-selected="true"], .planets button:where(:not(.sun)):hover { color: var(--dawn); }
 .moons button[aria-pressed="true"]::before, .planets button:where(:not(.sun))[aria-selected="true"]::before { outline: 1px solid var(--dawn); outline-offset: 4px; }
@@ -808,6 +820,12 @@ html { scrollbar-gutter: auto; }
 :is(.guide, .questions) summary::after { content: '+'; color: var(--accent-soft); font-size: 1.4rem; line-height: 1; }
 :is(.guide, .questions details)[open] summary, :is(.guide, .questions) summary:hover { color: var(--dawn); }
 :is(.guide, .questions details)[open] summary::after { transform: rotate(45deg); }
+@media (min-width: 721px) {
+  :is(.guide, .questions) summary { display: block; }
+  /* Keep the marker with the last word when the heading wraps. */
+  :is(.guide, .questions) summary::after { content: '\00a0\00a0+'; line-height: 0; vertical-align: -.04em; }
+  :is(.guide, .questions details)[open] summary::after { content: '\00a0\00a0×'; }
+}
 .questions .faq-item p { line-height: 1.65; padding-bottom: 12px; }
 @media (max-width: 720px) {
   .briefing { grid-template-columns: 1fr; gap: 0; }
