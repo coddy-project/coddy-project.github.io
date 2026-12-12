@@ -25,6 +25,27 @@
 }
 .atlas h1 { margin: 0; font-size: clamp(2.8rem, 6.6vw, 6rem); font-weight: 700; line-height: .99; letter-spacing: -.04em; color: var(--dawn); }
 .atlas h1::first-line { color: var(--text); }
+.editions {
+  display: inline-flex;
+  padding: 3px;
+  gap: 3px;
+  margin-bottom: 20px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: #17162e;
+}
+.editions a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: clamp(10px, 2vw, 18px);
+  border-radius: inherit;
+  font-size: clamp(.85rem, 3.8vw, 1rem);
+  font-weight: 500;
+  color: var(--muted);
+}
+.editions a:hover { color: var(--text); text-decoration: none; }
+.editions a[aria-current] { background: var(--dawn); color: #211325; }
 .atlas .stage { margin-top: 0; }
 .atlas .tagline { margin: 20px 0 var(--block-space); font-size: clamp(1rem, 1.3vw, 1.2rem); color: #dedff4; max-width: 52ch; }
 .atlas-map { width: min(100%, 494px); justify-self: center; text-align: center; }
@@ -149,6 +170,10 @@
 .comparison .cmp-table tbody tr :is(td, th) { background: var(--row); }
 .comparison .cmp-table tr.is-coddy th, .pair thead th:nth-child(2) { color: var(--dawn); }
 .cmp-table tbody td { color: #d3d2e6; }
+.cmp-table .unknown { color: #9998b9; }
+.cmp-table time { white-space: nowrap; }
+.cmp-table a { text-decoration: underline; text-underline-offset: .2em; }
+.cmp-table a:hover { color: var(--dawn); }
 .pair { table-layout: fixed; min-width: 0; }
 .pair th { white-space: normal; }
 .pair th:first-child { width: 25%; }

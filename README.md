@@ -9,8 +9,9 @@ Custom domain: **https://coddy.dev** (`CNAME` → `coddy.dev`).
 | File | Role |
 |------|------|
 | `index.html` | Landing page (Coddy UI tokens) |
-| `compare/index.html` | Comparison page: Coddy against nineteen other agent harnesses, five tables |
-| `ru/index.html`, `ru/compare/index.html` | Russian versions of the landing and comparison pages; generated and committed |
+| `compare/index.html` | Comparison page: Coddy against 21 other agent harnesses, five tables |
+| `compare/2026-09-12/index.html` | September comparison, linked from the date switch above the title |
+| `ru/index.html`, `ru/compare/**/index.html` | Russian versions of the landing and comparison pages; generated and committed |
 | `scripts/build_ru.py`, `scripts/ru_translations.tsv` | Build the Russian pages from the English HTML structure and human-edited translations |
 | `scripts/test_site.py` | Checks for the pages, run in CI by `.github/workflows/checks.yml`: stale Russian pages, unused translations, spacing around inline elements, typography, sitemap titles, JSON-LD and the FAQ copy |
 | `AGENTS.md` (`CLAUDE.md` links to it) | Rules for coding agents and people editing the site copy and its Russian localization |
@@ -33,6 +34,10 @@ Install scripts are maintained **only in this repo**, not in coddy-agent.
 
 ## Languages
 
+Before refreshing the comparison, copy the previous English edition to `compare/YYYY-MM-DD/index.html`.
+Give it its own canonical URL, language links and metadata. Register the archive in `scripts/build_ru.py`
+and `sitemap.xml`, keep its social cards and add the new date to the edition links on each page.
+
 English pages live at `/` and `/compare/`; their Russian counterparts live at `/ru/` and
 `/ru/compare/`. The RU/EN links in the shared header keep visitors on the equivalent page and,
 when JavaScript is available, preserve the current section anchor. Each page has its own canonical,
@@ -45,7 +50,7 @@ python scripts/build_ru.py
 ```
 
 The builder copies the HTML structure, links, install commands, and demos from the English pages,
-then translates visible text and writes both Russian pages. Links to the documentation point at its
+then translates visible text and writes the Russian pages. Links to the documentation point at its
 Russian translation: `https://coddy.dev/docs/<page>` becomes `https://coddy.dev/ru/docs/<page>`, and
 the Docs link opens `docs/ru/` on GitHub. It fails if a new text fragment has no
 translation. Only product names, code, paths and numbers listed in `scripts/ru_preserve.txt` stay as
@@ -106,10 +111,10 @@ CODDY_API=http://127.0.0.1:8080 CODDY_DOWNLOAD_BASE=http://127.0.0.1:8080 ./inst
 ## Search and AI visibility
 
 Open Graph and Twitter cards use `assets/og-flight-{en,ru}.jpg` for the homepage and
-`assets/og-compare-{en,ru}.jpg` for the comparison. The Russian social titles and descriptions
+`assets/og-compare-2026-12-{en,ru}.jpg` for the latest comparison and `assets/og-compare-{en,ru}.jpg` for September. The Russian social titles and descriptions
 live in `scripts/build_ru.py`, separate from the page titles and search descriptions.
 
-`index.html` carries JSON-LD (`Organization`, `WebSite`, `SoftwareApplication`, `FAQPage`) and a visible FAQ section, `compare/index.html` adds `Article`, `WebPage`, `BreadcrumbList`, `ItemList` and its own `FAQPage`; `robots.txt`, `sitemap.xml` and `llms.txt` live in the repo root. The domain is proxied by Cloudflare, so crawler access is ultimately decided by the zone's **AI Crawl Control** and **managed robots.txt** settings, not by this repo. Quick checks after a deploy:
+`index.html` carries JSON-LD (`Organization`, `WebSite`, `SoftwareApplication`, `FAQPage`) and a visible FAQ section, `compare/index.html` adds `Article`, `WebPage`, `BreadcrumbList` and `ItemList`; `robots.txt`, `sitemap.xml` and `llms.txt` live in the repo root. The domain is proxied by Cloudflare, so crawler access is ultimately decided by the zone's **AI Crawl Control** and **managed robots.txt** settings, not by this repo. Quick checks after a deploy:
 
 ```bash
 curl -sI -A 'Mozilla/5.0 (compatible; ClaudeBot/1.0)' https://coddy.dev/ | head -1   # expect 200

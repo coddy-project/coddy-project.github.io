@@ -248,9 +248,11 @@ class SocialPreviewTest(unittest.TestCase):
                 tags = dict(re.findall(r'<meta (?:property|name)="([^"]+)" content="([^"]+)"', read(path)))
                 language = "ru" if path in RUSSIAN_PAGES else "en"
                 card = "compare" if "compare/" in path else "flight"
+                if path in ("compare/index.html", "ru/compare/index.html"):
+                    card = "compare-2026-12"
                 image = f"assets/og-{card}-{language}.jpg"
                 self.assertEqual(tags["og:url"], "https://coddy.dev/" + path.removesuffix("index.html"))
-                version = 3 if card == "flight" else 2
+                version = {"flight": 3, "compare": 2, "compare-2026-12": 1}[card]
                 self.assertEqual(tags["og:image"], f"https://coddy.dev/{image}?v={version}")
                 self.assertTrue((ROOT / image).is_file())
                 self.assertEqual(tags["twitter:card"], "summary_large_image")

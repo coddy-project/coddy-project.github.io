@@ -94,3 +94,87 @@ Android (Termux)
 Android
 1:38
 Coddy for Browser
+.clinerules, AGENTS.md
+.goosehints
+.hermes.md, AGENTS.md, CLAUDE.md
+/agents, /swarm
+/rewind, grok -w
+/rollback, /worktree
+/undo, /worktree
+2026-05-22
+2026-09-29
+2026-10-20
+2026-10-25
+2026-12-10
+2026-12-11
+2026-12-12
+ACP WebSocket
+AGENTS.md
+AGENTS.md, CLAUDE.md
+AGENTS.md, .cursor, .claude, .codex, .coddy
+AGENTS.md, RULES.md
+AGENTS.md, constitution.json
+AGPL-3.0
+Agent Canvas
+Agent Canvas (npm, Docker)
+Agent Hub
+Antigravity
+Ask, Auto-Review, Full Access
+Auto Approve
+Automation API
+CLAUDE.md, AGENTS.md
+CRUSH.md, AGENTS.md
+Canvas Extensions
+Claude
+Compact Session
+Compact context
+Confirmation Mode
+Control UI
+Cordis
+DESIGN.md
+Docker Compose
+Docker, Podman
+Electron
+Feishu, Slack
+Fleet, /subagents
+GEMINI.md, AGENTS.md
+Git, --checkpointing
+Git, /undo
+Grok, Ollama
+Hub, --zen
+Hub, Kanban
+JS + WebAssembly
+KODA.md
+KODA.md, AGENTS.md
+Kimi Code CLI
+Koda Desktop
+Memory Bank (Markdown)
+Node.js, npx
+Odysseus
+Open Cowork
+Open Design
+Remote Control
+SSH, Hub
+SSH, Modal, Daytona
+SSH, Tailscale
+Seatbelt, bubblewrap
+Slack (Claude Tag)
+Telegram, Discord, Slack, Signal, WhatsApp
+Telegram, Discord, WhatsApp
+Telegram, Slack, Discord, WhatsApp
+allow, deny, ask
+ask, accept_edits, bypass
+ask, auto
+ask, never
+coder, explore, plan
+default, auto_edit, yolo
+fork, send_message
+macOS, Windows
+manual, smart, autonomous
+multi-agent
+npm, Git
+npm, Nix
+npm, brew
+p4 (macOS)
+stdio, HTTP
+v1.4.80
