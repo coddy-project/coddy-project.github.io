@@ -594,21 +594,9 @@
   #shot-webui { grid-column: 2; margin-top: 0; }
 }
 .chapter-demo h3 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 0 0 12px; letter-spacing: -.025em; }
-.chapter-demo .showcase-tab[aria-selected="true"] { color: white; background: #433775; border-color: #7262b1; }
-.desktop-views { display: flex; flex-wrap: wrap; gap: 0 18px; margin-bottom: 12px; }
-.desktop-views button {
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: none;
-  font: inherit;
-  font-size: .94rem;
-  color: var(--muted);
-  min-height: 44px;
-  cursor: pointer;
-  padding: 0;
-}
-.desktop-views button[aria-selected="true"] { color: var(--dawn); border-color: currentColor; }
-.showcase-still { cursor: zoom-in; }
+.desktop-window { padding-top: 6px; background: #1b1a31; }
+.desktop-window .showcase-still { cursor: zoom-in; border: 0; border-radius: 0; }
+.desktop-window .showcase-still:focus-visible { outline-offset: -3px; }
 .chapter-demo .showcase-caption {
   margin: 10px 0 0;
   color: #d3d2e8;
@@ -622,12 +610,6 @@
   .chapter-demo .showcase-caption { font-size: .875rem; }
 }
 .showcase-caption a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 720px) {
-  .chapter-demo .showcase-tabs { gap: 5px; }
-  .chapter-demo .showcase-tab { font-size: clamp(.72rem, 3.2vw, .87rem); padding-inline: 5px; flex-grow: 1; }
-  .desktop-views { gap: 0 10px; justify-content: space-around; }
-  .desktop-views button { font-size: clamp(.72rem, 3.1vw, .9rem); }
-}
 
 /* Installer and reference material */
 .mission .install-block { padding: 0; margin: 0 0 20px; }
@@ -640,8 +622,8 @@
   text-transform: none;
 }
 .install-block summary { cursor: pointer; color: var(--accent-soft); font-size: .9rem; padding-top: 12px; }
-.install-terminal {
-  container-type: inline-size;
+.install-terminal { container-type: inline-size; }
+.install-terminal, .desktop-window {
   background: #0e0e22;
   border: 1px solid #393850;
   border-radius: 17px;
@@ -656,7 +638,8 @@
   background: #1b1a31;
   border-bottom: 1px solid #34334a;
 }
-.install-block :is(.tabs, .methods) {
+/* The installer and the demo gallery share the same segmented controls. */
+:is(.install-block, .chapter-demo) [role=tablist] {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
@@ -669,7 +652,8 @@
   overflow: visible;
 }
 .install-block .methods { width: min(64%, 254px); }
-.install-block :is(.tab, .method-tab) {
+:is(.install-block, .chapter-demo) [role=tab] {
+  cursor: pointer;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -678,12 +662,19 @@
   color: var(--muted);
   font: 500 clamp(.78rem, 3.25vw, .875rem)/1.2 var(--font);
 }
-.install-block [role=tab]:hover, .install-block .install-copy:hover { color: white; }
-.install-block [role=tab][aria-selected="true"] {
+:is(.install-block, .chapter-demo) [role=tab]:hover, .install-block .install-copy:hover { color: white; }
+:is(.install-block, .chapter-demo) [role=tab][aria-selected="true"] {
   background: #0e0e22;
   color: #fff;
 }
-.install-block [role=tab]:focus-visible, .install-block .install-copy:focus-visible { outline-offset: -2px; }
+:is(.install-block, .chapter-demo) [role=tab]:focus-visible, .install-block .install-copy:focus-visible { outline-offset: -2px; }
+.chapter-demo .showcase-tabs { margin-bottom: 10px; }
+.desktop-window .desktop-views { margin: 0 6px 6px; }
+.chapter-demo [role=tab] { text-wrap: balance; }
+@media (max-width: 540px) {
+  :lang(ru) .chapter-demo [role=tablist] { grid-template-columns: .72fr 1.18fr 1.1fr; }
+  :lang(ru) .chapter-demo [role=tab] { font-size: clamp(.75rem, 3.1vw, .875rem); }
+}
 .shell-name { display: flex; align-items: center; height: 50px; padding-left: 10px; font-size: .875rem; }
 .install-block .install-copy {
   position: static;
@@ -853,7 +844,6 @@
   .chapter p { margin: 12px 0; }
   .mission .feature { padding: 6px 0; }
   .mission .nav-release { padding: 14px 16px; }
-  .mission .showcase-tab { min-height: 44px; }
   .mission .site-header-inner { gap: 8px; }
   .mission .lang-switch { margin-left: auto; padding: 0; gap: 0; font-size: .85rem; }
   .mission .lang-switch a { padding: 9px; }
