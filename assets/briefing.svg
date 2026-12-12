@@ -15,7 +15,6 @@
       <path d="M-148 124V191" stroke="#bdb3ff" stroke-width="9"/>
       <path d="M-171 338V227Q-171 99-43 98H37Q139 101 139 234V338Z" fill="url(#suit)"/>
       <path d="M-82 132L-54 267M86 132L71 257" stroke="#482d54" stroke-width="28"/>
-      <path d="M-68 198L-66 207M80 194L79 203" stroke="#e1e3ff" stroke-width="33"/>
       <path d="M-92 111Q7 157 105 109" stroke="#191b40" stroke-width="37"/>
       <path d="M-93 124Q7 170 103 123" stroke="#8374ca" stroke-width="6"/>
       <rect x="-20" y="177" width="66" height="64" rx="14" fill="#27254f"/>
@@ -64,9 +63,19 @@
     <ellipse cx="420" cy="546" rx="134" ry="34" stroke="#9b87ff" stroke-width="4"/>
     <ellipse cx="420" cy="546" rx="75" ry="19" stroke="#b9afff" stroke-width="3"/>
     <circle cx="420" cy="546" r="15" fill="#ffba69"/><circle cx="488" cy="538" r="9" fill="#51e4e6"/><circle cx="358" cy="576" r="10" fill="#b8a2ff"/>
-    <path d="M184 500L259 489Q279 457 322 460L393 475Q418 488 396 504L335 503Q320 542 258 553L207 572Z" fill="url(#enamel)"/>
-    <path d="M182 499L207 572" stroke="#372b59" stroke-width="45"/><path d="M178 500L203 573" stroke="#ff9149" stroke-width="9"/>
-    <path d="M672 521L595 511Q545 469 507 486Q471 504 507 524L538 536Q558 570 612 575L655 587Z" fill="url(#enamel)"/>
-    <path d="M668 518L648 585" stroke="#372b59" stroke-width="45"/><path d="M671 519L651 586" stroke="#ff9149" stroke-width="9"/>
+    <g stroke="#292345" stroke-width="6">
+      <path d="M180 504L250 483Q278 462 315 473L393 498C414 505 409 532 386 529L337 520Q335 533 324 536Q321 548 307 550Q298 564 265 559L205 572Z" fill="url(#enamel)"/>
+      <path d="M337 520L309 514M324 536L300 531M307 550L292 546" stroke="#8889bc" stroke-width="5"/>
+      <path d="M666 516L592 496Q554 480 525 495L509 507Q498 525 516 532Q514 546 532 552Q545 571 587 566L647 584Z" fill="url(#enamel)"/>
+      <path d="M516 532L540 522M532 552L553 542" stroke="#8889bc" stroke-width="5"/>
+    </g>
+    <g transform="translate(194 537) rotate(-17)">
+      <rect x="-24" y="-46" width="48" height="92" rx="12" fill="#372b59"/>
+      <path d="M-5-45V45" stroke="#ff9149" stroke-width="9" stroke-linecap="butt"/>
+    </g>
+    <g transform="translate(656 549) rotate(15)">
+      <rect x="-24" y="-46" width="48" height="92" rx="12" fill="#372b59"/>
+      <path d="M5-45V45" stroke="#ff9149" stroke-width="9" stroke-linecap="butt"/>
+    </g>
   </g>
 </svg>
