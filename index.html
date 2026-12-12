@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Coddy Agent - general-purpose agent in one Go binary</title>
   <meta name="description" content="Coddy Agent is a distroless-friendly agent harness: one Go binary with a desktop app, terminal console, ACP for editors, an embedded web UI, a Telegram gateway, a cron scheduler, a swarm relay and remote control, plus rules, skills, subagents, hooks, MCP and your own API keys." />
-  <meta name="theme-color" content="#9333ea" />
+  <meta name="theme-color" content="#09091c" />
   <link rel="canonical" href="https://coddy.dev/" />
   <link rel="alternate" hreflang="en" href="https://coddy.dev/" />
   <link rel="alternate" hreflang="ru" href="https://coddy.dev/ru/" />
@@ -32,6 +32,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
   <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="stylesheet" href="assets/flight.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -197,7 +198,7 @@
   }
   </script>
 </head>
-<body>
+<body class="mission">
   <div class="nav-scrim" id="nav-scrim" hidden></div>
   <header class="site-header">
     <div class="site-header-inner shell-width">
@@ -205,6 +206,7 @@
         <img class="logo-wordmark" src="assets/coddy-logo-wordmark.svg" width="188" height="56" alt="Coddy agent" />
       </a>
       <nav class="nav-drawer" id="site-nav" aria-label="Site menu" aria-hidden="true">
+        <a class="nav-drawer-link" href="#start">Flight plan</a>
         <a class="nav-drawer-link" href="#install">Install</a>
         <a class="nav-drawer-link" href="#demos">Demo</a>
         <a class="nav-drawer-link" href="#features">Features</a>
@@ -243,25 +245,116 @@
   </header>
   <main class="shell">
 
-    <section class="hero">
-      <h1>Run a general-purpose agent<br class="hero-br" /> from one static binary</h1>
-      <p class="tagline">
-        Coddy is an agent harness: a ReAct loop with filesystem and shell tools, MCP, project rules, skills,
-        subagents, hooks, background tasks, and long-term memory.
-        Drive it from the desktop app, a terminal, a browser, your editor over ACP, or Telegram; run it as a service with a
-        cron scheduler, a swarm relay for a fleet of nodes, and remote control from anywhere.
-        Built for containers and your own API keys.
-      </p>
-      <div class="hero-skills" role="list" aria-label="Capabilities">
-        <span class="skill-chip" role="listitem">/go-binary</span>
-        <span class="skill-chip" role="listitem">/console-tui</span>
-        <span class="skill-chip" role="listitem">/acp-harness</span>
-        <span class="skill-chip" role="listitem">/subagents</span>
-        <span class="skill-chip" role="listitem">/swarm</span>
-        <span class="skill-chip" role="listitem">/distroless-ready</span>
-        <span class="skill-chip" role="listitem">/on-prem-llms</span>
+    <section class="launch" id="launch">
+      <div class="launch-copy">
+        <h1>One AI agent.<br /> Anywhere.</h1>
+        <p>Run Coddy on your desktop, in the terminal, in a browser or through Telegram. Connect more machines and manage a swarm of agents from one screen.</p>
+        <div class="launch-actions">
+          <a class="launch-install" href="#install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Install Coddy</a>
+          <a href="#demos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 12 8-12 8Z"/></svg>Demo</a>
+        </div>
       </div>
+      <img class="ship" src="assets/coddy-ship.svg" width="520" height="580" alt="" />
     </section>
+
+    <div class="journey">
+      <nav class="route" aria-labelledby="route-title">
+        <span class="visually-hidden" id="route-title">Flight plan</span>
+        <a href="#start">Liftoff</a>
+        <a href="#orbit">In orbit</a>
+        <a href="#schedule">Schedule</a>
+        <a href="#crew">Crew</a>
+        <a href="#swarm">Swarm</a>
+      </nav>
+
+      <section class="flight" id="start">
+        <div class="chapter">
+          <span class="stage">01 / Liftoff</span>
+          <h2>Start with one task</h2>
+          <p>One Go binary runs the agent. Connect a local model or use your own API key. Open a project in the desktop app and ask Coddy why a test failed before a release.</p>
+          <a href="https://coddy.dev/docs/surfaces/desktop">Desktop guide</a>
+        </div>
+        <div class="logbook">
+          <div class="window-title"><img src="assets/coddy-favicon.svg" alt="" width="32" height="32" />Coddy <span>Example session</span></div>
+          <p class="request">Why did the checkout test fail?</p>
+          <code>go test ./checkout</code>
+          <code class="failed">FAIL &nbsp; TestFreeShipping</code>
+          <p>Orders of exactly $50 still pay for shipping. The rule says free shipping starts at $50.</p>
+        </div>
+      </section>
+
+      <section class="flight" id="orbit">
+        <div class="chapter">
+          <span class="stage">02 / In orbit</span>
+          <h2>Pick up where you left off</h2>
+          <p>Open the desktop session in your terminal to fix the bug. On the way out, ask the Telegram bot to run the tests again. Open that chat in your browser to see the results.</p>
+          <a href="https://coddy.dev/docs/features/sessions">How sessions work</a>
+        </div>
+        <div class="handoff">
+          <div><h3><code aria-hidden="true">&gt;_</code> Terminal</h3>
+            <p>Include orders of exactly $50.</p>
+            <code class="failed">- total &gt; 5000</code><code class="passed">+ total &gt;= 5000</code>
+          </div>
+          <div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 10 20-8-4 20-7-6-4 3v-6Zm5 3L22 2 11 16"/></svg>Telegram</h3>
+            <p>Run the full test suite.</p>
+          </div>
+          <div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h1"/></svg>Browser</h3>
+            <p class="passed">All 42 tests passed.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="flight" id="schedule">
+        <div class="chapter">
+          <span class="stage">03 / Autopilot</span>
+          <h2>Check every morning</h2>
+          <p>Schedule a daily test run. Keep the Coddy service running on your server and close your laptop. The scheduler starts the job even when no chat is open.</p>
+          <a href="https://coddy.dev/docs/operate/scheduler">Schedule a job</a>
+        </div>
+        <div class="clock">
+          <code>08:00 <small>UTC</small></code>
+          <span>Daily checkout tests</span>
+          <code>0 8 * * *</code>
+        </div>
+      </section>
+
+      <section class="flight" id="crew">
+        <div class="chapter">
+          <span class="stage">04 / Crew</span>
+          <h2>Split the work</h2>
+          <p>Ask Coddy to review the release in parallel. One subagent checks the code while another looks for missing tests. Each works in its own session and reports back to the main agent.</p>
+          <a href="https://coddy.dev/docs/features/subagents">How subagents work</a>
+        </div>
+        <div class="crew">
+          <div class="relay">Coddy</div>
+          <div class="branches">
+            <div><code>review.go</code> Check the shipping rule</div>
+            <div><code>review_test.go</code> Check the $50 boundary</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="flight" id="swarm">
+        <div class="chapter">
+          <span class="stage">05 / Swarm</span>
+          <h2>Manage agents across machines</h2>
+          <p>Connect your agents to a swarm relay. See their sessions on one map, switch between machines and approve requests without leaving the browser.</p>
+          <a href="https://coddy.dev/docs/operate/swarm">Set up a swarm</a>
+        </div>
+        <div class="constellation">
+          <p id="map-title">Explore the example network</p>
+          <div class="relay">Relay</div>
+          <div class="nodes" role="tablist" aria-labelledby="map-title">
+            <button type="button" role="tab" aria-selected="true" aria-controls="node-mac" id="map-mac">macOS</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="node-linux" id="map-linux" tabindex="-1">Linux</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="node-android" id="map-android" tabindex="-1">Android</button>
+          </div>
+          <div class="activity" role="tabpanel" id="node-mac" aria-labelledby="map-mac"><strong>Release notes</strong> Draft ready for review</div>
+          <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Server build</strong> Waiting for permission to build the container</div>
+          <div class="activity" role="tabpanel" id="node-android" aria-labelledby="map-android" hidden><strong>Mobile checks</strong> Running tests in Termux</div>
+        </div>
+      </section>
+    </div>
 
     <section id="install">
       <div class="glass install-block">
@@ -459,7 +552,7 @@
             data-video="assets/demo/coddy-webui-demo.mp4?v=13"
             aria-label="Play demo: Coddy web UI, 1:50"
           >
-            <img src="assets/demo/poster-webui.jpg?v=13" width="1280" height="720" alt="Coddy web UI edits window with the patch of each changed file" loading="eager" fetchpriority="high" />
+            <img src="assets/demo/poster-webui.jpg?v=13" width="1280" height="720" alt="Coddy web UI edits window with the patch of each changed file" loading="lazy" />
             <span class="demo-play" aria-hidden="true"></span>
             <span class="demo-duration" aria-hidden="true">1:50</span>
           </button>
@@ -816,6 +909,35 @@
         });
       }
 
+      var route = document.querySelector(".route");
+      var stops = Array.from(route.querySelectorAll("a"));
+      var chapters = stops.map(function (stop) { return document.querySelector(stop.hash); });
+      var current = -1;
+      function trackFlight() {
+        var next = 0;
+        chapters.forEach(function (chapter, index) {
+          if (chapter.getBoundingClientRect().top <= window.innerHeight * 0.48) next = index;
+        });
+        if (next === current) return;
+        if (current >= 0) stops[current].removeAttribute("aria-current");
+        stops[next].setAttribute("aria-current", "step");
+        route.style.setProperty("--position", (next + 0.5) * 100 / stops.length + "%");
+        current = next;
+      }
+      window.addEventListener("scroll", trackFlight, { passive: true });
+      window.addEventListener("resize", trackFlight);
+      trackFlight();
+
+      var nodes = Array.from(document.querySelectorAll(".nodes button"));
+      wireTablist(nodes, function (selected) {
+        nodes.forEach(function (node) {
+          var active = node === selected;
+          node.setAttribute("aria-selected", String(active));
+          node.tabIndex = active ? 0 : -1;
+          document.getElementById(node.getAttribute("aria-controls")).hidden = !active;
+        });
+      });
+
       var installTabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
       var installPanels = {};
       installTabs.forEach(function (t) {
@@ -954,6 +1076,6 @@
       });
     })();
   </script>
-  <script src="/nav.js?v=3" defer></script>
+  <script src="/nav.js?v=4" defer></script>
 </body>
 </html>

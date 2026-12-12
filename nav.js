@@ -28,7 +28,7 @@
   }
 
   function navScrollBehavior() {
-    return isMobileNav() ? "instant" : "smooth";
+    return isMobileNav() || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
   }
 
   function scrollToSection(hash, behavior) {
@@ -178,7 +178,7 @@
   }
 
   window.addEventListener("hashchange", function () {
-    scrollToSection(location.hash, "smooth");
+    scrollToSection(location.hash, navScrollBehavior());
   });
 
   // Each translated page keeps the same section IDs. Preserve the section
