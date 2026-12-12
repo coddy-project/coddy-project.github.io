@@ -133,6 +133,7 @@
   letter-spacing: -.035em;
   margin: 0;
 }
+:lang(ru) .launch h1 { font-size: clamp(2.4rem, 5.45vw, 4.9rem); }
 .launch-copy > p {
   margin: 20px 0 24px;
   max-width: 34em;
@@ -807,6 +808,7 @@
   .launch { flex-direction: column; align-items: flex-start; padding: 0 0 28px; min-height: 0; }
   .launch-copy { width: 100%; }
   .launch h1 { padding-block: 17vw; font-size: 6.45vw; line-height: 1.08; }
+  :lang(ru) .launch h1 { font-size: 5.65vw; }
   .launch-copy > p { margin: 0 0 var(--content-space); font-size: 1rem; line-height: 1.45; }
   .mission .install-block { max-width: none; }
   .mission .install-block-head h2 { font-size: 1.08rem; }

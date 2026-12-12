@@ -18,7 +18,7 @@ Custom domain: **https://coddy.dev** (`CNAME` → `coddy.dev`).
 | `llms.txt`, `llms-full.txt` | The documentation index and the concatenated pages for agents that read documentation, pointing at the raw Markdown on `main`; generated with the script |
 | `nav.js` | Shared header behaviour (mobile drawer, anchor scrolling, release pill) used by every page |
 | `styles.css` | Shared styles |
-| `assets/` | Logo, `og-image.png` (1280×640 social preview), screenshots |
+| `assets/` | Logo, localized `og-*.jpg` social previews (1200×630), screenshots |
 | `install.sh` | Linux / macOS installer: binary, man page, shell completions, and the rc-file block that wires them up |
 | `install.ps1` | Windows installer |
 | `config.schema.json` | JSON Schema for `~/.coddy/config.yaml`, served at https://coddy.dev/config.schema.json for editors |
@@ -103,9 +103,11 @@ Handy for testing the script against something other than a real release:
 CODDY_API=http://127.0.0.1:8080 CODDY_DOWNLOAD_BASE=http://127.0.0.1:8080 ./install.sh -y
 ```
 
-Social preview: `https://coddy.dev/assets/og-image.png`
-
 ## Search and AI visibility
+
+Open Graph and Twitter cards use `assets/og-flight-{en,ru}.jpg` for the homepage and
+`assets/og-compare-{en,ru}.jpg` for the comparison. The Russian social titles and descriptions
+live in `scripts/build_ru.py`, separate from the page titles and search descriptions.
 
 `index.html` carries JSON-LD (`Organization`, `WebSite`, `SoftwareApplication`, `FAQPage`) and a visible FAQ section, `compare/index.html` adds `Article`, `WebPage`, `BreadcrumbList`, `ItemList` and its own `FAQPage`; `robots.txt`, `sitemap.xml` and `llms.txt` live in the repo root. The domain is proxied by Cloudflare, so crawler access is ultimately decided by the zone's **AI Crawl Control** and **managed robots.txt** settings, not by this repo. Quick checks after a deploy:
 

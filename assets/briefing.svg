@@ -53,8 +53,9 @@
       <path d="M-65-234Q-58-283 24-291L-36-227Z" fill="#badcff" opacity=".26"/>
       <path d="M113-261Q126-224 108-193" stroke="#fff4c9" stroke-width="5" opacity=".6" stroke-linecap="round"/>
     </g>
-    <g id="letters" stroke="#c12e30" stroke-width="5" stroke-linecap="square">
-      <path d="M-26-320c-12-9-18 17 0 13M-7-320c-12-9-18 17 0 13M12-320c-12-9-18 17 0 13M20-306v-16h6c9 0 9 10 0 10h-6"/>
+    <g id="insignia" transform="translate(-3 -315)" stroke="#b54942" stroke-opacity=".78" stroke-width="3.2" stroke-linecap="round">
+      <path d="M-21-3a6 6 0 1 0 0 6M-3-3a6 6 0 1 0 0 6M15-3a6 6 0 1 0 0 6"/>
+      <path d="M23-6a6 6 0 0 1 0 12"/>
     </g>
   </defs>
   <g mask="url(#bottom)">
@@ -66,14 +67,14 @@
     <use href="#star" x="407" y="118"/><use href="#star" x="168" y="96"/><use href="#star" x="712" y="132"/>
     <circle cx="520" cy="66" r="6" fill="#ffe3bd"/><circle cx="378" cy="156" r="3" fill="#ffe3bd"/>
     <g transform="translate(218 474) rotate(7)">
-      <use href="#suit-body"/><use href="#helmet"/><use href="#face"/><use href="#letters" x="25"/>
+      <use href="#suit-body"/><use href="#helmet"/><use href="#face"/><use href="#insignia" x="25"/>
     </g>
     <g transform="translate(635 485) rotate(-8)">
       <g transform="scale(-.96 .96)"><use href="#suit-body"/><use href="#helmet"/>
         <g transform="translate(7 -4) scale(.93 1.01)"><use href="#face"/></g>
         <path d="M-22-242Q-22-295 45-280Q95-277 91-249L69-263Q60-243 32-240L47-260Q12-239 3-210Z" fill="#9a5134"/>
       </g>
-      <use href="#letters" x="-24" y="13"/>
+      <use href="#insignia" x="-24" y="13"/>
     </g>
     <path d="M30 621 266 461 592 461 821 621Z" fill="#201d38" stroke="#75618a" stroke-width="5"/>
     <path d="M190 586 307 479 545 479 675 586Z" fill="#4c5274" stroke="#b2bad3" stroke-width="4"/>
