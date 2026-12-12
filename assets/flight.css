@@ -281,7 +281,7 @@ html { scrollbar-gutter: auto; }
   left: 0;
   width: 43px;
   height: 48px;
-  background: url(coddy-ship.svg) center / contain no-repeat;
+  background: url(coddy-ship.svg?v=2) center / contain no-repeat;
   transform: translate(calc(var(--position, 10cqw) - 50%), -50%) rotate(51deg);
   transition: transform .5s ease;
 }
