@@ -78,7 +78,7 @@ Set a goal with	Задайте цель командой
 . After each turn, a supervisor checks the result. If work remains, Coddy can continue without another prompt.	. После каждого хода супервизор проверяет результат. Если осталась работа, Coddy может продолжить без нового запроса.
 Providers	Провайдеры
 Model providers	Провайдеры моделей
-Connect OpenAI, Anthropic or a local model through Ollama. Use	Подключите OpenAI, Anthropic или локальную модель через Ollama. Команда
+Connect NeuralDeep, OpenAI, Cursor ACP or a local model through Ollama. Use	Подключите NeuralDeep, OpenAI, Cursor ACP или локальную модель через Ollama. Команда
 to switch models in the same session.	переключает модель в текущей сессии.
 Memory	Память
 Ask Coddy to remember how your team writes meeting minutes. It can save the format in a project note and look it up in a later session.	Попросите Coddy запомнить, как Ваша команда оформляет протоколы встреч. Он может сохранить образец в заметках проекта и найти его в другой сессии.
