@@ -59,33 +59,38 @@ One AI agent.	Один ИИ-агент.
 Anywhere.	Где угодно.
 Start in the terminal, your IDE or the desktop app. The same Coddy binary runs a server or a swarm relay.	Начните с консоли, IDE или настольного приложения. Тот же бинарник Coddy запускает сервер или ретранслятор роя.
 Setup and other install methods	Настройка и другие способы установки
-Liftoff	Взлёт
+How to start	Как запустить
 Server	Сервер
-Orbits	Орбиты
-Remote mode	Remote
-01 / Liftoff	01 / Взлёт
+Work surfaces	Поверхности
+Cloud	Облако
+01 / Installation	01 / Установка
 Where do you work?	Где Вам удобнее работать?
-Connect a local model or enter your provider's API key. Open a project and ask Coddy to find out why a test failed.	Подключите локальную модель или укажите ключ API провайдера. Откройте проект и попросите Coddy выяснить, почему упал тест.
+Connect a local model or enter your provider's API key. Open a project folder and ask Coddy to summarize your meeting notes.	Подключите локальную модель или укажите ключ API провайдера. Откройте папку проекта и попросите Coddy подвести итоги встреч по Вашим заметкам.
 IDE over ACP	IDE по ACP
 02 / Server	02 / Сервер
-Close the window. Keep the tests running.	Тесты идут, даже когда окно закрыто
-Run Coddy as a service and open the web UI. The desktop app connects to the service if both use the same Coddy home. Your agents keep working after you close the app.	Запустите Coddy как службу и откройте веб-интерфейс. Настольное приложение подключится к службе, если у них общий домашний каталог Coddy. Когда Вы закроете приложение, агенты продолжат работу.
-Run Coddy as a service	Как запустить Coddy в фоновом режиме
+Your personal web agent	Ваш личный веб-агент
+Run Coddy on your home server or a VPS. Give it a task, close your laptop and pick up the conversation in a browser on your phone. Your agent keeps working on the server.	Запустите Coddy на домашнем сервере или VPS. Дайте задание и закройте ноутбук. Агент продолжит работу на сервере, а Вы сможете вернуться к разговору в браузере на телефоне.
+Set up the service	Как настроить службу
 Example session	Пример сессии
-Run the full test suite.	Запусти все тесты.
-All 42 tests passed.	Все 42 теста прошли.
-03 / Orbits	03 / Орбиты
-One server, four ways in	Один сервер, четыре способа подключения
-Pick a planet to see how you can work with Coddy.	Выберите планету, чтобы узнать, как работать с Coddy.
-Extension	Расширение
+By morning, summarize the decisions in my meeting notes.	К утру собери из моих заметок все решения со встреч.
+I found five decisions. Two still need an owner. I saved the summary with links to the notes.	Нашёл пять решений. Для двух ещё не выбрали ответственных. Сохранил сводку со ссылками на заметки.
+03 / Work surfaces	03 / Поверхности
+Five ways to work with Coddy	Пять способов работать с Coddy
+Choose a planet or one of its moons.	Выберите планету или один из её спутников.
+Pachca	Пачка
+Mention the bot in a team chat or reply to its message. Follow the same conversation in the Coddy web UI.	Упомяните бота в рабочем чате или ответьте на его сообщение. За разговором можно следить и в веб-интерфейсе Coddy.
+Run the agent on your phone in Termux. Start a console session or connect the phone to a swarm and work with its files from your laptop.	Запустите агента на телефоне в Termux. Работайте в консоли или подключите телефон к рою, чтобы открыть его файлы с ноутбука.
+Browser	Браузер
+Yandex	Яндекс
+Yandex Browser	Яндекс Браузер
 Desktop app	Десктоп
-Ask Coddy in the side panel to check a form in an open tab. The extension asks for permission before acting on each new site.	Попросите Coddy в боковой панели проверить форму в открытой вкладке. На каждом новом сайте расширение сначала запросит разрешение.
+Ask Coddy to check a form in an open tab. The extension asks for permission before acting on each new site.	Попросите Coddy проверить форму в открытой вкладке. На каждом новом сайте расширение сначала запросит разрешение.
 Watch the demo	Смотреть демо
-Open the desktop session in your browser. Check the test results, review the changes and approve the next step.	Откройте в браузере сессию из настольного приложения. Посмотрите результаты тестов, проверьте изменения и подтвердите следующий шаг.
-Connect a bot and ask it to rerun the tests from your phone. The bot has its own session. You can open that chat in the web UI too.	Подключите бота и с телефона попросите его ещё раз запустить тесты. У бота своя сессия. Этот чат можно открыть и в веб-интерфейсе.
-Keep the test run open in one tab and ask another agent to review the code in a second tab. Both sessions stay on the server.	В одной вкладке следите за тестами, а в другой попросите второго агента проверить код. Обе сессии останутся на сервере.
-04 / Remote	04 / Remote
-Work on a different machine	Перенесите работу на другую машину
+Open a desktop session in your browser. Read the summary, check the source notes and ask Coddy to add a deadline for each decision.	Откройте в браузере сессию из настольного приложения. Прочитайте сводку, сверьтесь с заметками и попросите Coddy добавить срок для каждого решения.
+Ask your Telegram bot which decisions still need an owner. The bot has its own session. You can open the same chat in the web UI.	Спросите у бота в Telegram, для каких решений ещё не выбрали ответственных. У бота своя сессия. Этот чат можно открыть и в веб-интерфейсе.
+Review the summary in one tab and draft a message to the team in another. If the desktop app and service share a Coddy home, both sessions run on the server.	В одной вкладке проверьте сводку, в другой подготовьте сообщение команде. Если у приложения и службы общий домашний каталог Coddy, обе сессии работают на сервере.
+04 / Cloud	04 / Облако
+Connect to your cloud agent	Подключитесь к своему облачному агенту
 Keep your terminal or IDE on your laptop. Connect to a Coddy server named	Из терминала или IDE на ноутбуке подключитесь к серверу Coddy с именем
 and the agent works with the files on that server. You see the results as they come in.	. Агент работает с файлами на сервере, а Вы видите результат на ноутбуке по мере выполнения задачи.
 Add a remote server	Как подключить удалённый сервер
@@ -139,6 +144,10 @@ upgrade later	будущие обновления
 Other install methods and details:	Другие способы установки и подробности описаны в
 Homebrew without the tap name is still on its way, see	Установка через Homebrew без имени тапа ещё в работе, см.
 See it in action	Coddy в работе
+Chats	Чаты
+App menu	Меню приложения
+Light theme	Светлая тема
+to open a window with one chat per tab. Select a view above or open the screenshot at full size.	, чтобы открыть окно с отдельной вкладкой для каждого чата. Переключайтесь между снимками или нажмите на снимок, чтобы увеличить его.
 Web UI	Веб-интерфейс
 Terminal	Терминал
 Editor (ACP)	Редактор (ACP)
@@ -184,7 +193,7 @@ HTTP API	HTTP API
 OpenAI-compatible gateway on	Шлюз, совместимый с OpenAI, в
 , models, Swagger at	, модели, Swagger по адресу
 Messenger gateway	Шлюз мессенджеров
-Telegram bot adapter with per-user sessions, group isolation modes, admin ACL, and native rich messages. Extensible to other messengers.	Адаптер бота Telegram с отдельными сессиями для каждого пользователя, режимами изоляции групп, ACL администраторов и нативным форматированием сообщений. Расширяется на другие мессенджеры.
+Run Telegram and Pachca bots in the same process, each with its own sessions. Open either conversation in the web UI.	Боты Telegram и Пачки работают в одном процессе. У каждого свои сессии. Оба чата можно открыть в веб-интерфейсе.
 Sessions	Сессии
 Bundles on disk under	Каталоги сессий лежат на диске в
 Operate it	Эксплуатация
@@ -643,7 +652,6 @@ runs in a fresh worktree, and a shell command the safety check calls safe runs w
 entry and no open port on the phone. The laptop connects to the relay from its environment menu, opens the phone from the map canvas, runs	, и открытый порт на телефоне для этого не нужен. Ноутбук подключается к ретранслятору из меню окружения, открывает телефон с холста карты и запускает там
 there and reads the note the agent wrote in the Files window.	, а затем в окне "Файлы" читает заметку, которую записал агент.
 and the shell completions, clears the quarantine flag for you, and	и автодополнение команд, сам снимает флаг карантина, а
-Browser	Браузер
 shows the web UI of your	показывает в боковой панели Chrome веб-интерфейс вашего
 in Chrome's side panel. Asked to search, a chat types into the page, opens a result and answers in the panel, and the extension asks before Coddy acts on each new website. A chat of the console, an editor or another machine of the swarm drives the browser the same way.	. По просьбе поискать чат вводит запрос на странице, открывает результат и отвечает в панели, а перед первым действием Coddy на каждом новом сайте расширение спрашивает разрешения. Чат консоли, редактора или другой машины роя управляет браузером так же.
 An extension for Chrome, Yandex Browser and Firefox. Its side panel is the web UI of your Coddy, any chat opens, reads and works in your tabs, and the extension asks you before each new website.	Расширение для Chrome, Яндекс Браузера и Firefox. В его боковой панели открыт веб-интерфейс вашего Coddy, любой чат открывает ваши вкладки, читает их и работает в них, а перед каждым новым сайтом расширение спрашивает вас.

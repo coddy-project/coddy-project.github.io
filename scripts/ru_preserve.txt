@@ -1,6 +1,12 @@
 # Names, commands, paths and numbers intentionally kept as written in English.
 /
 Telegram
+Chrome
+Firefox
+Edge
+Chrome 116+
+Firefox 139+
+Microsoft Edge
 Chrome Web Store
 Firefox Add-ons
 2:17
@@ -84,6 +90,8 @@ Android (Termux)
 2:00
 1:50
 2:11
+21:30
+07:00
 Android
 1:38
 Coddy for Browser
