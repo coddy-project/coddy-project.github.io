@@ -98,229 +98,121 @@
     <section class="launch" id="launch">
       <div class="launch-copy">
         <h1>Один ИИ-агент.<br /> Где угодно.</h1>
-        <p>Работайте с Coddy в настольном приложении, терминале, браузере или Telegram. Подключите другие машины и управляйте всем роем агентов с одного экрана.</p>
-        <div class="launch-actions">
-          <a class="launch-install" href="#install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Установить Coddy</a>
-          <a href="#demos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 12 8-12 8Z"/></svg>Демо</a>
-        </div>
-      </div>
-      <img class="ship" src="/assets/coddy-ship.svg" width="520" height="580" alt="" />
-    </section>
-
-    <div class="journey">
-      <nav class="route" aria-labelledby="route-title">
-        <span class="visually-hidden" id="route-title">План полёта</span>
-        <a href="#start">Старт</a>
-        <a href="#orbit">Орбита</a>
-        <a href="#schedule">Автопилот</a>
-        <a href="#crew">Экипаж</a>
-        <a href="#swarm">Рой узлов</a>
-      </nav>
-
-      <section class="flight" id="start">
-        <div class="chapter">
-          <span class="stage">01 / Старт</span>
-          <h2>Начните с одной задачи</h2>
-          <p>Для запуска агента нужен один Go-бинарник. Подключите локальную модель или укажите свой ключ API. Откройте проект в настольном приложении и спросите Coddy, почему перед релизом упал тест.</p>
-          <a href="https://coddy.dev/ru/docs/surfaces/desktop">Как запустить настольное приложение</a>
-        </div>
-        <div class="logbook">
-          <div class="window-title"><img src="/assets/coddy-favicon.svg" alt="" width="32" height="32" />Coddy <span>Пример сессии</span></div>
-          <p class="request">Почему упал тест оформления заказа?</p>
-          <code>go test ./checkout</code>
-          <code class="failed">FAIL &nbsp; TestFreeShipping</code>
-          <p>При заказе ровно на 50 долларов доставка остаётся платной. По условиям магазина от 50 долларов доставка бесплатная.</p>
-        </div>
-      </section>
-
-      <section class="flight" id="orbit">
-        <div class="chapter">
-          <span class="stage">02 / На орбите</span>
-          <h2>Продолжите с того же места</h2>
-          <p>Чтобы исправить ошибку, откройте сессию из настольного приложения в терминале. По пути домой попросите бота в Telegram заново запустить тесты. Откройте этот чат в браузере и посмотрите результаты.</p>
-          <a href="https://coddy.dev/ru/docs/features/sessions">Как устроены сессии</a>
-        </div>
-        <div class="handoff">
-          <div><h3><code aria-hidden="true">&gt;_</code> Терминал</h3>
-            <p>Учти заказы ровно на 50 долларов.</p>
-            <code class="failed">- total &gt; 5000</code><code class="passed">+ total &gt;= 5000</code>
-          </div>
-          <div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 10 20-8-4 20-7-6-4 3v-6Zm5 3L22 2 11 16"/></svg>Telegram</h3>
-            <p>Запусти все тесты.</p>
-          </div>
-          <div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h1"/></svg>Браузер</h3>
-            <p class="passed">Все 42 теста прошли.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="flight" id="schedule">
-        <div class="chapter">
-          <span class="stage">03 / Автопилот</span>
-          <h2>Проверяйте каждое утро</h2>
-          <p>Настройте ежедневный запуск тестов. Оставьте сервис Coddy на сервере и закройте ноутбук. Планировщик запустит задачу, даже если все чаты закрыты.</p>
-          <a href="https://coddy.dev/ru/docs/operate/scheduler">Как настроить расписание</a>
-        </div>
-        <div class="clock">
-          <code>08:00 <small>UTC</small></code>
-          <span>Тесты оформления заказа</span>
-          <code>0 8 * * *</code>
-        </div>
-      </section>
-
-      <section class="flight" id="crew">
-        <div class="chapter">
-          <span class="stage">04 / Экипаж</span>
-          <h2>Разделите работу</h2>
-          <p>Попросите Coddy проверить релиз параллельно в нескольких сессиях. Один субагент проверит код, второй выяснит, каких тестов не хватает. Каждый работает в своей сессии и передаёт результат основному агенту.</p>
-          <a href="https://coddy.dev/ru/docs/features/subagents">Как работают субагенты</a>
-        </div>
-        <div class="crew">
-          <div class="relay">Coddy</div>
-          <div class="branches">
-            <div><code>review.go</code> Проверить условия доставки</div>
-            <div><code>review_test.go</code> Проверить порог в 50 долларов</div>
-          </div>
-        </div>
-      </section>
-
-      <section class="flight" id="swarm">
-        <div class="chapter">
-          <span class="stage">05 / Рой узлов</span>
-          <h2>Управляйте агентами на разных машинах</h2>
-          <p>Подключите агентов к ретранслятору роя. На общей карте видны сессии агентов. Переключайтесь между машинами и подтверждайте запросы прямо в браузере.</p>
-          <a href="https://coddy.dev/ru/docs/operate/swarm">Как настроить рой узлов</a>
-        </div>
-        <div class="constellation">
-          <p id="map-title">Выберите узел в примере роя</p>
-          <div class="relay">Ретранслятор</div>
-          <div class="nodes" role="tablist" aria-labelledby="map-title">
-            <button type="button" role="tab" aria-selected="true" aria-controls="node-mac" id="map-mac">macOS</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="node-linux" id="map-linux" tabindex="-1">Linux</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="node-android" id="map-android" tabindex="-1">Android</button>
-          </div>
-          <div class="activity" role="tabpanel" id="node-mac" aria-labelledby="map-mac"><strong>Описание релиза</strong> Черновик готов к проверке</div>
-          <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Сборка на сервере</strong> Агент ждёт разрешения на сборку контейнера</div>
-          <div class="activity" role="tabpanel" id="node-android" aria-labelledby="map-android" hidden><strong>Проверки на телефоне</strong> Агент запускает тесты в Termux</div>
-        </div>
-      </section>
-    </div>
-
-    <section id="install">
-      <div class="glass install-block">
-        <div class="install-block-head">
-          <h2>Быстрая установка</h2>
-          <div class="tabs" role="tablist" aria-label="Платформа установки">
-            <button type="button" class="tab active" data-tab="linux" role="tab" aria-selected="true" aria-controls="panel-linux" id="tab-linux">Linux</button>
-            <button type="button" class="tab" data-tab="mac" role="tab" aria-selected="false" aria-controls="panel-mac" id="tab-mac">macOS</button>
-            <button type="button" class="tab" data-tab="win" role="tab" aria-selected="false" aria-controls="panel-win" id="tab-win">Windows</button>
-            <button type="button" class="tab" data-tab="docker" role="tab" aria-selected="false" aria-controls="panel-docker" id="tab-docker">Docker</button>
-          </div>
-        </div>
-
-        <div class="code-wrap active" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux">
-          <div class="method active" data-method="linux-script">
-            <div class="install-code">
-              <button type="button" class="install-copy" data-copy-for="cmd-linux" aria-label="Копировать команду установки">Копировать</button>
-              <pre><code id="cmd-linux"><span class="cmd">curl -fsSL https://coddy.dev/install.sh | bash</span></code></pre>
+        <p>Начните с консоли, IDE или настольного приложения. Тот же бинарник Coddy запускает сервер или ретранслятор роя.</p>
+        <div class="glass install-block" id="install">
+          <div class="install-block-head">
+            <h2>Быстрая установка</h2>
+            <div class="tabs" role="tablist" aria-label="Платформа установки">
+              <button type="button" class="tab active" data-tab="linux" role="tab" aria-selected="true" aria-controls="panel-linux" id="tab-linux">Linux</button>
+              <button type="button" class="tab" data-tab="mac" role="tab" aria-selected="false" aria-controls="panel-mac" id="tab-mac">macOS</button>
+              <button type="button" class="tab" data-tab="win" role="tab" aria-selected="false" aria-controls="panel-win" id="tab-win">Windows</button>
+              <button type="button" class="tab" data-tab="docker" role="tab" aria-selected="false" aria-controls="panel-docker" id="tab-docker">Docker</button>
             </div>
           </div>
-          <div class="method" data-method="linux-deb">
-            <div class="install-code">
-              <button type="button" class="install-copy" data-copy-for="cmd-deb" aria-label="Копировать команды установки deb">Копировать</button>
-              <pre><code id="cmd-deb"><span class="cmd">curl -fsSLO https://github.com/coddy-project/coddy-agent/releases/latest/download/coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.deb</span>
+
+          <div class="code-wrap active" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux">
+            <div class="method active" data-method="linux-script">
+              <div class="install-code">
+                <button type="button" class="install-copy" data-copy-for="cmd-linux" aria-label="Копировать команду установки">Копировать</button>
+                <pre><code id="cmd-linux"><span class="cmd">curl -fsSL https://coddy.dev/install.sh | bash</span></code></pre>
+              </div>
+            </div>
+            <div class="method" data-method="linux-deb">
+              <div class="install-code">
+                <button type="button" class="install-copy" data-copy-for="cmd-deb" aria-label="Копировать команды установки deb">Копировать</button>
+                <pre><code id="cmd-deb"><span class="cmd">curl -fsSLO https://github.com/coddy-project/coddy-agent/releases/latest/download/coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.deb</span>
 <span class="cmd">sudo apt-get install ./coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.deb</span></code></pre>
+              </div>
             </div>
-          </div>
-          <div class="method" data-method="linux-rpm">
-            <div class="install-code">
-              <button type="button" class="install-copy" data-copy-for="cmd-rpm" aria-label="Копировать команды установки rpm">Копировать</button>
-              <pre><code id="cmd-rpm"><span class="cmd">curl -fsSLO https://github.com/coddy-project/coddy-agent/releases/latest/download/coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.rpm</span>
+            <div class="method" data-method="linux-rpm">
+              <div class="install-code">
+                <button type="button" class="install-copy" data-copy-for="cmd-rpm" aria-label="Копировать команды установки rpm">Копировать</button>
+                <pre><code id="cmd-rpm"><span class="cmd">curl -fsSLO https://github.com/coddy-project/coddy-agent/releases/latest/download/coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.rpm</span>
 <span class="cmd">sudo dnf install ./coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.rpm</span></code></pre>
+              </div>
             </div>
-          </div>
-          <div class="install-bar">
-            <div class="methods" role="tablist" aria-label="Способ установки в Linux">
-              <button type="button" class="method-tab active" data-method="linux-script" role="tab" aria-selected="true">Скрипт</button>
-              <button type="button" class="method-tab" data-method="linux-deb" role="tab" aria-selected="false">Debian / Ubuntu</button>
-              <button type="button" class="method-tab" data-method="linux-rpm" role="tab" aria-selected="false">Fedora / RHEL</button>
+            <div class="install-bar">
+              <div class="methods" role="tablist" aria-label="Способ установки в Linux">
+                <button type="button" class="method-tab active" data-method="linux-script" role="tab" aria-selected="true">Скрипт</button>
+                <button type="button" class="method-tab" data-method="linux-deb" role="tab" aria-selected="false">Debian / Ubuntu</button>
+                <button type="button" class="method-tab" data-method="linux-rpm" role="tab" aria-selected="false">Fedora / RHEL</button>
+              </div>
+              <a class="install-view method active" data-method="linux-script" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.sh" target="_blank" rel="noopener noreferrer">Посмотреть скрипт установки <span aria-hidden="true">&#8599;</span></a>
+              <a class="install-view method" data-method="linux-deb" href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">Файлы релиза <span aria-hidden="true">&#8599;</span></a>
+              <a class="install-view method" data-method="linux-rpm" href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">Файлы релиза <span aria-hidden="true">&#8599;</span></a>
             </div>
-            <a class="install-view method active" data-method="linux-script" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.sh" target="_blank" rel="noopener noreferrer">Посмотреть скрипт установки <span aria-hidden="true">&#8599;</span></a>
-            <a class="install-view method" data-method="linux-deb" href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">Файлы релиза <span aria-hidden="true">&#8599;</span></a>
-            <a class="install-view method" data-method="linux-rpm" href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">Файлы релиза <span aria-hidden="true">&#8599;</span></a>
+            <p class="install-note method active" data-method="linux-script">
+              Кладёт бинарник последнего релиза в PATH, ставит справку man и автодополнение команд и создаёт <code>~/.coddy/config.yaml</code> из примера, если его ещё нет. В Termux на Android тот же скрипт скачивает сборку для Android.
+            </p>
+            <p class="install-note method" data-method="linux-deb">
+              Замените <code>amd64</code> на <code>arm64</code> для 64-битной ARM или выберите файл в <a href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">последнем релизе</a>. Пакет устанавливает <code>/usr/bin/coddy</code>, <code>man coddy</code>, автодополнение команд и пользовательскую службу systemd для <code>coddy serve install</code>, системную службу и системную учётную запись не создаёт, а <code>coddy update</code> передаёт обновление пакетному менеджеру.
+            </p>
+            <p class="install-note method" data-method="linux-rpm">
+              В openSUSE тот же файл ставится через <code>zypper</code>. Замените <code>amd64</code> на <code>arm64</code> для 64-битной ARM или выберите файл в <a href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">последнем релизе</a>. Пакет устанавливает <code>/usr/bin/coddy</code>, <code>man coddy</code>, автодополнение команд и пользовательскую службу systemd для <code>coddy serve install</code>, системную службу и системную учётную запись не создаёт, а <code>coddy update</code> передаёт обновление пакетному менеджеру.
+            </p>
           </div>
-          <p class="install-note method active" data-method="linux-script">
-            Кладёт бинарник последнего релиза в PATH, ставит справку man и автодополнение команд и создаёт <code>~/.coddy/config.yaml</code> из примера, если его ещё нет. В Termux на Android тот же скрипт скачивает сборку для Android.
-          </p>
-          <p class="install-note method" data-method="linux-deb">
-            Замените <code>amd64</code> на <code>arm64</code> для 64-битной ARM или выберите файл в <a href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">последнем релизе</a>. Пакет устанавливает <code>/usr/bin/coddy</code>, <code>man coddy</code>, автодополнение команд и пользовательскую службу systemd для <code>coddy serve install</code>, системную службу и системную учётную запись не создаёт, а <code>coddy update</code> передаёт обновление пакетному менеджеру.
-          </p>
-          <p class="install-note method" data-method="linux-rpm">
-            В openSUSE тот же файл ставится через <code>zypper</code>. Замените <code>amd64</code> на <code>arm64</code> для 64-битной ARM или выберите файл в <a href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">последнем релизе</a>. Пакет устанавливает <code>/usr/bin/coddy</code>, <code>man coddy</code>, автодополнение команд и пользовательскую службу systemd для <code>coddy serve install</code>, системную службу и системную учётную запись не создаёт, а <code>coddy update</code> передаёт обновление пакетному менеджеру.
-          </p>
-        </div>
 
-        <div class="code-wrap" id="panel-mac" role="tabpanel" aria-labelledby="tab-mac">
-          <div class="method active" data-method="mac-script">
-            <div class="install-code">
-              <button type="button" class="install-copy" data-copy-for="cmd-mac" aria-label="Копировать команду установки">Копировать</button>
-              <pre><code id="cmd-mac"><span class="cmd">curl -fsSL https://coddy.dev/install.sh | bash</span></code></pre>
+          <div class="code-wrap" id="panel-mac" role="tabpanel" aria-labelledby="tab-mac">
+            <div class="method active" data-method="mac-script">
+              <div class="install-code">
+                <button type="button" class="install-copy" data-copy-for="cmd-mac" aria-label="Копировать команду установки">Копировать</button>
+                <pre><code id="cmd-mac"><span class="cmd">curl -fsSL https://coddy.dev/install.sh | bash</span></code></pre>
+              </div>
             </div>
-          </div>
-          <div class="method" data-method="mac-brew">
-            <div class="install-code">
-              <button type="button" class="install-copy" data-copy-for="cmd-brew" aria-label="Копировать команду установки Homebrew">Копировать</button>
-              <pre><code id="cmd-brew"><span class="cmd">brew install coddy-project/coddy-agent/coddy</span></code></pre>
+            <div class="method" data-method="mac-brew">
+              <div class="install-code">
+                <button type="button" class="install-copy" data-copy-for="cmd-brew" aria-label="Копировать команду установки Homebrew">Копировать</button>
+                <pre><code id="cmd-brew"><span class="cmd">brew install coddy-project/coddy-agent/coddy</span></code></pre>
+              </div>
             </div>
-          </div>
-          <div class="install-bar">
-            <div class="methods" role="tablist" aria-label="Способ установки в macOS">
-              <button type="button" class="method-tab active" data-method="mac-script" role="tab" aria-selected="true">Скрипт</button>
-              <button type="button" class="method-tab" data-method="mac-brew" role="tab" aria-selected="false">Homebrew</button>
+            <div class="install-bar">
+              <div class="methods" role="tablist" aria-label="Способ установки в macOS">
+                <button type="button" class="method-tab active" data-method="mac-script" role="tab" aria-selected="true">Скрипт</button>
+                <button type="button" class="method-tab" data-method="mac-brew" role="tab" aria-selected="false">Homebrew</button>
+              </div>
+              <a class="install-view method active" data-method="mac-script" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.sh" target="_blank" rel="noopener noreferrer">Посмотреть скрипт установки <span aria-hidden="true">&#8599;</span></a>
+              <a class="install-view method" data-method="mac-brew" href="https://coddy.dev/ru/docs/getting-started/homebrew" target="_blank" rel="noopener noreferrer">О тапе Homebrew <span aria-hidden="true">&#8599;</span></a>
             </div>
-            <a class="install-view method active" data-method="mac-script" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.sh" target="_blank" rel="noopener noreferrer">Посмотреть скрипт установки <span aria-hidden="true">&#8599;</span></a>
-            <a class="install-view method" data-method="mac-brew" href="https://coddy.dev/ru/docs/getting-started/homebrew" target="_blank" rel="noopener noreferrer">О тапе Homebrew <span aria-hidden="true">&#8599;</span></a>
+            <p class="install-note method active" data-method="mac-script">
+              Кладёт бинарник последнего релиза в PATH, ставит справку man и автодополнение команд и создаёт <code>~/.coddy/config.yaml</code> из примера, если его ещё нет.
+            </p>
+            <p class="install-note method" data-method="mac-brew">
+              Homebrew-пакет лежит в собственном тапе Coddy, и каждый релиз его обновляет. Он добавляет <code>man coddy</code> и автодополнение команд, сам снимает флаг карантина, а <code>coddy update</code> передаёт обновление команде <code>brew upgrade --cask coddy</code>.
+            </p>
           </div>
-          <p class="install-note method active" data-method="mac-script">
-            Кладёт бинарник последнего релиза в PATH, ставит справку man и автодополнение команд и создаёт <code>~/.coddy/config.yaml</code> из примера, если его ещё нет.
-          </p>
-          <p class="install-note method" data-method="mac-brew">
-            Homebrew-пакет лежит в собственном тапе Coddy, и каждый релиз его обновляет. Он добавляет <code>man coddy</code> и автодополнение команд, сам снимает флаг карантина, а <code>coddy update</code> передаёт обновление команде <code>brew upgrade --cask coddy</code>.
-          </p>
-        </div>
 
-        <div class="code-wrap" id="panel-win" role="tabpanel" aria-labelledby="tab-win">
-          <div class="method active">
-            <div class="install-code">
-              <button type="button" class="install-copy" data-copy-for="cmd-win" aria-label="Копировать команду установки">Копировать</button>
-              <pre><code id="cmd-win"><span class="cmd">irm https://coddy.dev/install.ps1 | iex</span></code></pre>
+          <div class="code-wrap" id="panel-win" role="tabpanel" aria-labelledby="tab-win">
+            <div class="method active">
+              <div class="install-code">
+                <button type="button" class="install-copy" data-copy-for="cmd-win" aria-label="Копировать команду установки">Копировать</button>
+                <pre><code id="cmd-win"><span class="cmd">irm https://coddy.dev/install.ps1 | iex</span></code></pre>
+              </div>
             </div>
+            <div class="install-bar">
+              <a class="install-view" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.ps1" target="_blank" rel="noopener noreferrer">Посмотреть скрипт установки <span aria-hidden="true">&#8599;</span></a>
+            </div>
+            <p class="install-note active">
+              Запустите команду в PowerShell. Она положит бинарник последнего релиза в PATH и создаст <code>~/.coddy/config.yaml</code> из примера, если его ещё нет.
+            </p>
           </div>
-          <div class="install-bar">
-            <a class="install-view" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.ps1" target="_blank" rel="noopener noreferrer">Посмотреть скрипт установки <span aria-hidden="true">&#8599;</span></a>
-          </div>
-          <p class="install-note active">
-            Запустите команду в PowerShell. Она положит бинарник последнего релиза в PATH и создаст <code>~/.coddy/config.yaml</code> из примера, если его ещё нет.
-          </p>
-        </div>
 
-        <div class="code-wrap" id="panel-docker" role="tabpanel" aria-labelledby="tab-docker">
-          <div class="method active" data-method="docker-run">
-            <div class="install-code">
-              <button type="button" class="install-copy" data-copy-for="cmd-docker" aria-label="Копировать команду Docker">Копировать</button>
-              <pre><code id="cmd-docker"><span class="cmd">docker run -d --name coddy \</span>
+          <div class="code-wrap" id="panel-docker" role="tabpanel" aria-labelledby="tab-docker">
+            <div class="method active" data-method="docker-run">
+              <div class="install-code">
+                <button type="button" class="install-copy" data-copy-for="cmd-docker" aria-label="Копировать команду Docker">Копировать</button>
+                <pre><code id="cmd-docker"><span class="cmd">docker run -d --name coddy \</span>
   -p 12345:12345 \
   -e OPENAI_API_KEY \
   -e CODDY_CONFIG=/home/user/.coddy/config.yaml \
   -v "$PWD/workspace:/workspace" \
   -v "$PWD/coddy_home:/home/user/.coddy" \
   ghcr.io/coddy-project/coddy-agent:latest</code></pre>
+              </div>
             </div>
-          </div>
-          <div class="method" data-method="docker-compose">
-            <div class="install-code">
-              <button type="button" class="install-copy" data-copy-for="cmd-compose" aria-label="Копировать Compose-файл">Копировать</button>
-              <pre><code id="cmd-compose">services:
+            <div class="method" data-method="docker-compose">
+              <div class="install-code">
+                <button type="button" class="install-copy" data-copy-for="cmd-compose" aria-label="Копировать Compose-файл">Копировать</button>
+                <pre><code id="cmd-compose">services:
   coddy:
     image: ghcr.io/coddy-project/coddy-agent:latest
     command: serve -H 0.0.0.0 -P 12345
@@ -340,49 +232,180 @@
       interval: 5s
       timeout: 3s
       retries: 20</code></pre>
+              </div>
             </div>
-          </div>
-          <div class="install-bar">
-            <div class="methods" role="tablist" aria-label="Способ установки через Docker">
-              <button type="button" class="method-tab active" data-method="docker-run" role="tab" aria-selected="true">docker run</button>
-              <button type="button" class="method-tab" data-method="docker-compose" role="tab" aria-selected="false">Compose</button>
+            <div class="install-bar">
+              <div class="methods" role="tablist" aria-label="Способ установки через Docker">
+                <button type="button" class="method-tab active" data-method="docker-run" role="tab" aria-selected="true">docker run</button>
+                <button type="button" class="method-tab" data-method="docker-compose" role="tab" aria-selected="false">Compose</button>
+              </div>
+              <a class="install-view method active" data-method="docker-run" href="https://coddy.dev/ru/docs/getting-started/docker" target="_blank" rel="noopener noreferrer">Руководство по Docker <span aria-hidden="true">&#8599;</span></a>
+              <a class="install-view method" data-method="docker-compose" href="https://github.com/coddy-project/coddy-agent/blob/main/docker-compose.yml" target="_blank" rel="noopener noreferrer">Compose-файл в репозитории <span aria-hidden="true">&#8599;</span></a>
             </div>
-            <a class="install-view method active" data-method="docker-run" href="https://coddy.dev/ru/docs/getting-started/docker" target="_blank" rel="noopener noreferrer">Руководство по Docker <span aria-hidden="true">&#8599;</span></a>
-            <a class="install-view method" data-method="docker-compose" href="https://github.com/coddy-project/coddy-agent/blob/main/docker-compose.yml" target="_blank" rel="noopener noreferrer">Compose-файл в репозитории <span aria-hidden="true">&#8599;</span></a>
+            <p class="install-note method active" data-method="docker-run">
+              Открывает веб-интерфейс по адресу <a href="http://localhost:12345" target="_blank" rel="noopener noreferrer">localhost:12345</a>. Агент работает в смонтированном каталоге <code>/workspace</code>; сессии, навыки и конфигурация лежат во втором томе. Образ собирается для <code>amd64</code> и <code>arm64</code> и публикуется в GitHub Container Registry, скачать его можно без входа в реестр. Вместо <code>latest</code> лучше закрепить конкретный релиз, например <code>ghcr.io/coddy-project/coddy-agent:<span class="pkg-version">X.Y.Z</span></code>.
+            </p>
+            <p class="install-note method" data-method="docker-compose">
+              Сохраните файл как <code>docker-compose.yaml</code> и запустите <code>docker compose up -d</code>. В репозитории лежат <a href="https://github.com/coddy-project/coddy-agent/blob/main/Dockerfile" target="_blank" rel="noopener noreferrer">Dockerfile</a>, <a href="https://github.com/coddy-project/coddy-agent/blob/main/docker-compose.yml" target="_blank" rel="noopener noreferrer">docker-compose.yml</a> для опубликованного образа и <a href="https://github.com/coddy-project/coddy-agent/blob/main/docker-compose.dev.yml" target="_blank" rel="noopener noreferrer">docker-compose.dev.yml</a> для сборки из исходников со своими тегами.
+            </p>
           </div>
-          <p class="install-note method active" data-method="docker-run">
-            Открывает веб-интерфейс по адресу <a href="http://localhost:12345" target="_blank" rel="noopener noreferrer">localhost:12345</a>. Агент работает в смонтированном каталоге <code>/workspace</code>; сессии, навыки и конфигурация лежат во втором томе. Образ собирается для <code>amd64</code> и <code>arm64</code> и публикуется в GitHub Container Registry, скачать его можно без входа в реестр. Вместо <code>latest</code> лучше закрепить конкретный релиз, например <code>ghcr.io/coddy-project/coddy-agent:<span class="pkg-version">X.Y.Z</span></code>.
-          </p>
-          <p class="install-note method" data-method="docker-compose">
-            Сохраните файл как <code>docker-compose.yaml</code> и запустите <code>docker compose up -d</code>. В репозитории лежат <a href="https://github.com/coddy-project/coddy-agent/blob/main/Dockerfile" target="_blank" rel="noopener noreferrer">Dockerfile</a>, <a href="https://github.com/coddy-project/coddy-agent/blob/main/docker-compose.yml" target="_blank" rel="noopener noreferrer">docker-compose.yml</a> для опубликованного образа и <a href="https://github.com/coddy-project/coddy-agent/blob/main/docker-compose.dev.yml" target="_blank" rel="noopener noreferrer">docker-compose.dev.yml</a> для сборки из исходников со своими тегами.
-          </p>
-        </div>
 
-        <div class="install-next" id="install-next">
-          <p class="install-next-title">Затем впишите ключ провайдера в <code>~/.coddy/config.yaml</code> и запустите</p>
-          <dl class="install-cmds">
-            <dt><code>coddy</code></dt>
-            <dd>терминальная консоль</dd>
-            <dt><code>coddy desktop</code></dt>
-            <dd>настольное приложение</dd>
-            <dt><code>coddy serve</code></dt>
-            <dd>веб-интерфейс</dd>
-            <dt><code>coddy acp</code></dt>
-            <dd>редактор по ACP</dd>
-            <dt><code>coddy update -y</code></dt>
-            <dd>будущие обновления</dd>
-          </dl>
+          <details>
+            <summary>Настройка и другие способы установки</summary>
+            <div class="install-next" id="install-next">
+              <p class="install-next-title">Затем впишите ключ провайдера в <code>~/.coddy/config.yaml</code> и запустите</p>
+              <dl class="install-cmds">
+                <dt><code>coddy</code></dt>
+                <dd>терминальная консоль</dd>
+                <dt><code>coddy desktop</code></dt>
+                <dd>настольное приложение</dd>
+                <dt><code>coddy serve</code></dt>
+                <dd>веб-интерфейс</dd>
+                <dt><code>coddy acp</code></dt>
+                <dd>редактор по ACP</dd>
+                <dt><code>coddy update -y</code></dt>
+                <dd>будущие обновления</dd>
+              </dl>
+            </div>
+            <p class="hint install-alt">
+              Другие способы установки и подробности описаны в
+              <a href="https://coddy.dev/ru/docs/getting-started/install" target="_blank" rel="noopener noreferrer">руководстве по установке</a>
+              · <a href="https://coddy.dev/ru/docs/getting-started/android" target="_blank" rel="noopener noreferrer">Android (Termux)</a>
+              <br>
+              Установка через Homebrew без имени тапа ещё в работе, см.
+              <a href="https://coddy.dev/ru/docs/getting-started/homebrew" target="_blank" rel="noopener noreferrer">страницу про Homebrew</a>
+            </p>
+          </details>
+        </div>
+        <div class="launch-actions">
+          <a class="launch-install" href="#start">Взлёт <span aria-hidden="true">&#8595;</span></a>
+          <a href="#demos">Демо</a>
         </div>
       </div>
-      <p class="hint install-alt">
-        Другие способы установки и подробности описаны в
-        <a href="https://coddy.dev/ru/docs/getting-started/install" target="_blank" rel="noopener noreferrer">руководстве по установке</a>
-        · <a href="https://coddy.dev/ru/docs/getting-started/android" target="_blank" rel="noopener noreferrer">Android (Termux)</a>
-        <br>
-        Установка через Homebrew без имени тапа ещё в работе, см.
-        <a href="https://coddy.dev/ru/docs/getting-started/homebrew" target="_blank" rel="noopener noreferrer">страницу про Homebrew</a>
-      </p>
+      <div class="pad" aria-hidden="true">
+        <svg class="ship" viewBox="0 0 520 580" fill="none">
+          <use href="/assets/coddy-ship.svg#body" x="260" y="302" />
+        </svg>
+      </div>
     </section>
+
+    <div class="journey">
+      <nav class="route" aria-labelledby="route-title">
+        <span class="visually-hidden" id="route-title">План полёта</span>
+        <a href="#start">Взлёт</a>
+        <a href="#server">Сервер</a>
+        <a href="#orbit">Орбиты</a>
+        <a href="#remote">Remote</a>
+        <a href="#swarm">Рой узлов</a>
+      </nav>
+
+      <section class="flight" id="start">
+        <div class="chapter">
+          <span class="stage">01 / Взлёт</span>
+          <h2>Где Вам удобнее работать?</h2>
+          <p>Подключите локальную модель или укажите ключ API провайдера. Откройте проект и попросите Coddy выяснить, почему упал тест.</p>
+          <div class="commands">
+            <a href="https://coddy.dev/ru/docs/surfaces/console">Консоль <code>coddy</code></a>
+            <a href="https://coddy.dev/ru/docs/surfaces/editors">IDE по ACP <code>coddy acp</code></a>
+            <a href="https://coddy.dev/ru/docs/surfaces/desktop">Настольное приложение <code>coddy desktop</code></a>
+          </div>
+        </div>
+        <img class="airborne" src="/assets/coddy-ship.svg" width="520" height="580" alt="" />
+      </section>
+
+      <section class="flight" id="server">
+        <div class="chapter">
+          <span class="stage">02 / Сервер</span>
+          <h2>Тесты идут, даже когда окно закрыто</h2>
+          <p>Запустите Coddy как службу и откройте веб-интерфейс. Настольное приложение подключится к службе, если у них общий домашний каталог Coddy. Когда Вы закроете приложение, агенты продолжат работу.</p>
+          <a href="https://coddy.dev/ru/docs/operate/serve">Как запустить Coddy в фоновом режиме</a>
+        </div>
+        <div class="logbook">
+          <div class="window-title"><img src="/assets/coddy-favicon.svg" alt="" width="32" height="32" />Coddy <span>Пример сессии</span></div>
+          <code>coddy serve</code>
+          <code>http://127.0.0.1:12345</code>
+          <p class="request">Запусти все тесты.</p>
+          <p class="passed">Все 42 теста прошли.</p>
+        </div>
+      </section>
+
+      <section class="flight" id="orbit">
+        <div class="chapter">
+          <span class="stage">03 / Орбиты</span>
+          <h2>Один сервер, четыре способа подключения</h2>
+          <p id="orbit-title">Выберите планету, чтобы узнать, как работать с Coddy.</p>
+        </div>
+        <div class="solar">
+          <div class="sun">Coddy</div>
+          <div class="planets" role="tablist" aria-labelledby="orbit-title">
+            <button type="button" role="tab" aria-selected="true" aria-controls="surface-extension" id="planet-extension">Расширение</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="surface-web" id="planet-web" tabindex="-1">Веб-интерфейс</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="surface-chat" id="planet-chat" tabindex="-1">Telegram</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="surface-app" id="planet-app" tabindex="-1">Десктоп</button>
+          </div>
+        </div>
+        <div class="readout">
+          <div role="tabpanel" id="surface-extension" aria-labelledby="planet-extension">
+            <h3><a href="https://coddy.dev/ru/docs/features/browser">Coddy for Browser</a></h3>
+            <p>Попросите Coddy в боковой панели проверить форму в открытой вкладке. На каждом новом сайте расширение сначала запросит разрешение.</p>
+            <a href="https://chromewebstore.google.com/detail/coddy-for-browser/pdppgelbaehcedjpgfonemkmglpjifni">Chrome Web Store</a>
+            <a href="https://addons.mozilla.org/firefox/addon/coddy-for-browser/">Firefox Add-ons</a>
+            <a href="#demos" id="browser-demo">Смотреть демо</a>
+          </div>
+          <div role="tabpanel" id="surface-web" aria-labelledby="planet-web" hidden>
+            <h3><a href="https://coddy.dev/ru/docs/surfaces/web-ui">Веб-интерфейс</a></h3>
+            <p>Откройте в браузере сессию из настольного приложения. Посмотрите результаты тестов, проверьте изменения и подтвердите следующий шаг.</p>
+          </div>
+          <div role="tabpanel" id="surface-chat" aria-labelledby="planet-chat" hidden>
+            <h3><a href="https://coddy.dev/ru/docs/surfaces/gateway">Telegram</a></h3>
+            <p>Подключите бота и с телефона попросите его ещё раз запустить тесты. У бота своя сессия. Этот чат можно открыть и в веб-интерфейсе.</p>
+          </div>
+          <div role="tabpanel" id="surface-app" aria-labelledby="planet-app" hidden>
+            <h3><a href="https://coddy.dev/ru/docs/surfaces/desktop">Настольное приложение</a></h3>
+            <p>В одной вкладке следите за тестами, а в другой попросите второго агента проверить код. Обе сессии останутся на сервере.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="flight" id="remote">
+        <div class="chapter">
+          <span class="stage">04 / Remote</span>
+          <h2>Перенесите работу на другую машину</h2>
+          <p>Из терминала или IDE на ноутбуке подключитесь к серверу Coddy с именем <code>nas02</code>. Агент работает с файлами на сервере, а Вы видите результат на ноутбуке по мере выполнения задачи.</p>
+          <div class="commands">
+            <div>Консоль <code>coddy --remote nas02</code></div>
+            <div>IDE по ACP <code>coddy acp --remote nas02</code></div>
+          </div>
+          <a href="https://coddy.dev/ru/docs/operate/remote#naming-a-remote">Как подключить удалённый сервер</a>
+        </div>
+        <div class="wormhole" aria-hidden="true">
+          <img src="/assets/wormhole.webp" width="1300" height="1300" alt="" loading="lazy" />
+          <img src="/assets/coddy-ship.svg" width="520" height="580" alt="" loading="lazy" />
+        </div>
+      </section>
+
+      <section class="flight" id="swarm">
+        <div class="chapter">
+          <span class="stage">05 / Рой узлов</span>
+          <h2>Управляйте агентами на разных машинах</h2>
+          <p>Запустите <code>coddy serve</code> на каждой машине. На одной из них включите ретранслятор с помощью <code>swarm.enable</code>, а на остальных добавьте его адрес в <code>swarm.join</code>.</p>
+          <p>На карте роя можно переключаться между агентами, следить за их сессиями и подтверждать запросы в одном окне браузера.</p>
+          <a href="https://coddy.dev/ru/docs/operate/swarm">Как настроить рой узлов</a>
+        </div>
+        <div class="constellation">
+          <p id="map-title">Выберите узел в примере роя</p>
+          <div class="relay">Ретранслятор</div>
+          <div class="nodes" role="tablist" aria-labelledby="map-title">
+            <button type="button" role="tab" aria-selected="true" aria-controls="node-mac" id="map-mac">macOS</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="node-linux" id="map-linux" tabindex="-1">Linux</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="node-android" id="map-android" tabindex="-1">Android</button>
+          </div>
+          <div class="activity" role="tabpanel" id="node-mac" aria-labelledby="map-mac"><strong>Описание релиза</strong> Черновик готов к проверке</div>
+          <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Сборка на сервере</strong> Агент ждёт разрешения на сборку контейнера</div>
+          <div class="activity" role="tabpanel" id="node-android" aria-labelledby="map-android" hidden><strong>Проверки на телефоне</strong> Агент запускает тесты в Termux</div>
+        </div>
+      </section>
+    </div>
 
     <section id="demos">
       <h2>Coddy в работе</h2>
@@ -762,14 +785,19 @@
       window.addEventListener("resize", trackFlight);
       trackFlight();
 
-      var nodes = Array.from(document.querySelectorAll(".nodes button"));
-      wireTablist(nodes, function (selected) {
-        nodes.forEach(function (node) {
-          var active = node === selected;
-          node.setAttribute("aria-selected", String(active));
-          node.tabIndex = active ? 0 : -1;
-          document.getElementById(node.getAttribute("aria-controls")).hidden = !active;
+      document.querySelectorAll(".flight [role=tablist]").forEach(function (group) {
+        var tabs = Array.from(group.querySelectorAll("button"));
+        wireTablist(tabs, function (selected) {
+          tabs.forEach(function (tab) {
+            var active = tab === selected;
+            tab.setAttribute("aria-selected", String(active));
+            tab.tabIndex = active ? 0 : -1;
+            document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+          });
         });
+      });
+      document.getElementById("browser-demo").addEventListener("click", function () {
+        document.getElementById("tab-browser").click();
       });
 
       var installTabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));

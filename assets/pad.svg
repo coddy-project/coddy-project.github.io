@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 580" fill="none">
+  <defs>
+    <pattern id="braces" width="40" height="46" patternUnits="userSpaceOnUse" x="94" y="170">
+      <path d="M0 0 40 46H0L40 0Z" stroke="#452f55" stroke-width="5"/>
+      <path d="M0 0 40 46H0" stroke="#de917b"/>
+    </pattern>
+    <linearGradient id="edge"><stop stop-color="#12102c"/><stop offset=".8" stop-color="#594777"/><stop offset="1" stop-color="#ffa578"/></linearGradient>
+    <linearGradient id="deck" x2="0" y2="1"><stop stop-color="#382d52"/><stop offset="1" stop-color="#09091c"/></linearGradient>
+    <filter id="haze" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
+    <g id="lamp"><circle r="8" fill="#ff5a26" filter="url(#haze)"/><circle r="3" fill="#fff1bb"/></g>
+    <g id="arm"><path d="M114 0H212L114 31Z" fill="#362747"/><path d="M114 0H218" stroke="#ffb388" stroke-width="2"/><rect x="113" y="2" width="104" height="6" fill="#251e41"/><use href="#lamp" x="174" y="6"/></g>
+  </defs>
+  <path d="M101 151V91m21 64v-34m295 325V260m-10 166v-97" stroke="#33224a" stroke-width="3"/>
+  <use href="#lamp" x="101" y="92"/><use href="#lamp" x="417" y="260"/>
+  <path fill="url(#braces)" d="M94 167h40v280H94z"/>
+  <path fill="url(#edge)" d="M86 147h13v301H86zm42 0h12v301h-12z"/>
+  <use href="#arm" y="233"/><use href="#arm" y="326"/>
+  <path fill="url(#edge)" d="M79 146h66v30H79zm0 140h66v18H79zm0 117h66v23H79z"/>
+  <path d="M83 153h48m-48 5h48m-48 135h48m-48 117h48" stroke="#ffd5a1" stroke-width="2" stroke-dasharray="5 3"/>
+  <path d="M11 448h464l45 46H0Z" fill="url(#deck)"/>
+  <path d="M45 450h415m-384 11h365" stroke="#18122f" stroke-width="12"/>
+  <path d="M39 448h427" stroke="#ffc28e" stroke-width="2"/>
+  <path d="M60 456h390" stroke="#ffaa69" stroke-width="3" stroke-dasharray="12 23"/>
+  <path d="M203 447v-18h114v18" fill="#2e254a" stroke="#ffbc80" stroke-width="2"/>
+  <use href="#lamp" x="54" y="445"/><use href="#lamp" x="451" y="445"/>
+</svg>

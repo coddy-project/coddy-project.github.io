@@ -11,6 +11,27 @@
     <linearGradient id="jet" x2="0" y2="1"><stop stop-color="white"/><stop offset=".22" stop-color="#ffefbe"/><stop offset=".55" stop-color="#ff9149"/><stop offset="1" stop-color="#ff4f1c" stop-opacity="0"/></linearGradient>
     <filter id="bloom" x="-200%" y="-50%" width="500%" height="220%"><feGaussianBlur stdDeviation="17"/></filter>
     <path id="spark" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="#fff"/>
+    <g id="body">
+      <path d="M-55-1Q-117 51-112 144Q-111 153-105 146Q-85 108-26 93L29 90Q84 108 105 146Q111 153 112 144Q117 51 55-1" fill="url(#wing)" stroke="#b49eff"/>
+      <path d="M61 15Q93 61 108 140Q82 96 37 83" fill="#28215f"/>
+      <path d="M-110 142Q-89 84-45 58L-37 89Q-80 104-110 142" fill="#fa9e62"/>
+      <path d="M-28 92L-33 118Q0 130 33 118L28 92" fill="url(#metal)" stroke="#ffc092" stroke-width="2"/>
+      <path d="M-44 66L-39 97Q0 112 39 97L44 66" fill="url(#wing)"/>
+      <path d="M0-238C-48-187-95-56-48 79Q0 99 48 79C95-56 48-187 0-238" fill="url(#hull)"/>
+      <path d="M0-238Q-24-211-42-161Q-8-181 42-161Q24-211 0-238" fill="url(#wing)"/>
+      <path d="M-41-162Q-8-181 42-162M-64-38Q0-60 64-38M-55 54Q0 71 55 54" stroke="#17162d" opacity=".33"/>
+      <path d="M-56 50Q0 66 56 50L50 73Q0 90-50 73Z" fill="url(#metal)"/>
+      <path d="M-54 59Q0 74 54 59" stroke="#b696ff" stroke-width="2"/>
+      <circle cx="-8" cy="-104" r="39" fill="url(#hull)" stroke="#636696"/>
+      <circle cx="-8" cy="-104" r="33" fill="url(#metal)" stroke="#151633"/>
+      <circle cx="-8" cy="-104" r="28" fill="url(#glass)"/>
+      <path d="M-31-109Q-24-132 2-128" stroke="white" stroke-width="3" opacity=".66" stroke-linecap="round"/>
+      <path d="M-4-1a15 15 0 1 1 16-14" stroke="#37305b" stroke-width="5" transform="translate(-5 -3) rotate(-45 -4 -16)" stroke-linecap="round"/>
+      <path d="M-9 12Q-28 70-12 131Q-9 139-6 131Q9 63-9 12" fill="url(#wing)" stroke="#7c6abd"/>
+      <path d="M-9 18Q-19 64-10 128" stroke="#fef0ff" opacity=".8"/>
+      <path d="M-40-134Q-67-49-43 38" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+      <path d="M33 8v22m5-24v22m5-24v22" stroke="#292649" stroke-width="2"/>
+    </g>
   </defs>
   <g stroke="#d7d2ff" stroke-linecap="round">
     <path d="M16 355 122 236m241 113 86-96M94 221l36-40M390 324l76-85M251 99l41-46" opacity=".28"/>
@@ -22,24 +43,6 @@
     <path d="M-26 113Q-34 180 0 407Q35 180 26 113" fill="url(#jet)"/>
     <path d="M-20 118Q-17 211 0 278Q22 183 20 118" fill="url(#jet)"/>
     <path d="M-47 172l8 52m73-84 5 38M-30 245l6 27m66-50 2 14" stroke="#ffcc90" stroke-width="2"/>
-    <path d="M-55-1Q-117 51-112 144Q-111 153-105 146Q-85 108-26 93L29 90Q84 108 105 146Q111 153 112 144Q117 51 55-1" fill="url(#wing)" stroke="#b49eff"/>
-    <path d="M61 15Q93 61 108 140Q82 96 37 83" fill="#28215f"/>
-    <path d="M-110 142Q-89 84-45 58L-37 89Q-80 104-110 142" fill="#fa9e62"/>
-    <path d="M-28 92L-33 118Q0 130 33 118L28 92" fill="url(#metal)" stroke="#ffc092" stroke-width="2"/>
-    <path d="M-44 66L-39 97Q0 112 39 97L44 66" fill="url(#wing)"/>
-    <path d="M0-238C-48-187-95-56-48 79Q0 99 48 79C95-56 48-187 0-238" fill="url(#hull)"/>
-    <path d="M0-238Q-24-211-42-161Q-8-181 42-161Q24-211 0-238" fill="url(#wing)"/>
-    <path d="M-41-162Q-8-181 42-162M-64-38Q0-60 64-38M-55 54Q0 71 55 54" stroke="#17162d" opacity=".33"/>
-    <path d="M-56 50Q0 66 56 50L50 73Q0 90-50 73Z" fill="url(#metal)"/>
-    <path d="M-54 59Q0 74 54 59" stroke="#b696ff" stroke-width="2"/>
-    <circle cx="-8" cy="-104" r="39" fill="url(#hull)" stroke="#636696"/>
-    <circle cx="-8" cy="-104" r="33" fill="url(#metal)" stroke="#151633"/>
-    <circle cx="-8" cy="-104" r="28" fill="url(#glass)"/>
-    <path d="M-31-109Q-24-132 2-128" stroke="white" stroke-width="3" opacity=".66" stroke-linecap="round"/>
-    <path d="M-4-1a15 15 0 1 1 16-14" stroke="#37305b" stroke-width="5" transform="translate(-5 -3) rotate(-45 -4 -16)" stroke-linecap="round"/>
-    <path d="M-9 12Q-28 70-12 131Q-9 139-6 131Q9 63-9 12" fill="url(#wing)" stroke="#7c6abd"/>
-    <path d="M-9 18Q-19 64-10 128" stroke="#fef0ff" opacity=".8"/>
-    <path d="M-40-134Q-67-49-43 38" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".6"/>
-    <path d="M33 8v22m5-24v22m5-24v22" stroke="#292649" stroke-width="2"/>
+    <use href="#body"/>
   </g>
 </svg>
