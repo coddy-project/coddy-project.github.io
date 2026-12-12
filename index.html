@@ -115,7 +115,7 @@
           "ReAct loop with filesystem and shell tools",
           "Desktop app, terminal console TUI, embedded web UI, OpenAI-compatible HTTP API",
           "Agent Client Protocol (ACP) server for Zed, Obsidian, VS Code",
-          "Telegram gateway",
+          "Telegram and Pachca gateways",
           "Coddy for Browser, an extension for Chrome, Yandex Browser and Firefox: the web UI in the side panel and any chat working in your tabs",
           "MCP servers, Cursor-style rules, skills, hooks, AGENTS.md",
           "Subagents, background tasks, cron scheduler, long-term memory, context compaction",
@@ -428,7 +428,7 @@
           </details>
         </div>
         <div class="launch-actions">
-          <a class="launch-install" href="#start">Liftoff <span aria-hidden="true">&#8595;</span></a>
+          <a class="launch-install" href="#start">How to start <span aria-hidden="true">&#8595;</span></a>
           <a href="#demos">Demo</a>
         </div>
       </div>
@@ -440,18 +440,18 @@
     <div class="journey">
       <nav class="route" aria-labelledby="route-title">
         <span class="visually-hidden" id="route-title">Flight plan</span>
-        <a href="#start">Liftoff</a>
+        <a href="#install">Install</a>
         <a href="#server">Server</a>
-        <a href="#orbit">Orbits</a>
-        <a href="#remote">Remote mode</a>
+        <a href="#orbit"><span>Work surfaces</span></a>
+        <a href="#remote">Cloud</a>
         <a href="#swarm">Swarm</a>
       </nav>
 
       <section class="flight" id="start">
         <div class="chapter">
-          <span class="stage">01 / Liftoff</span>
+          <span class="stage">01 / Installation</span>
           <h2>Where do you work?</h2>
-          <p>Connect a local model or enter your provider's API key. Open a project and ask Coddy to find out why a test failed.</p>
+          <p>Connect a local model or enter your provider's API key. Open a project folder and ask Coddy to summarize your meeting notes.</p>
           <div class="commands">
             <a href="https://coddy.dev/docs/surfaces/console">Console <code>coddy</code></a>
             <a href="https://coddy.dev/docs/surfaces/editors">IDE over ACP <code>coddy acp</code></a>
@@ -459,66 +459,204 @@
           </div>
         </div>
         <img class="airborne" src="assets/coddy-ship.svg" width="520" height="580" alt="" />
+        <div class="chapter-demo" id="demos">
+          <h3>See it in action</h3>
+          <div class="glass showcase">
+            <div class="showcase-tabs" role="tablist" aria-label="Coddy surfaces">
+              <button type="button" class="showcase-tab" role="tab" aria-selected="true" aria-controls="shot-desktop" id="tab-desktop">Desktop app</button>
+              <button type="button" class="showcase-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="shot-terminal" id="tab-terminal">Terminal</button>
+              <button type="button" class="showcase-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="shot-acp" id="tab-acp">Editor (ACP)</button>
+            </div>
+            <div class="showcase-panel" id="shot-desktop" role="tabpanel" aria-labelledby="tab-desktop">
+              <div class="desktop-views" role="tablist" aria-labelledby="tab-desktop">
+                <button type="button" role="tab" aria-selected="true" aria-controls="view-tabs" id="view-tabs-tab">Chats</button>
+                <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="view-menu" id="view-menu-tab">App menu</button>
+                <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="view-light" id="view-light-tab">Light theme</button>
+              </div>
+              <div role="tabpanel" id="view-tabs" aria-labelledby="view-tabs-tab">
+                <a class="showcase-still" href="assets/demo/desktop-tabs.webp" target="_blank" rel="noopener">
+                  <img src="assets/demo/desktop-tabs.webp" width="1280" height="800" alt="Coddy desktop with two chats in separate tabs" loading="lazy" />
+                </a>
+              </div>
+              <div role="tabpanel" id="view-menu" aria-labelledby="view-menu-tab" hidden>
+                <a class="showcase-still" href="assets/demo/desktop-menu.webp" target="_blank" rel="noopener">
+                  <img src="assets/demo/desktop-menu.webp" width="1280" height="800" alt="Coddy desktop menu with window and startup settings" loading="lazy" />
+                </a>
+              </div>
+              <div role="tabpanel" id="view-light" aria-labelledby="view-light-tab" hidden>
+                <a class="showcase-still" href="assets/demo/desktop-light.webp" target="_blank" rel="noopener">
+                  <img src="assets/demo/desktop-light.webp" width="1280" height="800" alt="Coddy desktop chat in the light theme" loading="lazy" />
+                </a>
+              </div>
+              <p class="showcase-caption">Run <code>coddy desktop</code> to open a window with one chat per tab. Select a view above or open the screenshot at full size.</p>
+            </div>
+            <div class="showcase-panel" id="shot-terminal" role="tabpanel" aria-labelledby="tab-terminal" hidden>
+              <button
+                type="button"
+                class="demo-player"
+                data-video="assets/demo/coddy-tui-demo.mp4?v=13"
+                aria-label="Play demo: Coddy console TUI, 2:11"
+              >
+                <img src="assets/demo/poster-tui.jpg?v=13" width="1280" height="720" alt="Coddy console after a session goal is complete, the goal status in the footer" loading="lazy" />
+                <span class="demo-play" aria-hidden="true"></span>
+                <span class="demo-duration" aria-hidden="true">2:11</span>
+              </button>
+              <p class="showcase-caption">
+                Bare <code>coddy</code> in a terminal: pick a model with <code>Ctrl+L</code>, hand the agent a
+                <code>/goal</code> that a second model checks, queue a follow-up while the turn runs, ship the change with
+                a <code>/commit</code> skill, look things up on <code>F1</code> and resume with <code>coddy -c</code>.
+              </p>
+            </div>
+            <div class="showcase-panel" id="shot-acp" role="tabpanel" aria-labelledby="tab-acp" hidden>
+              <button
+                type="button"
+                class="demo-player"
+                data-video="assets/demo/coddy-zed-acp-demo.mp4?v=13"
+                aria-label="Play demo: Coddy inside Zed over ACP, 2:17"
+              >
+                <img src="assets/demo/poster-zed.jpg?v=13" width="1280" height="720" alt="Zed with the Coddy thread showing the verdict of a session goal" loading="lazy" />
+                <span class="demo-play" aria-hidden="true"></span>
+                <span class="demo-duration" aria-hidden="true">2:17</span>
+              </button>
+              <p class="showcase-caption">
+                Zed launches <code>coddy acp</code> for the workspace, and coddy's own modes, models and permission
+                policy show up in the editor's agent panel. A <code>/goal</code> runs in a fresh worktree, and a shell
+                command the safety check calls safe runs without a prompt. One entry in Zed's
+                <code>settings.json</code>:
+              </p>
+              <pre class="showcase-code"><code>"agent_servers": {
+  "Coddy": { "type": "custom", "command": "coddy", "args": ["acp"] }
+}</code></pre>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="flight" id="server">
         <div class="chapter">
           <span class="stage">02 / Server</span>
-          <h2>Close the window. Keep the tests running.</h2>
-          <p>Run Coddy as a service and open the web UI. The desktop app connects to the service if both use the same Coddy home. Your agents keep working after you close the app.</p>
-          <a href="https://coddy.dev/docs/operate/serve">Run Coddy as a service</a>
+          <h2>Your personal web agent</h2>
+          <p>Run Coddy on your home server or a VPS. Give it a task, close your laptop and pick up the conversation in a browser on your phone. Your agent keeps working on the server.</p>
+          <div class="service-start">
+            <code>coddy serve</code>
+            <a href="https://coddy.dev/docs/operate/serve">Set up the service</a>
+          </div>
         </div>
         <div class="logbook">
           <div class="window-title"><img src="assets/coddy-favicon.svg" alt="" width="32" height="32" />Coddy <span>Example session</span></div>
-          <code>coddy serve</code>
-          <code>http://127.0.0.1:12345</code>
-          <p class="request">Run the full test suite.</p>
-          <p class="passed">All 42 tests passed.</p>
+          <p class="request"><time>21:30</time> By morning, summarize the decisions in my meeting notes.</p>
+          <p class="reply"><time>07:00</time> I found five decisions. Two still need an owner. I saved the summary with links to the notes.</p>
+        </div>
+        <div class="chapter-demo" id="shot-webui">
+          <h3>Web UI</h3>
+          <button
+            type="button"
+            class="demo-player"
+            data-video="assets/demo/coddy-webui-demo.mp4?v=13"
+            aria-label="Play demo: Coddy web UI, 1:50"
+          >
+            <img src="assets/demo/poster-webui.jpg?v=13" width="1280" height="720" alt="Coddy web UI edits window with the patch of each changed file" loading="lazy" />
+            <span class="demo-play" aria-hidden="true"></span>
+            <span class="demo-duration" aria-hidden="true">1:50</span>
+          </button>
+          <p class="showcase-caption">
+            The same agent served by <code>coddy serve</code>: a picture read by the model, a <code>/goal</code> that
+            moves the work into a git worktree and that a supervisor model confirms, the edits window with the patch
+            of each file, the Files window, and a <code>/commit</code> skill from the slash menu.
+          </p>
         </div>
       </section>
 
       <section class="flight" id="orbit">
         <div class="chapter">
-          <span class="stage">03 / Orbits</span>
-          <h2>One server, four ways in</h2>
-          <p id="orbit-title">Pick a planet to see how you can work with Coddy.</p>
+          <span class="stage">03 / Work surfaces</span>
+          <h2>Five ways to work with Coddy</h2>
+          <p id="orbit-title">Choose a planet or one of its moons.</p>
         </div>
         <div class="solar">
           <div class="sun">Coddy</div>
           <div class="planets" role="tablist" aria-labelledby="orbit-title">
-            <button type="button" role="tab" aria-selected="true" aria-controls="surface-extension" id="planet-extension">Extension</button>
+            <button type="button" role="tab" aria-selected="true" aria-controls="surface-extension" id="planet-extension">Browser</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-web" id="planet-web" tabindex="-1">Web UI</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="surface-chat" id="planet-chat" tabindex="-1">Telegram</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="surface-chat" id="planet-chat" tabindex="-1">Messengers</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="surface-android" id="planet-android" tabindex="-1">Android</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="surface-app" id="planet-app" tabindex="-1">Desktop app</button>
+          </div>
+          <div class="moons browsers" role="group" aria-labelledby="planet-extension">
+            <button type="button" id="moon-chrome" aria-controls="surface-extension" aria-pressed="true">Chrome</button>
+            <button type="button" id="moon-firefox" aria-controls="surface-extension" aria-pressed="false">Firefox</button>
+            <button type="button" id="moon-edge" aria-controls="surface-extension" aria-pressed="false">Edge</button>
+            <button type="button" id="moon-yandex" aria-controls="surface-extension" aria-pressed="false">Yandex</button>
+          </div>
+          <div class="moons" role="group" aria-labelledby="planet-chat">
+            <button type="button" id="moon-telegram" aria-controls="surface-chat" aria-pressed="false">Telegram</button>
+            <button type="button" id="moon-pachca" aria-controls="surface-chat" aria-pressed="false">Pachca</button>
           </div>
         </div>
         <div class="readout">
           <div role="tabpanel" id="surface-extension" aria-labelledby="planet-extension">
             <h3><a href="https://coddy.dev/docs/features/browser">Coddy for Browser</a></h3>
-            <p>Ask Coddy in the side panel to check a form in an open tab. The extension asks for permission before acting on each new site.</p>
-            <a href="https://chromewebstore.google.com/detail/coddy-for-browser/pdppgelbaehcedjpgfonemkmglpjifni">Chrome Web Store</a>
-            <a href="https://addons.mozilla.org/firefox/addon/coddy-for-browser/">Firefox Add-ons</a>
-            <a href="#demos" id="browser-demo">Watch the demo</a>
+            <p>Ask Coddy to check a form in an open tab. The extension asks for permission before acting on each new site.</p>
+            <strong id="info-chrome">Chrome 116+</strong>
+            <strong id="info-firefox" hidden>Firefox 139+</strong>
+            <strong id="info-edge" hidden>Microsoft Edge</strong>
+            <strong id="info-yandex" hidden>Yandex Browser</strong>
+            <a id="chrome-store" href="https://chromewebstore.google.com/detail/coddy-for-browser/pdppgelbaehcedjpgfonemkmglpjifni">Chrome Web Store</a>
+            <a id="firefox-store" href="https://addons.mozilla.org/firefox/addon/coddy-for-browser/" hidden>Firefox Add-ons</a>
+            <a href="#shot-browser">Watch the demo</a>
           </div>
           <div role="tabpanel" id="surface-web" aria-labelledby="planet-web" hidden>
             <h3><a href="https://coddy.dev/docs/surfaces/web-ui">Web UI</a></h3>
-            <p>Open the desktop session in your browser. Check the test results, review the changes and approve the next step.</p>
+            <p>Open a desktop session in your browser. Read the summary, check the source notes and ask Coddy to add a deadline for each decision.</p>
+            <a href="#shot-webui">Watch the demo</a>
           </div>
           <div role="tabpanel" id="surface-chat" aria-labelledby="planet-chat" hidden>
-            <h3><a href="https://coddy.dev/docs/surfaces/gateway">Telegram</a></h3>
-            <p>Connect a bot and ask it to rerun the tests from your phone. The bot has its own session. You can open that chat in the web UI too.</p>
+            <h3>Messengers</h3>
+            <div id="info-telegram">
+              <a href="https://coddy.dev/docs/surfaces/gateway">Telegram</a>
+              <p>Ask your Telegram bot which decisions still need an owner. The bot has its own session. You can open the same chat in the web UI.</p>
+            </div>
+            <div id="info-pachca" hidden>
+              <a href="https://coddy.dev/docs/surfaces/pachca">Pachca</a>
+              <p>Mention the bot in a team chat or reply to its message. Follow the same conversation in the Coddy web UI.</p>
+            </div>
+          </div>
+          <div role="tabpanel" id="surface-android" aria-labelledby="planet-android" hidden>
+            <h3><a href="https://coddy.dev/docs/getting-started/android">Android (Termux)</a></h3>
+            <p>Run the agent on your phone in Termux. Start a console session or connect the phone to a swarm and work with its files from your laptop.</p>
+            <a href="#shot-android">Watch the demo</a>
           </div>
           <div role="tabpanel" id="surface-app" aria-labelledby="planet-app" hidden>
             <h3><a href="https://coddy.dev/docs/surfaces/desktop">Desktop</a></h3>
-            <p>Keep the test run open in one tab and ask another agent to review the code in a second tab. Both sessions stay on the server.</p>
+            <p>Review the summary in one tab and draft a message to the team in another. If the desktop app and service share a Coddy home, both sessions run on the server.</p>
+            <a href="#demos" id="desktop-demo">See it in action</a>
           </div>
+        </div>
+        <div class="chapter-demo" id="shot-browser">
+          <h3>Coddy for Browser</h3>
+          <button
+            type="button"
+            class="demo-player"
+            data-video="assets/demo/coddy-browser-demo.mp4"
+            aria-label="Play demo: Coddy for Browser in Chrome, 1:38"
+          >
+            <img src="assets/demo/poster-browser.jpg" width="1280" height="720" alt="Chrome with the Coddy web UI in the side panel asking whether Coddy may use a website" loading="lazy" />
+            <span class="demo-play" aria-hidden="true"></span>
+            <span class="demo-duration" aria-hidden="true">1:38</span>
+          </button>
+          <p class="showcase-caption">
+            <a href="https://github.com/coddy-project/coddy-for-browser" target="_blank" rel="noopener noreferrer">Coddy for Browser</a>
+            shows the web UI of your <code>coddy serve</code> in Chrome's side panel. Asked to search, a chat types into
+            the page, opens a result and answers in the panel, and the extension asks before Coddy acts on each new
+            website. A chat of the console, an editor or another machine of the swarm drives the browser the same way.
+          </p>
         </div>
       </section>
 
       <section class="flight" id="remote">
         <div class="chapter">
-          <span class="stage">04 / Remote</span>
-          <h2>Work on a different machine</h2>
+          <span class="stage">04 / Cloud</span>
+          <h2>Connect to your cloud agent</h2>
           <p>Keep your terminal or IDE on your laptop. Connect to a Coddy server named <code>nas02</code> and the agent works with the files on that server. You see the results as they come in.</p>
           <div class="commands">
             <div>Console <code>coddy --remote nas02</code></div>
@@ -542,89 +680,25 @@
         </div>
         <div class="constellation">
           <p id="map-title">Explore the example network</p>
-          <div class="relay">Relay</div>
-          <div class="nodes" role="tablist" aria-labelledby="map-title">
-            <button type="button" role="tab" aria-selected="true" aria-controls="node-mac" id="map-mac">macOS</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="node-linux" id="map-linux" tabindex="-1">Linux</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="node-android" id="map-android" tabindex="-1">Android</button>
+          <div class="galaxy">
+            <svg viewBox="0 0 580 500" aria-hidden="true">
+              <path class="mac-path" d="M107 76C112 187 237 128 290 259" />
+              <path class="linux-path" d="M473 76C464 187 349 128 290 259" />
+              <path class="android-path" d="M290 402C175 383 196 275 290 259" />
+            </svg>
+            <div class="relay">Relay</div>
+            <div class="nodes" role="tablist" aria-labelledby="map-title">
+              <button type="button" role="tab" aria-selected="true" aria-controls="node-mac" id="map-mac"><span class="system" aria-hidden="true"></span>macOS</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="node-linux" id="map-linux" tabindex="-1"><span class="system" aria-hidden="true"></span>Linux</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="node-android" id="map-android" tabindex="-1"><span class="system" aria-hidden="true"></span>Android</button>
+            </div>
           </div>
           <div class="activity" role="tabpanel" id="node-mac" aria-labelledby="map-mac"><strong>Release notes</strong> Draft ready for review</div>
           <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Server build</strong> Waiting for permission to build the container</div>
           <div class="activity" role="tabpanel" id="node-android" aria-labelledby="map-android" hidden><strong>Mobile checks</strong> Running tests in Termux</div>
         </div>
-      </section>
-    </div>
-
-    <section id="demos">
-      <h2>See it in action</h2>
-      <div class="glass showcase">
-        <div class="showcase-tabs" role="tablist" aria-label="Coddy surfaces">
-          <button type="button" class="showcase-tab active" role="tab" aria-selected="true" aria-controls="shot-webui" id="tab-webui" data-shot="shot-webui">Web UI</button>
-          <button type="button" class="showcase-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="shot-terminal" id="tab-terminal" data-shot="shot-terminal">Terminal</button>
-          <button type="button" class="showcase-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="shot-acp" id="tab-acp" data-shot="shot-acp">Editor (ACP)</button>
-          <button type="button" class="showcase-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="shot-android" id="tab-android" data-shot="shot-android">Android</button>
-          <button type="button" class="showcase-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="shot-browser" id="tab-browser" data-shot="shot-browser">Browser</button>
-        </div>
-
-        <div class="showcase-panel" id="shot-webui" role="tabpanel" aria-labelledby="tab-webui" tabindex="0">
-          <button
-            type="button"
-            class="demo-player"
-            data-video="assets/demo/coddy-webui-demo.mp4?v=13"
-            aria-label="Play demo: Coddy web UI, 1:50"
-          >
-            <img src="assets/demo/poster-webui.jpg?v=13" width="1280" height="720" alt="Coddy web UI edits window with the patch of each changed file" loading="lazy" />
-            <span class="demo-play" aria-hidden="true"></span>
-            <span class="demo-duration" aria-hidden="true">1:50</span>
-          </button>
-          <p class="showcase-caption">
-            The same agent served by <code>coddy serve</code>: a picture read by the model, a <code>/goal</code> that
-            moves the work into a git worktree and that a supervisor model confirms, the edits window with the patch
-            of each file, the Files window, and a <code>/commit</code> skill from the slash menu.
-          </p>
-        </div>
-
-        <div class="showcase-panel" id="shot-terminal" role="tabpanel" aria-labelledby="tab-terminal" tabindex="0" hidden>
-          <button
-            type="button"
-            class="demo-player"
-            data-video="assets/demo/coddy-tui-demo.mp4?v=13"
-            aria-label="Play demo: Coddy console TUI, 2:11"
-          >
-            <img src="assets/demo/poster-tui.jpg?v=13" width="1280" height="720" alt="Coddy console after a session goal is complete, the goal status in the footer" loading="lazy" />
-            <span class="demo-play" aria-hidden="true"></span>
-            <span class="demo-duration" aria-hidden="true">2:11</span>
-          </button>
-          <p class="showcase-caption">
-            Bare <code>coddy</code> in a terminal: pick a model with <code>Ctrl+L</code>, hand the agent a
-            <code>/goal</code> that a second model checks, queue a follow-up while the turn runs, ship the change with
-            a <code>/commit</code> skill, look things up on <code>F1</code> and resume with <code>coddy -c</code>.
-          </p>
-        </div>
-
-        <div class="showcase-panel" id="shot-acp" role="tabpanel" aria-labelledby="tab-acp" tabindex="0" hidden>
-          <button
-            type="button"
-            class="demo-player"
-            data-video="assets/demo/coddy-zed-acp-demo.mp4?v=13"
-            aria-label="Play demo: Coddy inside Zed over ACP, 2:17"
-          >
-            <img src="assets/demo/poster-zed.jpg?v=13" width="1280" height="720" alt="Zed with the Coddy thread showing the verdict of a session goal" loading="lazy" />
-            <span class="demo-play" aria-hidden="true"></span>
-            <span class="demo-duration" aria-hidden="true">2:17</span>
-          </button>
-          <p class="showcase-caption">
-            Zed launches <code>coddy acp</code> for the workspace, and coddy's own modes, models and permission
-            policy show up in the editor's agent panel. A <code>/goal</code> runs in a fresh worktree, and a shell
-            command the safety check calls safe runs without a prompt. One entry in Zed's
-            <code>settings.json</code>:
-          </p>
-          <pre class="showcase-code"><code>"agent_servers": {
-  "Coddy": { "type": "custom", "command": "coddy", "args": ["acp"] }
-}</code></pre>
-        </div>
-
-        <div class="showcase-panel" id="shot-android" role="tabpanel" aria-labelledby="tab-android" tabindex="0" hidden>
+        <div class="chapter-demo" id="shot-android">
+          <h3>Android (Termux)</h3>
           <button
             type="button"
             class="demo-player"
@@ -642,27 +716,8 @@
             <a href="https://coddy.dev/docs/tutorials/swarm-android-nodes" target="_blank" rel="noopener noreferrer">The tutorial</a>
           </p>
         </div>
-
-        <div class="showcase-panel" id="shot-browser" role="tabpanel" aria-labelledby="tab-browser" tabindex="0" hidden>
-          <button
-            type="button"
-            class="demo-player"
-            data-video="assets/demo/coddy-browser-demo.mp4"
-            aria-label="Play demo: Coddy for Browser in Chrome, 1:38"
-          >
-            <img src="assets/demo/poster-browser.jpg" width="1280" height="720" alt="Chrome with the Coddy web UI in the side panel asking whether Coddy may use a website" loading="lazy" />
-            <span class="demo-play" aria-hidden="true"></span>
-            <span class="demo-duration" aria-hidden="true">1:38</span>
-          </button>
-          <p class="showcase-caption">
-            <a href="https://github.com/coddy-project/coddy-for-browser" target="_blank" rel="noopener noreferrer">Coddy for Browser</a>
-            shows the web UI of your <code>coddy serve</code> in Chrome's side panel. Asked to search, a chat types into
-            the page, opens a result and answers in the panel, and the extension asks before Coddy acts on each new
-            website. A chat of the console, an editor or another machine of the swarm drives the browser the same way.
-          </p>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <section id="about">
       <h2>What is Coddy</h2>
@@ -741,7 +796,7 @@
           </a>
           <a class="glass feature feature-link" href="https://coddy.dev/docs/surfaces/gateway" target="_blank" rel="noopener noreferrer">
             <h4>Messenger gateway</h4>
-            <p>Telegram bot adapter with per-user sessions, group isolation modes, admin ACL, and native rich messages. Extensible to other messengers.</p>
+            <p>Run Telegram and Pachca bots in the same process, each with its own sessions. Open either conversation in the web UI.</p>
           </a>
         </div>
       </div>
@@ -949,19 +1004,47 @@
       window.addEventListener("resize", trackFlight);
       trackFlight();
 
+      var moonSelectors = new Map();
+      document.querySelectorAll(".moons").forEach(function (group) {
+        var planet = document.getElementById(group.getAttribute("aria-labelledby"));
+        var moons = group.querySelectorAll("button");
+        var selected = moons[0];
+        moons.forEach(function (moon) {
+          moon.addEventListener("click", function () {
+            selected = moon;
+            planet.click();
+          });
+        });
+        moonSelectors.set(planet, function (planetActive) {
+          moons.forEach(function (moon) {
+            var active = moon === selected;
+            moon.setAttribute("aria-pressed", String(active && planetActive));
+            document.getElementById(moon.id.replace("moon-", "info-")).hidden = !active;
+          });
+          if (planet.id === "planet-extension") {
+            var firefox = selected.id === "moon-firefox";
+            document.getElementById("chrome-store").hidden = firefox;
+            document.getElementById("firefox-store").hidden = !firefox;
+          }
+        });
+      });
+      document.getElementById("desktop-demo").addEventListener("click", function () {
+        document.getElementById("tab-desktop").click();
+      });
+
       document.querySelectorAll(".flight [role=tablist]").forEach(function (group) {
-        var tabs = Array.from(group.querySelectorAll("button"));
+        var tabs = Array.from(group.querySelectorAll(":scope > button"));
         wireTablist(tabs, function (selected) {
           tabs.forEach(function (tab) {
             var active = tab === selected;
             tab.setAttribute("aria-selected", String(active));
             tab.tabIndex = active ? 0 : -1;
-            document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+            if (moonSelectors.has(tab)) moonSelectors.get(tab)(active);
+            var panel = document.getElementById(tab.getAttribute("aria-controls"));
+            if (!active) panel.querySelectorAll("video").forEach(function (video) { video.pause(); });
+            panel.hidden = !active;
           });
         });
-      });
-      document.getElementById("browser-demo").addEventListener("click", function () {
-        document.getElementById("tab-browser").click();
       });
 
       var installTabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
@@ -1021,25 +1104,6 @@
         });
       });
 
-      var showcaseTabs = Array.prototype.slice.call(document.querySelectorAll(".showcase-tab"));
-      wireTablist(showcaseTabs, function (btn) {
-        var id = btn.getAttribute("data-shot");
-        showcaseTabs.forEach(function (t) {
-          var on = t === btn;
-          t.classList.toggle("active", on);
-          t.setAttribute("aria-selected", on ? "true" : "false");
-          t.tabIndex = on ? 0 : -1;
-          var panel = document.getElementById(t.getAttribute("data-shot"));
-          if (!panel) return;
-          if (!on) {
-            var playing = panel.querySelector("video");
-            if (playing && !playing.paused) playing.pause();
-          }
-          panel.hidden = !on;
-        });
-        void id;
-      });
-
       function copyInstallText(text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           return navigator.clipboard.writeText(text);
@@ -1077,8 +1141,20 @@
           if (poster) video.poster = poster.currentSrc || poster.src;
           video.src = btn.getAttribute("data-video");
           btn.replaceWith(video);
-          var p = video.play();
-          if (p && p.catch) p.catch(function () {});
+          video.addEventListener("play", function () {
+            document.querySelectorAll(".demo-video").forEach(function (other) {
+              if (other !== video) other.pause();
+            });
+          });
+          video.addEventListener("error", function () {
+            var link = document.createElement("a");
+            link.href = video.src;
+            link.textContent = btn.getAttribute("aria-label");
+            video.replaceWith(link);
+          });
+          video.play().catch(function (error) {
+            if (error.name !== "AbortError" && error.name !== "NotAllowedError") console.warn(error);
+          });
         });
       });
 
