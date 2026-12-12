@@ -250,7 +250,8 @@ class SocialPreviewTest(unittest.TestCase):
                 card = "compare" if "compare/" in path else "flight"
                 image = f"assets/og-{card}-{language}.jpg"
                 self.assertEqual(tags["og:url"], "https://coddy.dev/" + path.removesuffix("index.html"))
-                self.assertEqual(tags["og:image"], f"https://coddy.dev/{image}?v=2")
+                version = 3 if card == "flight" else 2
+                self.assertEqual(tags["og:image"], f"https://coddy.dev/{image}?v={version}")
                 self.assertTrue((ROOT / image).is_file())
                 self.assertEqual(tags["twitter:card"], "summary_large_image")
                 for key in ("title", "description", "image", "image:alt"):
