@@ -8,7 +8,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://coddy.dev/" />
     <xhtml:link rel="alternate" hreflang="ru" href="https://coddy.dev/ru/" />
     <image:image>
-      <image:loc>https://coddy.dev/assets/og-flight-en.jpg?v=2</image:loc>
+      <image:loc>https://coddy.dev/assets/og-flight-en.jpg?v=3</image:loc>
       <image:title>Coddy Agent - general-purpose agent in one Go binary</image:title>
     </image:image>
     <image:image>
@@ -48,7 +48,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://coddy.dev/" />
     <xhtml:link rel="alternate" hreflang="ru" href="https://coddy.dev/ru/" />
     <image:image>
-      <image:loc>https://coddy.dev/assets/og-flight-ru.jpg?v=2</image:loc>
+      <image:loc>https://coddy.dev/assets/og-flight-ru.jpg?v=3</image:loc>
       <image:title>Coddy Agent - универсальный агент в одном Go-бинарнике</image:title>
     </image:image>
   </url>

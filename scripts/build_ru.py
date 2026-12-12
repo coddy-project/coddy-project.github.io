@@ -202,7 +202,7 @@ def localize(page: str, source: str) -> str:
         social = {
             "title": "Coddy - единый ИИ-агент. Где угодно.",
             "description": "Работайте в приложении, терминале, IDE, браузере или мессенджере. Запустите Coddy на своём сервере или объедините несколько машин в рой.",
-            "image": "https://coddy.dev/assets/og-flight-ru.jpg?v=2",
+            "image": "https://coddy.dev/assets/og-flight-ru.jpg?v=3",
             "image:alt": "Единый ИИ-агент. Где угодно. Ракета Coddy взлетает над планетой на рассвете.",
         }
     page = set_meta(page, title=title, description=description, url="https://coddy.dev" + ru_path, social=social)

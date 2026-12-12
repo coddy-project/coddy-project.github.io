@@ -68,7 +68,7 @@ You're at the controls	Вы за штурвалом
 You set the goal, decide what Coddy can do on its own and check the result.	Вы ставите цель, решаете, что Coddy может делать самостоятельно, и проверяете результат.
 Flight log	Бортжурнал
 How Coddy keeps track	Что помнит Coddy
-When the conversation gets long, Coddy summarizes earlier steps and keeps recent messages in full.	Когда переписка становится длинной, Coddy кратко пересказывает первые шаги и сохраняет последние сообщения целиком.
+In long conversations, Coddy summarizes earlier messages and keeps recent ones in full. It can save important notes in long-term memory.	В длинной переписке Coddy суммаризирует ранние сообщения, а последние оставляет целиком. Важные заметки он может сохранять в долговременной памяти.
 Engine	Двигатель
 How the agent works	Как работает агент
 Coddy picks a tool, runs it and uses the result to decide what to do next.	Coddy выбирает инструмент, запускает его и по результату решает, что делать дальше.

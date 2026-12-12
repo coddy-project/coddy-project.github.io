@@ -35,7 +35,10 @@
         <path d="M-4-23H5M-22-6V3M22-6V3" stroke="#ff6543" stroke-width="4" stroke-linecap="round"/>
         <path d="M-31-7Q-26-26-7-31" stroke="white" stroke-width="3" opacity=".66" stroke-linecap="round"/>
       </g>
-      <path d="M-4-1a15 15 0 1 1 16-14" stroke="#37305b" stroke-width="5" transform="translate(-5 -3) rotate(-45 -4 -16)" stroke-linecap="round"/>
+      <g transform="translate(-9 -19)" stroke="#37305b">
+        <path d="M10.61-10.61a15 15 0 1 0 0 21.22" stroke-width="5" stroke-linecap="round"/>
+        <circle r="8" stroke-width="3.8"/>
+      </g>
       <path d="M-9 12Q-28 70-12 131Q-9 139-6 131Q9 63-9 12" fill="url(#wing)" stroke="#7c6abd"/>
       <path d="M-9 18Q-19 64-10 128" stroke="#fef0ff" opacity=".8"/>
       <path d="M-40-134Q-67-49-43 38" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".6"/>
