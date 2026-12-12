@@ -12,15 +12,15 @@ MIT License	Лицензия MIT
 GitHub, latest release	Последний релиз на GitHub
 Copy	Копировать
 Script	Скрипт
-View install script	Посмотреть скрипт установки
+View install script	Посмотреть скрипт
 Release assets	Файлы релиза
 Linux	Linux
 macOS	macOS
 Windows	Windows
 Docker	Docker
 Compose	Compose
-Debian / Ubuntu	Debian / Ubuntu
-Fedora / RHEL	Fedora / RHEL
+.deb	.deb
+.rpm	.rpm
 Homebrew	Homebrew
 Coddy Agent	Coddy Agent
 Coddy Project ·	Coddy Project ·
@@ -54,9 +54,74 @@ TypeScript	TypeScript
 Rust	Rust
 Go	Go
 Python	Python
-Run a general-purpose agent	Запустите универсального агента
-from one static binary	из одного статического бинарника
-Coddy is an agent harness: a ReAct loop with filesystem and shell tools, MCP, project rules, skills, subagents, hooks, background tasks, and long-term memory. Drive it from the desktop app, a terminal, a browser, your editor over ACP, or Telegram; run it as a service with a cron scheduler, a swarm relay for a fleet of nodes, and remote control from anywhere. Built for containers and your own API keys.	Coddy - агентный харнес с ReAct-циклом, инструментами для файлов и командной строки, MCP, правилами проекта, навыками, субагентами, хуками, фоновыми задачами и долговременной памятью. Работайте с ним из настольного приложения, терминала, браузера, редактора по ACP или Telegram, запускайте как сервис с планировщиком cron, ретранслятором для роя узлов и удалённым управлением откуда угодно. Рассчитан на контейнеры и ваши собственные ключи API.
+Flight plan	План полёта
+One AI agent.	Один ИИ-агент.
+Anywhere.	Где угодно.
+Start in the terminal, your IDE or the desktop app. The same Coddy binary runs a server or a swarm relay.	Начните с консоли, IDE или настольного приложения. Тот же бинарник Coddy запускает сервер или ретранслятор роя.
+Setup and other install methods	Настройка и другие способы установки
+How to start	Как запустить
+Server	Сервер
+Work surfaces	Поверхности
+Cloud	Облако
+01 / Installation	01 / Установка
+Cockpit	Кабина
+You're at the controls	Вы за штурвалом
+You set the goal, decide what Coddy can do on its own and check the result.	Вы ставите цель, решаете, что Coddy может делать самостоятельно, и проверяете результат.
+Flight log	Бортжурнал
+How Coddy keeps track	Что помнит Coddy
+When the conversation gets long, Coddy summarizes earlier steps and keeps recent messages in full.	Когда переписка становится длинной, Coddy кратко пересказывает первые шаги и сохраняет последние сообщения целиком.
+Engine	Двигатель
+How the agent works	Как работает агент
+Coddy picks a tool, runs it and uses the result to decide what to do next.	Coddy выбирает инструмент, запускает его и по результату решает, что делать дальше.
+Boosters	Ускорители
+Subagents work in parallel	Субагенты работают параллельно
+Coddy can ask one subagent to find decisions in the notes and another to check deadlines. Each has its own session.	Coddy может поручить одному субагенту найти решения в заметках, а другому проверить сроки. У каждого своя сессия.
+Where do you work?	Где Вам удобнее работать?
+Connect a local model or enter your provider's API key. Open a project folder and ask Coddy to summarize your meeting notes.	Подключите локальную модель или укажите ключ API провайдера. Откройте папку проекта и попросите Coddy подвести итоги встреч по Вашим заметкам.
+IDE over ACP	IDE по ACP
+02 / Server	02 / Сервер
+Your personal web agent	Ваш личный веб-агент
+Run Coddy on your home server or a VPS. Give it a task, close your laptop and pick up the conversation in a browser on your phone. Your agent keeps working on the server.	Запустите Coddy на домашнем сервере или VPS. Дайте задание и закройте ноутбук. Агент продолжит работу на сервере, а Вы сможете вернуться к разговору в браузере на телефоне.
+Set up the service	Как настроить службу
+03 / Work surfaces	03 / Поверхности
+Five ways to work with Coddy	Пять способов работать с Coddy
+Choose the star, a planet or a moon.	Выберите звезду, планету или спутник.
+One session across devices	Одна сессия на разных устройствах
+Start a task in the desktop app and close the window. If the app uses a running Coddy service, the agent keeps working. Open the same session in the web UI on your phone.	Поставьте задачу в настольном приложении и закройте окно. Если приложение подключено к службе Coddy, агент продолжит работу. Откройте ту же сессию в веб-интерфейсе с телефона.
+How the server works	Как работает сервер
+Pachca	Пачка
+Mention the bot in a team chat or reply to its message. Follow the same conversation in the Coddy web UI.	Упомяните бота в рабочем чате или ответьте на его сообщение. За разговором можно следить и в веб-интерфейсе Coddy.
+Run the agent on your phone in Termux. Start a console session or connect the phone to a swarm and work with its files from your laptop.	Запустите агента на телефоне в Termux. Работайте в консоли или подключите телефон к рою, чтобы открыть его файлы с ноутбука.
+Browser	Браузер
+Yandex	Яндекс
+Yandex Browser	Яндекс Браузер
+Desktop app	Десктоп
+Ask Coddy to check a form in an open tab. The extension asks for permission before acting on each new site.	Попросите Coddy проверить форму в открытой вкладке. На каждом новом сайте расширение сначала запросит разрешение.
+Watch the demo	Смотреть демо
+Open a desktop session in your browser. Read the summary, check the source notes and ask Coddy to add a deadline for each decision.	Откройте в браузере сессию из настольного приложения. Прочитайте сводку, сверьтесь с заметками и попросите Coddy добавить срок для каждого решения.
+Ask your Telegram bot which decisions still need an owner. The bot has its own session. You can open the same chat in the web UI.	Спросите у бота в Telegram, для каких решений ещё не выбрали ответственных. У бота своя сессия. Этот чат можно открыть и в веб-интерфейсе.
+Review the summary in one tab and draft a message to the team in another. If the desktop app and service share a Coddy home, both sessions run on the server.	В одной вкладке проверьте сводку, в другой подготовьте сообщение команде. Если у приложения и службы общий домашний каталог Coddy, обе сессии работают на сервере.
+04 / Cloud	04 / Облако
+Connect to your cloud agent	Подключитесь к своему облачному агенту
+Keep your terminal or IDE on your laptop. Connect to a Coddy server named	Из терминала или IDE на ноутбуке подключитесь к серверу Coddy с именем
+and the agent works with the files on that server. You see the results as they come in.	. Агент работает с файлами на сервере, а Вы видите результат на ноутбуке по мере выполнения задачи.
+Add a remote server	Как подключить удалённый сервер
+05 / Swarm	05 / Рой узлов
+Many Coddy agents	Множество агентов Coddy
+Agents on different machines can work on the same release at once. One writes the release notes, another builds the app and a third checks the installer.	Агенты на разных компьютерах могут одновременно готовить один релиз. Один пишет описание, другой собирает приложение, третий проверяет установку.
+on each machine. Enable the relay on one with	на каждой машине. На одной из них включите ретранслятор с помощью
+and add its address to	, а на остальных добавьте его адрес в
+on the others.	.
+A relay brings their sessions together. Switch between agents and approve requests in one browser window.	Ретранслятор собирает сессии в общий список. Переключайтесь между агентами и подтверждайте их запросы в одном окне браузера.
+Set up a swarm	Как настроить рой узлов
+Relay	Ретранслятор
+The relay shows which node needs your approval and sends your decision back to that node.	Ретранслятор показывает, какой узел ждёт Вашего разрешения, и передаёт ему Ваш ответ.
+Release notes	Описание релиза
+Coddy is summarizing the changes since the last release.	Coddy описывает, что изменилось с прошлого релиза.
+Linux build	Сборка для Linux
+Coddy is building the app for Linux.	Coddy собирает приложение для Linux.
+Windows installer	Установщик для Windows
+Coddy is checking that the app opens after installation.	Coddy проверяет, запускается ли приложение после установки.
 Quick install	Быстрая установка
 from the example when it is missing.	из примера, если его ещё нет.
 Swap	Замените
@@ -92,14 +157,25 @@ upgrade later	будущие обновления
 Other install methods and details:	Другие способы установки и подробности описаны в
 Homebrew without the tap name is still on its way, see	Установка через Homebrew без имени тапа ещё в работе, см.
 See it in action	Coddy в работе
+Chats	Чаты
+App menu	Меню приложения
+Light theme	Светлая тема
 Web UI	Веб-интерфейс
 Terminal	Терминал
 Editor (ACP)	Редактор (ACP)
-The same agent served by	Тот же агент, запущенный через
+Each desktop chat opens in its own tab.	В приложении каждый чат открывается в отдельной вкладке.
+In the terminal, we give Coddy a task and queue the next one.	В терминале даём Coddy задачу и ставим следующую в очередь.
+We ask Coddy to edit the code right in Zed.	Просим Coddy внести правки прямо в редакторе Zed.
+In the browser, we give Coddy a task and review the changes to each file.	В браузере ставим задачу Coddy и проверяем, что изменилось в файлах.
+Coddy searches the web and shows the answer in the Chrome sidebar.	Coddy ищет информацию в интернете и показывает ответ на боковой панели Chrome.
+We use a laptop to open a note that Coddy saved on an Android phone.	С ноутбука открываем заметку, которую Coddy сохранил на телефоне с Android.
+How Coddy runs on a server	Как Coddy работает на сервере
 Bare	Команда
-in a terminal: pick a model with	без аргументов в терминале. Выберите модель через
-Zed launches	Zed запускает
 What is Coddy	Что такое Coddy
+Installation and model setup	Установка и настройка модели
+Apps and integrations	Приложения и интеграции
+Remote access and permissions	Удалённый доступ и разрешения
+Nodes and containers	Узлы и контейнеры
 Coddy started as a coding agent and grew into a	Coddy начинался как агент для программирования и вырос в
 general-purpose harness	универсальный харнес
 : Cursor-style rules and skills on disk,	: правила и навыки в стиле Cursor на диске, режимы
@@ -137,10 +213,9 @@ HTTP API	HTTP API
 OpenAI-compatible gateway on	Шлюз, совместимый с OpenAI, в
 , models, Swagger at	, модели, Swagger по адресу
 Messenger gateway	Шлюз мессенджеров
-Telegram bot adapter with per-user sessions, group isolation modes, admin ACL, and native rich messages. Extensible to other messengers.	Адаптер бота Telegram с отдельными сессиями для каждого пользователя, режимами изоляции групп, ACL администраторов и нативным форматированием сообщений. Расширяется на другие мессенджеры.
+Run Telegram and Pachca bots in the same process, each with its own sessions. Open either conversation in the web UI.	Боты Telegram и Пачки работают в одном процессе. У каждого свои сессии. Оба чата можно открыть в веб-интерфейсе.
 Sessions	Сессии
 Bundles on disk under	Каталоги сессий лежат на диске в
-Operate it	Эксплуатация
 One process for every subsystem	Один процесс для всех подсистем, включённых в
 Swarm	Рой узлов
 Remote control	Удалённое управление
@@ -188,17 +263,10 @@ reaches remote hosts over pure-Go SSH, authenticating from your SSH agent or	х�
 keys.	.
 Themes and language	Темы и язык
 Seven web UI themes and an English or Russian interface, switched in Settings → Appearance without touching the config.	Семь тем веб-интерфейса и английский или русский язык. Всё переключается в разделе Настройки → Оформление без правки конфига.
-How Coddy compares	Coddy на фоне других
 Coddy vs the 2026 agent harnesses	Coddy и агентные харнесы 2026 года
-Twenty harnesses read side by side in September 2026 - Claude Code, Codex CLI, OpenCode, Pi, OMP, DeepSeek Harness, OpenClaw, Hermes, Goose, Aider, Cline, OpenHands, Crush, Reasonix, CodeWhale, Grok Build, Antigravity CLI, Koda, Drift and Coddy - across delivery, surfaces, extensibility, context handling and the trust model.	Двадцать харнесов по состоянию на сентябрь 2026 года: Claude Code, Codex CLI, OpenCode, Pi, OMP, DeepSeek Harness, OpenClaw, Hermes, Goose, Aider, Cline, OpenHands, Crush, Reasonix, CodeWhale, Grok Build, Antigravity CLI, Koda, Drift и Coddy. Сравнение идёт по поставке, интерфейсам, расширяемости, работе с контекстом и модели доверия.
-Six of twenty	Шесть из двадцати
-ship as one static file with no runtime. Only Coddy also carries a web UI, a scheduler, memory and a messenger gateway inside it.	поставляются одним статическим файлом без среды выполнения. Только Coddy несёт в том же файле веб-интерфейс, планировщик, память и шлюз мессенджера.
-Nobody else	Больше никто
-in the set lets the agent stage edits to its own YAML with validation, a snapshot and a rollback.	из списка не даёт агенту готовить правки собственного YAML с проверкой, снимком и откатом.
-Where it loses:	Где Coddy проигрывает:
-no kernel sandbox like Codex CLI, no LSP or DAP like OMP, no workspace checkpoints like Reasonix.	нет песочницы на уровне ядра, как у Codex CLI, нет LSP и DAP, как у OMP, и нет снимков рабочего каталога, как у Reasonix.
 Read the full comparison with all five tables	Полное сравнение со всеми пятью таблицами
-Questions	Вопросы
+Crew briefing	Брифинг экипажа
+Briefing	Брифинг
 What is Coddy Agent?	Что такое Coddy Agent?
 Coddy Agent is an open-source, general-purpose AI agent that ships as one static Go binary under the MIT license. It runs a ReAct loop with filesystem and shell tools, MCP servers, project rules, skills, subagents, hooks, background tasks, a cron scheduler, and long-term memory, and the same agent is available from the desktop app, a terminal, a browser, an editor over ACP, or Telegram, on one machine or across a swarm of them.	Coddy Agent - универсальный ИИ-агент с открытым исходным кодом, который поставляется одним статическим Go-бинарником под лицензией MIT. Внутри ReAct-цикл с инструментами для файлов и командной строки, MCP-серверы, правила проекта, навыки, субагенты, хуки, фоновые задачи, планировщик cron и долговременная память. Один и тот же агент доступен из настольного приложения, терминала, браузера, редактора по ACP или Telegram, на одной машине или в рое из нескольких.
 Which LLM providers and models does Coddy work with?	С какими провайдерами и моделями работает Coddy?
@@ -582,24 +650,8 @@ tags. Chat, History, plan documents, the Tasks panel, the scheduler, the documen
 that holds rules, plus your own	, где есть правила, а также вашу папку
 the Homebrew page	страницу про Homebrew
 writes Markdown, HTML or JSON.	выгружает сессию в Markdown, HTML или JSON.
-skill, look things up on	, открывайте документацию по
-and resume with	и продолжайте сессию через
-in Termux joins a relay on the laptop with one	в Termux подключается к ретранслятору на ноутбуке одной записью
-The tutorial	Пошаговая инструкция
-: a picture read by the model, a	: картинка, которую читает модель, команда
-that moves the work into a git worktree and that a supervisor model confirms, the edits window with the patch of each file, the Files window, and a	, которая переносит работу в git worktree и результат которой подтверждает модель-супервизор, окно правок с патчем каждого файла, окно "Файлы" и навык
-skill from the slash menu.	из меню слеш-команд.
-, hand the agent a	, ставьте агенту цель командой
-that a second model checks, queue a follow-up while the turn runs, ship the change with a	, а вторая модель её проверяет, добавляйте уточнение в очередь, пока идёт ход, коммитьте изменение навыком
-for the workspace, and coddy's own modes, models and permission policy show up in the editor's agent panel. A	для рабочего каталога. Режимы, модели и политика разрешений Coddy появляются в панели агента. Команда
-runs in a fresh worktree, and a shell command the safety check calls safe runs without a prompt. One entry in Zed's	работает в свежем worktree, а команда оболочки, которую пропустила проверка безопасности, выполняется без запроса. Хватит одной записи в
-entry and no open port on the phone. The laptop connects to the relay from its environment menu, opens the phone from the map canvas, runs	, и открытый порт на телефоне для этого не нужен. Ноутбук подключается к ретранслятору из меню окружения, открывает телефон с холста карты и запускает там
-there and reads the note the agent wrote in the Files window.	, а затем в окне "Файлы" читает заметку, которую записал агент.
 and the shell completions, clears the quarantine flag for you, and	и автодополнение команд, сам снимает флаг карантина, а
-Browser	Браузер
-shows the web UI of your	показывает в боковой панели Chrome веб-интерфейс вашего
-in Chrome's side panel. Asked to search, a chat types into the page, opens a result and answers in the panel, and the extension asks before Coddy acts on each new website. A chat of the console, an editor or another machine of the swarm drives the browser the same way.	. По просьбе поискать чат вводит запрос на странице, открывает результат и отвечает в панели, а перед первым действием Coddy на каждом новом сайте расширение спрашивает разрешения. Чат консоли, редактора или другой машины роя управляет браузером так же.
-An extension for Chrome, Yandex Browser and Firefox. Its side panel is the web UI of your Coddy, any chat opens, reads and works in your tabs, and the extension asks you before each new website.	Расширение для Chrome, Яндекс Браузера и Firefox. В его боковой панели открыт веб-интерфейс вашего Coddy, любой чат открывает ваши вкладки, читает их и работает в них, а перед каждым новым сайтом расширение спрашивает вас.
+Connect Chrome, Firefox, Edge or Yandex Browser. Coddy can read and use the tabs you share and asks for permission on each new site.	Подключите Chrome, Firefox, Edge или Яндекс Браузер. Coddy работает с выбранными вкладками и запрашивает разрешение на каждом новом сайте.
 Privacy policy	Политика конфиденциальности
 the desktop app	настольное приложение
 on Linux, macOS and Windows. Chat tabs share sessions, settings and history with the other surfaces.	в Linux, macOS и Windows. Вкладки чатов используют общие с другими интерфейсами сессии, настройки и историю.

@@ -24,11 +24,13 @@
     if (!id) return null;
     var target = document.getElementById(id);
     if (!target) return null;
-    return Math.max(0, target.getBoundingClientRect().top + readScrollY() - scrollHeaderOffset());
+    var margin = target.closest(".journey") ? parseFloat(getComputedStyle(target).scrollMarginTop) : 0;
+    var offset = scrollHeaderOffset() + margin;
+    return Math.max(0, target.getBoundingClientRect().top + readScrollY() - offset);
   }
 
   function navScrollBehavior() {
-    return isMobileNav() ? "instant" : "smooth";
+    return isMobileNav() || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
   }
 
   function scrollToSection(hash, behavior) {
@@ -146,6 +148,7 @@
           e.preventDefault();
           if (history.pushState) {
             history.pushState(null, "", href);
+            syncLanguageLinks();
           } else {
             location.hash = href;
           }
@@ -178,7 +181,7 @@
   }
 
   window.addEventListener("hashchange", function () {
-    scrollToSection(location.hash, "smooth");
+    scrollToSection(location.hash, navScrollBehavior());
   });
 
   // Each translated page keeps the same section IDs. Preserve the section

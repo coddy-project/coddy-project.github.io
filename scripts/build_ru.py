@@ -30,6 +30,7 @@ RAW_TAGS = {"script", "style", "pre", "code", "svg"}
 # inline element before it, one starting with a word needs a space there.
 CLOSING_PUNCTUATION = tuple(",.;:!?)")
 ATTRIBUTE_TRANSLATIONS = {
+    "Two cosmonauts in orange Soviet spacesuits studying the flight plan": "Два космонавта в оранжевых советских скафандрах изучают план полёта",
     "Coddy agent": "Coddy Agent",
     "Coddy console after a session goal is complete, the goal status in the footer": "Терминальная консоль Coddy после выполненной цели сессии, статус цели в футере",
     "Coddy web UI edits window with the patch of each changed file": "Окно правок веб-интерфейса Coddy с патчем каждого изменённого файла",
@@ -38,6 +39,9 @@ ATTRIBUTE_TRANSLATIONS = {
     "Breadcrumb": "Навигационная цепочка",
     "Capabilities": "Возможности",
     "Coddy agent home": "Главная страница Coddy",
+    "Coddy desktop with two chats in separate tabs": "Окно Coddy с двумя чатами в отдельных вкладках",
+    "Coddy desktop menu with window and startup settings": "Меню Coddy с настройками окна и автозапуска",
+    "Coddy desktop chat in the light theme": "Чат в настольном приложении Coddy со светлой темой",
     "Coddy surfaces": "Интерфейсы Coddy",
     "Copy Homebrew install command": "Копировать команду установки Homebrew",
     "Copy compose file": "Копировать Compose-файл",
