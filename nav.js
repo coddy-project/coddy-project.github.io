@@ -24,7 +24,10 @@
     if (!id) return null;
     var target = document.getElementById(id);
     if (!target) return null;
-    return Math.max(0, target.getBoundingClientRect().top + readScrollY() - scrollHeaderOffset());
+    var route = target.closest(".journey") && target.matches(".guide, .guide-index, .guide [id]")
+      ? document.querySelector(".route") : null;
+    var offset = scrollHeaderOffset() + (route ? route.offsetHeight : 0);
+    return Math.max(0, target.getBoundingClientRect().top + readScrollY() - offset);
   }
 
   function navScrollBehavior() {
@@ -146,6 +149,7 @@
           e.preventDefault();
           if (history.pushState) {
             history.pushState(null, "", href);
+            syncLanguageLinks();
           } else {
             location.hash = href;
           }

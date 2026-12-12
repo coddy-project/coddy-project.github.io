@@ -60,13 +60,9 @@
         <a class="nav-drawer-link" href="#install">Установка</a>
         <a class="nav-drawer-link" href="#demos">Демо</a>
         <a class="nav-drawer-link" href="#features">Возможности</a>
+        <a class="nav-drawer-link" href="#faq">Брифинг</a>
         <a class="nav-drawer-link" href="/ru/compare/">Сравнение</a>
         <a class="nav-drawer-link" href="https://github.com/coddy-project/coddy-agent/tree/main/docs/ru" target="_blank" rel="noopener noreferrer">Документация</a>
-        <span class="lang-switch" aria-label="Язык">
-          <a href="/" lang="en" hreflang="en">EN</a>
-          <span aria-hidden="true">/</span>
-          <a href="/ru/" lang="ru" hreflang="ru" aria-current="page">RU</a>
-        </span>
         <a
           class="release-pill nav-release"
           id="release-pill"
@@ -80,6 +76,11 @@
           <span class="release-pill-version" id="release-pill-version">v1.2.31</span>
         </a>
       </nav>
+      <span class="lang-switch" aria-label="Язык">
+        <a href="/" lang="en" hreflang="en">EN</a>
+        <span aria-hidden="true">/</span>
+        <a href="/ru/" lang="ru" hreflang="ru" aria-current="page">RU</a>
+      </span>
       <button
         type="button"
         class="nav-burger"
@@ -308,7 +309,34 @@
             <a href="https://coddy.dev/ru/docs/surfaces/desktop">Настольное приложение <code>coddy desktop</code></a>
           </div>
         </div>
-        <img class="airborne" src="/assets/coddy-ship.svg" width="520" height="580" alt="" />
+        <div class="ship-guide">
+          <div class="ship-parts" role="tablist" aria-labelledby="core-title">
+            <img class="airborne" src="/assets/coddy-ship.svg" width="520" height="580" alt="" />
+            <button type="button" role="tab" id="part-cockpit" aria-controls="core-cockpit" aria-selected="true">Кабина</button>
+            <button type="button" role="tab" id="part-log" aria-controls="core-log" aria-selected="false" tabindex="-1">Бортжурнал</button>
+            <button type="button" role="tab" id="part-engine" aria-controls="core-engine" aria-selected="false" tabindex="-1">Двигатель</button>
+            <button type="button" role="tab" id="part-boosters" aria-controls="core-boosters" aria-selected="false" tabindex="-1">Ускорители</button>
+          </div>
+          <div class="ship-notes">
+            <span class="visually-hidden" id="core-title">Ядро агента</span>
+            <div role="tabpanel" id="core-cockpit" aria-labelledby="part-cockpit">
+              <h3>Вы за штурвалом</h3>
+              <p>Вы ставите цель, решаете, что Coddy может делать самостоятельно, и проверяете результат.</p>
+            </div>
+            <div role="tabpanel" id="core-log" aria-labelledby="part-log" hidden>
+              <h3>Что помнит Coddy</h3>
+              <p>Когда переписка становится длинной, Coddy кратко пересказывает первые шаги и сохраняет последние сообщения целиком.</p>
+            </div>
+            <div role="tabpanel" id="core-engine" aria-labelledby="part-engine" hidden>
+              <h3>Как работает агент</h3>
+              <p>Coddy выбирает инструмент, запускает его и по результату решает, что делать дальше.</p>
+            </div>
+            <div role="tabpanel" id="core-boosters" aria-labelledby="part-boosters" hidden>
+              <h3>Субагенты работают параллельно</h3>
+              <p>Coddy может поручить одному субагенту найти решения в заметках, а другому проверить сроки. У каждого своя сессия.</p>
+            </div>
+          </div>
+        </div>
         <div class="chapter-demo" id="demos">
           <h3>Coddy в работе</h3>
           <div class="glass showcase">
@@ -351,10 +379,13 @@
                 <span class="demo-play" aria-hidden="true"></span>
                 <span class="demo-duration" aria-hidden="true">2:11</span>
               </button>
-              <p class="showcase-caption">
-                Команда <code>coddy</code> без аргументов в терминале. Выберите модель через <code>Ctrl+L</code>, ставьте агенту цель командой
-                <code>/goal</code>, а вторая модель её проверяет, добавляйте уточнение в очередь, пока идёт ход, коммитьте изменение навыком <code>/commit</code>, открывайте документацию по <code>F1</code> и продолжайте сессию через <code>coddy -c</code>.
-              </p>
+              <details class="demo-notes">
+                <summary>Что показано в демо</summary>
+                <p class="showcase-caption">
+                  Команда <code>coddy</code> без аргументов в терминале. Выберите модель через <code>Ctrl+L</code>, ставьте агенту цель командой
+                  <code>/goal</code>, а вторая модель её проверяет, добавляйте уточнение в очередь, пока идёт ход, коммитьте изменение навыком <code>/commit</code>, открывайте документацию по <code>F1</code> и продолжайте сессию через <code>coddy -c</code>.
+                </p>
+              </details>
             </div>
             <div class="showcase-panel" id="shot-acp" role="tabpanel" aria-labelledby="tab-acp" hidden>
               <button
@@ -367,16 +398,79 @@
                 <span class="demo-play" aria-hidden="true"></span>
                 <span class="demo-duration" aria-hidden="true">2:17</span>
               </button>
-              <p class="showcase-caption">
-                Zed запускает <code>coddy acp</code> для рабочего каталога. Режимы, модели и политика разрешений Coddy появляются в панели агента. Команда <code>/goal</code> работает в свежем worktree, а команда оболочки, которую пропустила проверка безопасности, выполняется без запроса. Хватит одной записи в
-                <code>settings.json</code>:
-              </p>
-              <pre class="showcase-code"><code>"agent_servers": {
+              <details class="demo-notes">
+                <summary>Что показано в демо</summary>
+                <p class="showcase-caption">
+                  Zed запускает <code>coddy acp</code> для рабочего каталога. Режимы, модели и политика разрешений Coddy появляются в панели агента. Команда <code>/goal</code> работает в свежем worktree, а команда оболочки, которую пропустила проверка безопасности, выполняется без запроса. Хватит одной записи в
+                  <code>settings.json</code>:
+                </p>
+                <pre class="showcase-code"><code>"agent_servers": {
   "Coddy": { "type": "custom", "command": "coddy", "args": ["acp"] }
 }</code></pre>
+              </details>
             </div>
           </div>
         </div>
+        <div id="features" class="guide-index">
+          <h3>Возможности</h3>
+          <a href="#guide-start">Установка</a>
+          <a href="#guide-server">Сервер</a>
+          <a href="#guide-orbit">Поверхности</a>
+          <a href="#guide-remote">Облако</a>
+          <a href="#guide-swarm">Рой узлов</a>
+          <a href="#faq">Брифинг</a>
+        </div>
+        <details class="guide" id="guide-start">
+          <summary>Установка и настройка модели</summary>
+          <h3 id="about">Что такое Coddy</h3>
+          <p>Coddy начинался как агент для программирования и вырос в <strong>универсальный харнес</strong>: правила и навыки в стиле Cursor на диске, режимы <code>agent</code>, <code>plan</code> и <code>ask</code>, разрешения инструментов, потоковый вывод и сессии, которые можно продолжить из настольного приложения, терминала, IDE, браузера, Telegram или автоматизации. Какой бы интерфейс ни открыл сессию, за ней стоит тот же каталог <code>$CODDY_HOME</code>.</p>
+          <h3>Модели, инструменты и оформление</h3>
+          <div class="features">
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/getting-started/configuration" target="_blank" rel="noopener noreferrer">
+              <h4>Любой провайдер</h4>
+              <p>OpenAI, Anthropic, Ollama, NeuralDeep, любой API, совместимый с OpenAI, вход через ChatGPT на бэкенде Codex и аккаунт Devin. Ключи, аккаунты и адреса серверов ваши.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/web-ui#per-session-reasoning-level" target="_blank" rel="noopener noreferrer">
+              <h4>Уровни рассуждения</h4>
+              <p>Выпадающий список в поле ввода задаёт уровень рассуждения для reasoning-моделей, который переводится в параметр OpenAI <code>reasoning_effort</code> или в бюджет thinking у Anthropic.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/web-ui#composer-file-attachments-multimodal" target="_blank" rel="noopener noreferrer">
+              <h4>Мультимодальность</h4>
+              <p>Прикрепляйте изображения и файлы в поле ввода, если модель это поддерживает. Вложения сохраняются в каталог сессии и попадают в контекст агента.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/console" target="_blank" rel="noopener noreferrer">
+              <h4>Расход и лимиты</h4>
+              <p>Квота текущей модели видна в нижней строке консоли и в веб-интерфейсе, если провайдер её публикует. Ход, упёршийся в лимит, может дождаться сброса и продолжиться сам.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/web-ui" target="_blank" rel="noopener noreferrer">
+              <h4>Темы и язык</h4>
+              <p>Семь тем веб-интерфейса и английский или русский язык. Всё переключается в разделе Настройки → Оформление без правки конфига.</p>
+            </a>
+          </div>
+          <h3>Контекст проекта и контроль</h3>
+          <div class="features">
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/rules" target="_blank" rel="noopener noreferrer">
+              <h4>Правила</h4>
+              <p>Читает одну папку проекта, первую из <code>.coddy/rules</code>, <code>.agents/rules</code>, <code>.cursor/rules</code>, <code>.claude/rules</code> и <code>.codex/rules</code>, где есть правила, а также вашу папку <code>~/.coddy/rules</code>. Вложенный <code>AGENTS.md</code> подключается, когда агент заходит в его папку.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/skills" target="_blank" rel="noopener noreferrer">
+              <h4>Навыки</h4>
+              <p>Слеш-команды из наборов <code>SKILL.md</code>. Пять из них встроены в бинарник, остальные ставятся из реестров через <code>npx skills</code> или из раздела Настройки → Навыки.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/mcp" target="_blank" rel="noopener noreferrer">
+              <h4>MCP-серверы</h4>
+              <p>Подключайте MCP-серверы по stdio, streamable HTTP и SSE из конфига, файлов <code>mcp.json</code> или из редактора. Их инструменты попадают в циклы режимов agent и plan.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/modes" target="_blank" rel="noopener noreferrer">
+              <h4>Три режима</h4>
+              <p><code>agent</code> работает со всеми инструментами, <code>plan</code> пишет только планы, <code>ask</code> только читает и ищет, включая веб-поиск.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/reference/config#agent-self-configuration" target="_blank" rel="noopener noreferrer">
+              <h4>Самонастройка</h4>
+              <p>Агент правит собственный YAML поэтапными командами <code>config_set</code>. Изменения применяются только после одобренного вами коммита, который проверяет конфиг и перезагружает его на лету.</p>
+            </a>
+          </div>
+        </details>
       </section>
 
       <section class="flight" id="server">
@@ -406,10 +500,58 @@
             <span class="demo-play" aria-hidden="true"></span>
             <span class="demo-duration" aria-hidden="true">1:50</span>
           </button>
-          <p class="showcase-caption">
-            Тот же агент, запущенный через <code>coddy serve</code>: картинка, которую читает модель, команда <code>/goal</code>, которая переносит работу в git worktree и результат которой подтверждает модель-супервизор, окно правок с патчем каждого файла, окно "Файлы" и навык <code>/commit</code> из меню слеш-команд.
-          </p>
+          <details class="demo-notes">
+            <summary>Что показано в демо</summary>
+            <p class="showcase-caption">
+              Тот же агент, запущенный через <code>coddy serve</code>: картинка, которую читает модель, команда <code>/goal</code>, которая переносит работу в git worktree и результат которой подтверждает модель-супервизор, окно правок с патчем каждого файла, окно "Файлы" и навык <code>/commit</code> из меню слеш-команд.
+            </p>
+          </details>
         </div>
+        <details class="guide" id="guide-server">
+          <summary>Фоновые задачи и память</summary>
+          <h3>Ядро агента</h3>
+          <div class="features">
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/contributing/react-agent" target="_blank" rel="noopener noreferrer">
+              <h4>ReAct-цикл</h4>
+              <p>Рассуждения, вызовы инструментов и наблюдения в цикле. Защита от зацикливания ловит повторяющийся вывод и одинаковые вызовы инструментов.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/subagents" target="_blank" rel="noopener noreferrer">
+              <h4>Субагенты</h4>
+              <p><code>spawn_agent</code> передаёт ограниченную задачу дочернему агенту с собственным контекстом и сессией. Определения пишутся в Markdown и могут только сужать набор инструментов родителя.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/hooks" target="_blank" rel="noopener noreferrer">
+              <h4>Хуки</h4>
+              <p>Ваши команды на каждом этапе жизненного цикла в формате <code>hooks.json</code> из Claude Code. Хук может запретить, разрешить или переписать вызов инструмента до его запуска.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/background-tasks" target="_blank" rel="noopener noreferrer">
+              <h4>Фоновые задачи</h4>
+              <p>Долгие команды и запуски субагентов уходят в фон. Панель фоновых задач сверяет их ход с оценкой самой модели, а закончившаяся задача будит агента и отдаёт ему результат.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/compaction" target="_blank" rel="noopener noreferrer">
+              <h4>Сжатие контекста</h4>
+              <p><code>/compact</code> и автоматическая суммаризация при достижении порога контекста. Последние ходы остаются дословно, а полный транскрипт хранится на диске.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/memory" target="_blank" rel="noopener noreferrer">
+              <h4>Долговременная память</h4>
+              <p>Необязательный субагент памяти работает в фоне на каждом ходе, поднимает из заметок на диске нужные сведения и сохраняет то, что вы просите запомнить.</p>
+            </a>
+          </div>
+          <h3>Эксплуатация</h3>
+          <div class="features">
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/serve" target="_blank" rel="noopener noreferrer">
+              <h4>coddy serve</h4>
+              <p>Один процесс для всех подсистем, включённых в <code>config.yaml</code>. В Linux <code>coddy serve install</code> запускает его пользовательской службой systemd, в других системах <code>--daemon</code> уводит его в фон, а изменённый конфиг подхватывается без перезапуска.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/scheduler" target="_blank" rel="noopener noreferrer">
+              <h4>Планировщик</h4>
+              <p>Задачи cron с панелью в интерфейсе и инструментами для агента, поэтому повторяющаяся работа идёт без открытой сессии.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/sessions" target="_blank" rel="noopener noreferrer">
+              <h4>Сессии</h4>
+              <p>Каталоги сессий лежат на диске в <code>$CODDY_HOME</code> и открываются из любого интерфейса. Правка отправленного сообщения откатывает диалог к нему, а <code>/export</code> выгружает сессию в Markdown, HTML или JSON.</p>
+            </a>
+          </div>
+        </details>
       </section>
 
       <section class="flight" id="orbit">
@@ -433,7 +575,7 @@
             <button type="button" id="moon-edge" aria-controls="surface-extension" aria-pressed="false">Edge</button>
             <button type="button" id="moon-yandex" aria-controls="surface-extension" aria-pressed="false">Яндекс</button>
           </div>
-          <div class="moons" role="group" aria-labelledby="planet-chat">
+          <div class="moons messengers" role="group" aria-labelledby="planet-chat">
             <button type="button" id="moon-telegram" aria-controls="surface-chat" aria-pressed="false">Telegram</button>
             <button type="button" id="moon-pachca" aria-controls="surface-chat" aria-pressed="false">Пачка</button>
           </div>
@@ -477,8 +619,7 @@
             <a href="#demos" id="desktop-demo">Coddy в работе</a>
           </div>
         </div>
-        <div class="chapter-demo" id="shot-browser">
-          <h3>Coddy for Browser</h3>
+        <div class="chapter-demo" id="shot-browser" data-planet="planet-extension">
           <button
             type="button"
             class="demo-player"
@@ -489,11 +630,63 @@
             <span class="demo-play" aria-hidden="true"></span>
             <span class="demo-duration" aria-hidden="true">1:38</span>
           </button>
-          <p class="showcase-caption">
-            <a href="https://github.com/coddy-project/coddy-for-browser" target="_blank" rel="noopener noreferrer">Coddy for Browser</a>
-            показывает в боковой панели Chrome веб-интерфейс вашего <code>coddy serve</code>. По просьбе поискать чат вводит запрос на странице, открывает результат и отвечает в панели, а перед первым действием Coddy на каждом новом сайте расширение спрашивает разрешения. Чат консоли, редактора или другой машины роя управляет браузером так же.
-          </p>
+          <details class="demo-notes">
+            <summary>Что показано в демо</summary>
+            <p class="showcase-caption">
+              <a href="https://github.com/coddy-project/coddy-for-browser" target="_blank" rel="noopener noreferrer">Coddy for Browser</a>
+              показывает в боковой панели Chrome веб-интерфейс вашего <code>coddy serve</code>. По просьбе поискать чат вводит запрос на странице, открывает результат и отвечает в панели, а перед первым действием Coddy на каждом новом сайте расширение спрашивает разрешения. Чат консоли, редактора или другой машины роя управляет браузером так же.
+            </p>
+          </details>
         </div>
+        <div class="chapter-demo" id="shot-android" data-planet="planet-android" hidden>
+          <button
+            type="button"
+            class="demo-player"
+            data-video="/assets/demo/coddy-android-demo.mp4?v=13"
+            aria-label="Воспроизвести демо Coddy на телефоне с Android в рое узлов, 2:00"
+          >
+            <img src="/assets/demo/poster-android.jpg?v=13" width="1280" height="720" alt="Termux на телефоне с Android рядом с веб-интерфейсом ретранслятора, в котором окно &quot;Файлы&quot; открывает рабочую папку телефона" loading="lazy" />
+            <span class="demo-play" aria-hidden="true"></span>
+            <span class="demo-duration" aria-hidden="true">2:00</span>
+          </button>
+          <details class="demo-notes">
+            <summary>Что показано в демо</summary>
+            <p class="showcase-caption">
+              <code>coddy serve</code> в Termux подключается к ретранслятору на ноутбуке одной записью <code>swarm.join</code>, и открытый порт на телефоне для этого не нужен. Ноутбук подключается к ретранслятору из меню окружения, открывает телефон с холста карты и запускает там <code>getprop</code>, а затем в окне "Файлы" читает заметку, которую записал агент.
+              <a href="https://coddy.dev/ru/docs/tutorials/swarm-android-nodes" target="_blank" rel="noopener noreferrer">Пошаговая инструкция</a>
+            </p>
+          </details>
+        </div>
+        <details class="guide" id="guide-orbit">
+          <summary>Приложения и интеграции</summary>
+          <h3>Где запускать</h3>
+          <div class="features">
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/desktop" target="_blank" rel="noopener noreferrer">
+              <h4>Настольное приложение</h4>
+              <p><code>coddy desktop</code> в Linux, macOS и Windows. Вкладки чатов используют общие с другими интерфейсами сессии, настройки и историю.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/web-ui" target="_blank" rel="noopener noreferrer">
+              <h4>Веб-интерфейс</h4>
+              <p>Встроенный SPA по адресу <code>/</code> в сборке с тегами <code>http,ui</code>. Чат, история сессий, планы, панель фоновых задач, планировщик, встроенная документация, карта роя и настройки на лету.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/console" target="_blank" rel="noopener noreferrer">
+              <h4>Консоль</h4>
+              <p>Команда <code>coddy</code> без аргументов в терминале. Потоковый транскрипт, блоки инструментов, окна разрешений, <code>!!</code> для локальной оболочки, которую модель не видит, <code>coddy -c</code> для продолжения сессии, <code>coddy -p</code> для разового вывода.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://github.com/coddy-project/coddy-for-browser" target="_blank" rel="noopener noreferrer">
+              <h4>Coddy for Browser</h4>
+              <p>Подключите Chrome, Firefox, Edge или Яндекс Браузер. Coddy работает с выбранными вкладками и запрашивает разрешение на каждом новом сайте.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/reference/acp-protocol" target="_blank" rel="noopener noreferrer">
+              <h4>ACP</h4>
+              <p><code>coddy acp</code> по stdio. Сессии, режимы, разрешения и потоковые обновления для Zed, Obsidian, VS Code или вашего скрипта.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/gateway" target="_blank" rel="noopener noreferrer">
+              <h4>Шлюз мессенджеров</h4>
+              <p>Боты Telegram и Пачки работают в одном процессе. У каждого свои сессии. Оба чата можно открыть в веб-интерфейсе.</p>
+            </a>
+          </div>
+        </details>
       </section>
 
       <section class="flight" id="remote">
@@ -511,6 +704,27 @@
           <img src="/assets/wormhole.webp" width="1300" height="1300" alt="" loading="lazy" />
           <img src="/assets/coddy-ship.svg" width="520" height="580" alt="" loading="lazy" />
         </div>
+        <details class="guide" id="guide-remote">
+          <summary>Удалённый доступ и разрешения</summary>
+          <div class="features">
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/remote" target="_blank" rel="noopener noreferrer">
+              <h4>Удалённое управление</h4>
+              <p>Подключите консоль или <code>coddy acp</code> к работающему серверу через <code>--remote</code> или переключайте веб-интерфейс между локальным и удалённым сервером из поля ввода.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/getting-started/configuration#ssh-remote-execution" target="_blank" rel="noopener noreferrer">
+              <h4>Команды SSH</h4>
+              <p><code>ssh_run_command</code> ходит на удалённые хосты по SSH на чистом Go и авторизуется через ваш SSH-агент или ключи из <code>~/.ssh</code>.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/security" target="_blank" rel="noopener noreferrer">
+              <h4>Разрешения и доверие</h4>
+              <p>Перед правкой или командой агент спрашивает разрешение, и его можно выдать сразу на всю программу. MCP-серверы, хуки и файлы субагентов из самого проекта сначала нужно явно одобрить.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/reference/http-api" target="_blank" rel="noopener noreferrer">
+              <h4>HTTP API</h4>
+              <p>Шлюз, совместимый с OpenAI, в <code>coddy serve</code>. <code>POST /v1/responses</code>, модели, Swagger по адресу <code>/docs/</code>.</p>
+            </a>
+          </div>
+        </details>
       </section>
 
       <section class="flight" id="swarm">
@@ -540,248 +754,63 @@
           <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Сборка на сервере</strong> Агент ждёт разрешения на сборку контейнера</div>
           <div class="activity" role="tabpanel" id="node-android" aria-labelledby="map-android" hidden><strong>Проверки на телефоне</strong> Агент запускает тесты в Termux</div>
         </div>
-        <div class="chapter-demo" id="shot-android">
-          <h3>Android (Termux)</h3>
-          <button
-            type="button"
-            class="demo-player"
-            data-video="/assets/demo/coddy-android-demo.mp4?v=13"
-            aria-label="Воспроизвести демо Coddy на телефоне с Android в рое узлов, 2:00"
-          >
-            <img src="/assets/demo/poster-android.jpg?v=13" width="1280" height="720" alt="Termux на телефоне с Android рядом с веб-интерфейсом ретранслятора, в котором окно &quot;Файлы&quot; открывает рабочую папку телефона" loading="lazy" />
-            <span class="demo-play" aria-hidden="true"></span>
-            <span class="demo-duration" aria-hidden="true">2:00</span>
-          </button>
-          <p class="showcase-caption">
-            <code>coddy serve</code> в Termux подключается к ретранслятору на ноутбуке одной записью <code>swarm.join</code>, и открытый порт на телефоне для этого не нужен. Ноутбук подключается к ретранслятору из меню окружения, открывает телефон с холста карты и запускает там <code>getprop</code>, а затем в окне "Файлы" читает заметку, которую записал агент.
-            <a href="https://coddy.dev/ru/docs/tutorials/swarm-android-nodes" target="_blank" rel="noopener noreferrer">Пошаговая инструкция</a>
-          </p>
-        </div>
+        <details class="guide" id="guide-swarm">
+          <summary>Узлы и контейнеры</summary>
+          <p>Поставляйте его одним бинарником в образах <strong>distroless</strong> или <strong>scratch</strong> либо запускайте
+            <strong>парк контейнеров</strong> под оркестратором, который задаёт CPU, память и тома. На каждую задачу свой агент с полным контролем над экземпляром, а один ретранслятор роя видит все узлы и связывается с любым из них.</p>
+          <div class="features">
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/swarm" target="_blank" rel="noopener noreferrer">
+              <h4>Рой узлов</h4>
+              <p>Ретранслятор видит множество узлов и связывается с ними, собирает их сессии в один список и маршрутизирует запросы между кольцами. Узлы, у которых есть только исходящий доступ, в том числе телефоны на Android с Termux, подключаются через обратный туннель.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/getting-started/docker" target="_blank" rel="noopener noreferrer">
+              <h4>Docker и distroless</h4>
+              <p>Готовые образы лежат в <code>ghcr.io</code> для amd64 и arm64, а можно положить статический бинарник в образ scratch с rootfs только для чтения.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/getting-started/configuration" target="_blank" rel="noopener noreferrer">
+              <h4>Проверка конфигурации и пробный запуск</h4>
+              <p><code>coddy -t</code> проверяет <code>config.yaml</code> по встроенной схеме, указывает <code>file:line:col</code> и предлагает исправление. <code>--dry-run</code> ещё до старта опрашивает пути, провайдеров, модели, порты, MCP-серверы и удалённые узлы.</p>
+            </a>
+          </div>
+        </details>
       </section>
     </div>
 
-    <section id="about">
-      <h2>Что такое Coddy</h2>
-      <p>
-        Coddy начинался как агент для программирования и вырос в <strong>универсальный харнес</strong>: правила и навыки в стиле Cursor на диске, режимы <code>agent</code>, <code>plan</code> и <code>ask</code>, разрешения инструментов, потоковый вывод и сессии, которые можно продолжить из настольного приложения, терминала, IDE, браузера, Telegram или автоматизации. Какой бы интерфейс ни открыл сессию, за ней стоит тот же каталог <code>$CODDY_HOME</code>.
-      </p>
-      <p>
-        Поставляйте его одним бинарником в образах <strong>distroless</strong> или <strong>scratch</strong> либо запускайте
-        <strong>парк контейнеров</strong> под оркестратором, который задаёт CPU, память и тома. На каждую задачу свой агент с полным контролем над экземпляром, а один ретранслятор роя видит все узлы и связывается с любым из них.
-      </p>
-    </section>
-
-    <section id="features">
-      <h2>Возможности</h2>
-
-      <div class="feature-group">
-        <h3 class="feature-group-title">Ядро агента</h3>
-        <div class="features">
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/contributing/react-agent" target="_blank" rel="noopener noreferrer">
-            <h4>ReAct-цикл</h4>
-            <p>Рассуждения, вызовы инструментов и наблюдения в цикле. Защита от зацикливания ловит повторяющийся вывод и одинаковые вызовы инструментов.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/subagents" target="_blank" rel="noopener noreferrer">
-            <h4>Субагенты</h4>
-            <p><code>spawn_agent</code> передаёт ограниченную задачу дочернему агенту с собственным контекстом и сессией. Определения пишутся в Markdown и могут только сужать набор инструментов родителя.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/hooks" target="_blank" rel="noopener noreferrer">
-            <h4>Хуки</h4>
-            <p>Ваши команды на каждом этапе жизненного цикла в формате <code>hooks.json</code> из Claude Code. Хук может запретить, разрешить или переписать вызов инструмента до его запуска.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/background-tasks" target="_blank" rel="noopener noreferrer">
-            <h4>Фоновые задачи</h4>
-            <p>Долгие команды и запуски субагентов уходят в фон. Панель фоновых задач сверяет их ход с оценкой самой модели, а закончившаяся задача будит агента и отдаёт ему результат.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/compaction" target="_blank" rel="noopener noreferrer">
-            <h4>Сжатие контекста</h4>
-            <p><code>/compact</code> и автоматическая суммаризация при достижении порога контекста. Последние ходы остаются дословно, а полный транскрипт хранится на диске.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/memory" target="_blank" rel="noopener noreferrer">
-            <h4>Долговременная память</h4>
-            <p>Необязательный субагент памяти работает в фоне на каждом ходе, поднимает из заметок на диске нужные сведения и сохраняет то, что вы просите запомнить.</p>
-          </a>
-        </div>
+    <section id="faq" class="briefing">
+      <div>
+        <h2>Брифинг экипажа</h2>
+        <img src="/assets/briefing.svg" width="840" height="660" loading="lazy" alt="Два космонавта в оранжевых советских скафандрах изучают план полёта" />
       </div>
-
-      <div class="feature-group">
-        <h3 class="feature-group-title">Где запускать</h3>
-        <div class="features">
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/desktop" target="_blank" rel="noopener noreferrer">
-            <h4>Настольное приложение</h4>
-            <p><code>coddy desktop</code> в Linux, macOS и Windows. Вкладки чатов используют общие с другими интерфейсами сессии, настройки и историю.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/web-ui" target="_blank" rel="noopener noreferrer">
-            <h4>Веб-интерфейс</h4>
-            <p>Встроенный SPA по адресу <code>/</code> в сборке с тегами <code>http,ui</code>. Чат, история сессий, планы, панель фоновых задач, планировщик, встроенная документация, карта роя и настройки на лету.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/console" target="_blank" rel="noopener noreferrer">
-            <h4>Консоль</h4>
-            <p>Команда <code>coddy</code> без аргументов в терминале. Потоковый транскрипт, блоки инструментов, окна разрешений, <code>!!</code> для локальной оболочки, которую модель не видит, <code>coddy -c</code> для продолжения сессии, <code>coddy -p</code> для разового вывода.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://github.com/coddy-project/coddy-for-browser" target="_blank" rel="noopener noreferrer">
-            <h4>Coddy for Browser</h4>
-            <p>Расширение для Chrome, Яндекс Браузера и Firefox. В его боковой панели открыт веб-интерфейс вашего Coddy, любой чат открывает ваши вкладки, читает их и работает в них, а перед каждым новым сайтом расширение спрашивает вас.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/reference/acp-protocol" target="_blank" rel="noopener noreferrer">
-            <h4>ACP</h4>
-            <p><code>coddy acp</code> по stdio. Сессии, режимы, разрешения и потоковые обновления для Zed, Obsidian, VS Code или вашего скрипта.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/reference/http-api" target="_blank" rel="noopener noreferrer">
-            <h4>HTTP API</h4>
-            <p>Шлюз, совместимый с OpenAI, в <code>coddy serve</code>. <code>POST /v1/responses</code>, модели, Swagger по адресу <code>/docs/</code>.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/gateway" target="_blank" rel="noopener noreferrer">
-            <h4>Шлюз мессенджеров</h4>
-            <p>Боты Telegram и Пачки работают в одном процессе. У каждого свои сессии. Оба чата можно открыть в веб-интерфейсе.</p>
-          </a>
-        </div>
-      </div>
-
-      <div class="feature-group">
-        <h3 class="feature-group-title">Эксплуатация</h3>
-        <div class="features">
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/serve" target="_blank" rel="noopener noreferrer">
-            <h4>coddy serve</h4>
-            <p>Один процесс для всех подсистем, включённых в <code>config.yaml</code>. В Linux <code>coddy serve install</code> запускает его пользовательской службой systemd, в других системах <code>--daemon</code> уводит его в фон, а изменённый конфиг подхватывается без перезапуска.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/swarm" target="_blank" rel="noopener noreferrer">
-            <h4>Рой узлов</h4>
-            <p>Ретранслятор видит множество узлов и связывается с ними, собирает их сессии в один список и маршрутизирует запросы между кольцами. Узлы, у которых есть только исходящий доступ, в том числе телефоны на Android с Termux, подключаются через обратный туннель.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/remote" target="_blank" rel="noopener noreferrer">
-            <h4>Удалённое управление</h4>
-            <p>Подключите консоль или <code>coddy acp</code> к работающему серверу через <code>--remote</code> или переключайте веб-интерфейс между локальным и удалённым сервером из поля ввода.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/scheduler" target="_blank" rel="noopener noreferrer">
-            <h4>Планировщик</h4>
-            <p>Задачи cron с панелью в интерфейсе и инструментами для агента, поэтому повторяющаяся работа идёт без открытой сессии.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/getting-started/configuration" target="_blank" rel="noopener noreferrer">
-            <h4>Проверка конфигурации и пробный запуск</h4>
-            <p><code>coddy -t</code> проверяет <code>config.yaml</code> по встроенной схеме, указывает <code>file:line:col</code> и предлагает исправление. <code>--dry-run</code> ещё до старта опрашивает пути, провайдеров, модели, порты, MCP-серверы и удалённые узлы.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/getting-started/docker" target="_blank" rel="noopener noreferrer">
-            <h4>Docker и distroless</h4>
-            <p>Готовые образы лежат в <code>ghcr.io</code> для amd64 и arm64, а можно положить статический бинарник в образ scratch с rootfs только для чтения.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/sessions" target="_blank" rel="noopener noreferrer">
-            <h4>Сессии</h4>
-            <p>Каталоги сессий лежат на диске в <code>$CODDY_HOME</code> и открываются из любого интерфейса. Правка отправленного сообщения откатывает диалог к нему, а <code>/export</code> выгружает сессию в Markdown, HTML или JSON.</p>
-          </a>
-        </div>
-      </div>
-
-      <div class="feature-group">
-        <h3 class="feature-group-title">Контекст проекта и контроль</h3>
-        <div class="features">
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/rules" target="_blank" rel="noopener noreferrer">
-            <h4>Правила</h4>
-            <p>Читает одну папку проекта, первую из <code>.coddy/rules</code>, <code>.agents/rules</code>, <code>.cursor/rules</code>, <code>.claude/rules</code> и <code>.codex/rules</code>, где есть правила, а также вашу папку <code>~/.coddy/rules</code>. Вложенный <code>AGENTS.md</code> подключается, когда агент заходит в его папку.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/skills" target="_blank" rel="noopener noreferrer">
-            <h4>Навыки</h4>
-            <p>Слеш-команды из наборов <code>SKILL.md</code>. Пять из них встроены в бинарник, остальные ставятся из реестров через <code>npx skills</code> или из раздела Настройки → Навыки.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/mcp" target="_blank" rel="noopener noreferrer">
-            <h4>MCP-серверы</h4>
-            <p>Подключайте MCP-серверы по stdio, streamable HTTP и SSE из конфига, файлов <code>mcp.json</code> или из редактора. Их инструменты попадают в циклы режимов agent и plan.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/modes" target="_blank" rel="noopener noreferrer">
-            <h4>Три режима</h4>
-            <p><code>agent</code> работает со всеми инструментами, <code>plan</code> пишет только планы, <code>ask</code> только читает и ищет, включая веб-поиск.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/security" target="_blank" rel="noopener noreferrer">
-            <h4>Разрешения и доверие</h4>
-            <p>Перед правкой или командой агент спрашивает разрешение, и его можно выдать сразу на всю программу. MCP-серверы, хуки и файлы субагентов из самого проекта сначала нужно явно одобрить.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/reference/config#agent-self-configuration" target="_blank" rel="noopener noreferrer">
-            <h4>Самонастройка</h4>
-            <p>Агент правит собственный YAML поэтапными командами <code>config_set</code>. Изменения применяются только после одобренного вами коммита, который проверяет конфиг и перезагружает его на лету.</p>
-          </a>
-        </div>
-      </div>
-
-      <div class="feature-group">
-        <h3 class="feature-group-title">Модели, инструменты и оформление</h3>
-        <div class="features">
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/getting-started/configuration" target="_blank" rel="noopener noreferrer">
-            <h4>Любой провайдер</h4>
-            <p>OpenAI, Anthropic, Ollama, NeuralDeep, любой API, совместимый с OpenAI, вход через ChatGPT на бэкенде Codex и аккаунт Devin. Ключи, аккаунты и адреса серверов ваши.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/web-ui#per-session-reasoning-level" target="_blank" rel="noopener noreferrer">
-            <h4>Уровни рассуждения</h4>
-            <p>Выпадающий список в поле ввода задаёт уровень рассуждения для reasoning-моделей, который переводится в параметр OpenAI <code>reasoning_effort</code> или в бюджет thinking у Anthropic.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/web-ui#composer-file-attachments-multimodal" target="_blank" rel="noopener noreferrer">
-            <h4>Мультимодальность</h4>
-            <p>Прикрепляйте изображения и файлы в поле ввода, если модель это поддерживает. Вложения сохраняются в каталог сессии и попадают в контекст агента.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/console" target="_blank" rel="noopener noreferrer">
-            <h4>Расход и лимиты</h4>
-            <p>Квота текущей модели видна в нижней строке консоли и в веб-интерфейсе, если провайдер её публикует. Ход, упёршийся в лимит, может дождаться сброса и продолжиться сам.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/getting-started/configuration#ssh-remote-execution" target="_blank" rel="noopener noreferrer">
-            <h4>Команды SSH</h4>
-            <p><code>ssh_run_command</code> ходит на удалённые хосты по SSH на чистом Go и авторизуется через ваш SSH-агент или ключи из <code>~/.ssh</code>.</p>
-          </a>
-          <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/surfaces/web-ui" target="_blank" rel="noopener noreferrer">
-            <h4>Темы и язык</h4>
-            <p>Семь тем веб-интерфейса и английский или русский язык. Всё переключается в разделе Настройки → Оформление без правки конфига.</p>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section id="compare">
-      <h2>Coddy на фоне других</h2>
-      <div class="glass compare-teaser">
-        <h3>Coddy и агентные харнесы 2026 года</h3>
-        <p>
-          Двадцать харнесов по состоянию на сентябрь 2026 года: Claude Code, Codex CLI, OpenCode, Pi, OMP, DeepSeek Harness, OpenClaw, Hermes, Goose, Aider, Cline, OpenHands, Crush, Reasonix, CodeWhale, Grok Build, Antigravity CLI, Koda, Drift и Coddy. Сравнение идёт по поставке, интерфейсам, расширяемости, работе с контекстом и модели доверия.
-        </p>
-        <ul>
-          <li><b>Шесть из двадцати</b> поставляются одним статическим файлом без среды выполнения. Только Coddy несёт в том же файле веб-интерфейс, планировщик, память и шлюз мессенджера.</li>
-          <li><b>Больше никто</b> из списка не даёт агенту готовить правки собственного YAML с проверкой, снимком и откатом.</li>
-          <li><b>Где Coddy проигрывает:</b> нет песочницы на уровне ядра, как у Codex CLI, нет LSP и DAP, как у OMP, и нет снимков рабочего каталога, как у Reasonix.</li>
-        </ul>
-        <p>
-          <a href="/ru/compare/">Полное сравнение со всеми пятью таблицами</a>
-        </p>
-      </div>
-    </section>
-
-    <section id="faq">
-      <h2>Вопросы</h2>
-      <div class="faq-list">
-        <div class="faq-item">
-          <h3>Что такое Coddy Agent?</h3>
+      <div class="questions">
+        <details class="faq-item">
+          <summary>Что такое Coddy Agent?</summary>
           <p>Coddy Agent - универсальный ИИ-агент с открытым исходным кодом, который поставляется одним статическим Go-бинарником под лицензией MIT. Внутри ReAct-цикл с инструментами для файлов и командной строки, MCP-серверы, правила проекта, навыки, субагенты, хуки, фоновые задачи, планировщик cron и долговременная память. Один и тот же агент доступен из настольного приложения, терминала, браузера, редактора по ACP или Telegram, на одной машине или в рое из нескольких.</p>
-        </div>
-        <div class="faq-item">
-          <h3>С какими провайдерами и моделями работает Coddy?</h3>
-          <p>Любой API, совместимый с OpenAI, а также Anthropic: OpenAI, Anthropic, Ollama, llama.cpp, vLLM, NeuralDeep или ваш собственный шлюз, с вашими ключами и адресами серверов. Войти через ChatGPT можно с помощью бэкенда Codex, а в аккаунт Devin входят через браузер. Модели описываются в <code>config.yaml</code> и переключаются отдельно для каждой сессии.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Как установить Coddy?</h3>
+        </details>
+        <details class="faq-item">
+          <summary>Как установить Coddy?</summary>
           <p>Linux и macOS: <code>curl -fsSL https://coddy.dev/install.sh | bash</code>. Windows: <code>irm https://coddy.dev/install.ps1 | iex</code>. Скрипт скачивает бинарник последнего релиза, кладёт его в PATH и создаёт <code>~/.coddy/config.yaml</code> из примера. В Termux на Android тот же скрипт ставит сборку для Android. В Linux вместо этого можно поставить пакет <code>.deb</code> или <code>.rpm</code>, который выходит с каждым релизом (<code>apt-get install ./coddy_X.Y.Z_linux_amd64.deb</code>, <code>dnf install ./coddy_X.Y.Z_linux_amd64.rpm</code>), а в macOS есть Homebrew-пакет из собственного тапа Coddy (<code>brew install coddy-project/coddy-agent/coddy</code>). Оба способа регистрируют Coddy в пакетном менеджере и ставят man-страницу и автодополнение. Docker: <code>docker run -d --name coddy -p 12345:12345 -e OPENAI_API_KEY -e CODDY_CONFIG=/home/user/.coddy/config.yaml -v "$PWD/workspace:/workspace" -v "$PWD/coddy_home:/home/user/.coddy" ghcr.io/coddy-project/coddy-agent:latest</code> открывает веб-интерфейс по адресу <code>localhost:12345</code>, а на вкладке Docker в блоке установки есть ещё <code>docker-compose.yaml</code> для копирования. Мультиархитектурные образы (amd64, arm64) публикуются в GitHub Container Registry, на Docker Hub их нет. <code>coddy update -y</code> обновляет уже установленный Coddy.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Можно ли запускать Coddy на своих серверах с локальными моделями?</h3>
+        </details>
+        <details class="faq-item">
+          <summary>С какими провайдерами и моделями работает Coddy?</summary>
+          <p>Любой API, совместимый с OpenAI, а также Anthropic: OpenAI, Anthropic, Ollama, llama.cpp, vLLM, NeuralDeep или ваш собственный шлюз, с вашими ключами и адресами серверов. Войти через ChatGPT можно с помощью бэкенда Codex, а в аккаунт Devin входят через браузер. Модели описываются в <code>config.yaml</code> и переключаются отдельно для каждой сессии.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Можно ли запускать Coddy на своих серверах с локальными моделями?</summary>
           <p>Да. Если направить модель на локальный сервер, совместимый с OpenAI, например Ollama, llama.cpp или vLLM, ни один промпт не покинет вашу сеть. Бинарник статический, поэтому работает и в контейнерах distroless или scratch с корневой файловой системой только для чтения, по агенту на задачу.</p>
-        </div>
-        <div class="faq-item">
-          <h3>В каких редакторах и клиентах работает Coddy?</h3>
+        </details>
+        <details class="faq-item">
+          <summary>В каких редакторах и клиентах работает Coddy?</summary>
           <p><code>coddy acp</code> работает по Agent Client Protocol через stdio, поэтому Zed, Obsidian, VS Code или ваш скрипт получают сессии, режимы, разрешения, потоковые обновления и навыки в виде слеш-команд. <code>coddy serve</code> запускает всё остальное в одном процессе (REST API, совместимый с OpenAI, со встроенным веб-интерфейсом, шлюз Telegram, ретранслятор роя и планировщик cron) и включает те компоненты, которые разрешены в <code>config.yaml</code>. У них общие сессии, поэтому разговор, начатый в чате, сразу виден в веб-интерфейсе, и продолжить его можно в любом из двух.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Как запустить Coddy на нескольких машинах?</h3>
+        </details>
+        <details class="faq-item">
+          <summary>Как запустить Coddy на нескольких машинах?</summary>
           <p>Запустите <code>coddy serve</code> на каждой машине и включите ретранслятор роя на одной из них. Он соберёт сессии всех узлов в одном месте, будет маршрутизировать запросы между кольцами и подтянет через обратный туннель машины, у которых есть только исходящий доступ, в том числе телефон на Android с Termux. Консоль и <code>coddy acp</code> тоже умеют работать с отдельным удалённым сервером через <code>--remote</code>, а веб-интерфейс переключается на такой сервер из поля ввода. В Linux <code>coddy serve install</code> оставляет сервер работать пользовательской службой systemd, а в других системах то же делает <code>coddy serve --daemon</code> с командами <code>status</code>, <code>stop</code> и <code>restart</code>.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Чем Coddy отличается от других агентов для программирования?</h3>
+        </details>
+        <details class="faq-item">
+          <summary>Чем Coddy отличается от других агентов для программирования?</summary>
           <p>Coddy изначально не привязан к провайдеру и рассчитан на собственный хостинг: один бинарник под лицензией MIT без зависимостей от среды выполнения, ваши ключи или локальные модели и общие сессии для настольного приложения, терминала, веб-интерфейса, редактора, Telegram и планировщика. Он читает правила Cursor и Claude Code, навыки, а также <code>AGENTS.md</code> из репозитория, поэтому подходит проектам, уже настроенным под других агентов. Сравнение с девятнадцатью другими харнесами опубликовано на <a href="/ru/compare/">coddy.dev/compare/</a>.</p>
-        </div>
+        </details>
+        <a id="compare" href="/ru/compare/">Полное сравнение со всеми пятью таблицами</a>
       </div>
     </section>
   </main>
@@ -817,6 +846,13 @@
             next.focus();
           });
         });
+      }
+
+      function openLinkedContent() {
+        var target = document.getElementById(location.hash.slice(1));
+        var guide = target && target.closest("details.guide");
+        if (guide) guide.open = true;
+        if (target && target.dataset.planet) document.getElementById(target.dataset.planet).click();
       }
 
       var route = document.querySelector(".route");
@@ -866,6 +902,12 @@
         document.getElementById("tab-desktop").click();
       });
 
+      function showPanel(panel, active) {
+        if (!active) panel.querySelectorAll("video").forEach(function (video) { video.pause(); });
+        panel.hidden = !active;
+      }
+
+      var planetDemos = document.querySelectorAll("[data-planet]");
       document.querySelectorAll(".flight [role=tablist]").forEach(function (group) {
         var tabs = Array.from(group.querySelectorAll(":scope > button"));
         wireTablist(tabs, function (selected) {
@@ -874,12 +916,15 @@
             tab.setAttribute("aria-selected", String(active));
             tab.tabIndex = active ? 0 : -1;
             if (moonSelectors.has(tab)) moonSelectors.get(tab)(active);
-            var panel = document.getElementById(tab.getAttribute("aria-controls"));
-            if (!active) panel.querySelectorAll("video").forEach(function (video) { video.pause(); });
-            panel.hidden = !active;
+            showPanel(document.getElementById(tab.getAttribute("aria-controls")), active);
           });
+          if (group.classList.contains("planets")) {
+            planetDemos.forEach(function (demo) { showPanel(demo, demo.dataset.planet === selected.id); });
+          }
         });
       });
+      window.addEventListener("hashchange", openLinkedContent);
+      openLinkedContent();
 
       var installTabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
       var installPanels = {};
@@ -1012,6 +1057,6 @@
       });
     })();
   </script>
-  <script src="/nav.js?v=4" defer></script>
+  <script src="/nav.js?v=5" defer></script>
 </body>
 </html>
