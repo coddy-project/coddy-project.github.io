@@ -151,7 +151,7 @@ class TranslateHTML(HTMLParser):
         self.parts.append(f"<?{data}>")
 
 
-def set_meta(page: str, *, title: str, description: str, url: str) -> str:
+def set_meta(page: str, *, title: str, description: str, url: str, social: dict[str, str]) -> str:
     replacements = {
         r"<title>.*?</title>": f"<title>{html.escape(title)}</title>",
         r'<meta name="description" content="[^"]*" />':
@@ -160,17 +160,15 @@ def set_meta(page: str, *, title: str, description: str, url: str) -> str:
             f'<link rel="canonical" href="{url}" />',
         r'<meta property="og:locale" content="[^"]*" />':
             '<meta property="og:locale" content="ru_RU" />',
-        r'<meta property="og:title" content="[^"]*" />':
-            f'<meta property="og:title" content="{html.escape(title, quote=True)}" />',
-        r'<meta property="og:description" content="[^"]*" />':
-            f'<meta property="og:description" content="{html.escape(description, quote=True)}" />',
+        r'<meta property="og:locale:alternate" content="[^"]*" />':
+            '<meta property="og:locale:alternate" content="en_US" />',
         r'<meta property="og:url" content="[^"]*" />':
             f'<meta property="og:url" content="{url}" />',
-        r'<meta name="twitter:title" content="[^"]*" />':
-            f'<meta name="twitter:title" content="{html.escape(title, quote=True)}" />',
-        r'<meta name="twitter:description" content="[^"]*" />':
-            f'<meta name="twitter:description" content="{html.escape(description, quote=True)}" />',
     }
+    for key, value in social.items():
+        for attribute, prefix in (("property", "og"), ("name", "twitter")):
+            tag = f'<meta {attribute}="{prefix}:{key}" content="'
+            replacements[tag + r'[^"]*" />'] = f'{tag}{html.escape(value, quote=True)}" />'
     for pattern, replacement in replacements.items():
         page, count = re.subn(pattern, lambda _: replacement, page, count=1, flags=re.S)
         if count != 1:
@@ -193,7 +191,21 @@ def localize(page: str, source: str) -> str:
         "встроенным веб-интерфейсом, шлюзом Telegram, планировщиком cron, ретранслятором роя и удалённым управлением, "
         "а также правилами, навыками, субагентами, хуками, MCP и вашими ключами API."
     )
-    page = set_meta(page, title=title, description=description, url="https://coddy.dev" + ru_path)
+    if is_compare:
+        social = {
+            "title": "Coddy и 19 других агентных харнесов",
+            "description": "В пяти таблицах сравниваем установку, интерфейсы, расширения, работу с контекстом и безопасность. Данные за сентябрь 2026 года.",
+            "image": "https://coddy.dev/assets/og-compare-ru.jpg",
+            "image:alt": "20 агентных харнесов, сентябрь 2026 года. Вокруг звезды Coddy вращаются 19 планет.",
+        }
+    else:
+        social = {
+            "title": "Coddy - один ИИ-агент. Где угодно.",
+            "description": "Работайте в приложении, терминале, IDE, браузере или мессенджере. Запустите Coddy на своём сервере или объедините несколько машин в рой.",
+            "image": "https://coddy.dev/assets/og-flight-ru.jpg",
+            "image:alt": "Один ИИ-агент. Где угодно. Ракета Coddy взлетает над планетой на рассвете.",
+        }
+    page = set_meta(page, title=title, description=description, url="https://coddy.dev" + ru_path, social=social)
     page = page.replace(f'href="{en_path}" lang="en" hreflang="en" aria-current="page"',
                         f'href="{en_path}" lang="en" hreflang="en"')
     page = page.replace(f'href="{ru_path}" lang="ru" hreflang="ru"',
@@ -214,8 +226,6 @@ def localize(page: str, source: str) -> str:
                         'https://github.com/coddy-project/coddy-agent/tree/main/docs/ru"')
     page = page.replace('btn.textContent = "Copied"', 'btn.textContent = "Скопировано"')
     page = page.replace('btn.textContent = "Copy"', 'btn.textContent = "Копировать"')
-    page = page.replace('content="Coddy Agent - distroless-friendly coding agent harness"',
-                        'content="Coddy Agent - агентный харнес для distroless"')
     # The English JSON-LD is replaced with a locale-accurate WebPage record.
     structured = {
         "@context": "https://schema.org",
@@ -225,6 +235,7 @@ def localize(page: str, source: str) -> str:
         "name": title,
         "description": description,
         "inLanguage": "ru",
+        "image": social["image"],
         "isPartOf": {"@id": "https://coddy.dev/#website"},
     }
     page, count = re.subn(
