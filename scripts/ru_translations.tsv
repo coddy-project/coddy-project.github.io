@@ -279,6 +279,11 @@ opens the web UI on	открывает веб-интерфейс по адрес
 , and the Docker tab of the install block also carries a	, а на вкладке Docker в блоке установки есть ещё
 to copy; the multi-arch images (amd64, arm64) are published to the GitHub Container Registry, not Docker Hub.	для копирования. Мультиархитектурные образы (amd64, arm64) публикуются в GitHub Container Registry, на Docker Hub их нет.
 upgrades an existing install.	обновляет уже установленный Coddy.
+How do I set up SSO with OAuth 2.0?	Как настроить единый вход (SSO) через OAuth 2.0?
+Coddy uses OpenID Connect (OIDC) on top of OAuth 2.0. Register your HTTPS callback URL ending in	Для единого входа в веб-интерфейс Coddy использует OpenID Connect (OIDC) поверх OAuth 2.0. Зарегистрируйте у провайдера HTTPS-адрес Вашего сервера с путём
+with your provider. In Settings → Authentication, enable OIDC and enter the issuer URL, client ID, client secret, callback URL and required role. The provider must include this role in the	. В разделе Настройки → Аутентификация включите OIDC. Укажите адрес провайдера, идентификатор и секрет клиента, адрес обратного вызова и нужную роль. Провайдер должен передавать эту роль в массиве
+array of the ID token. This role grants full operator access.	в ID-токене. Эта роль даёт полные права оператора.
+OIDC setup guide	Инструкция по настройке OIDC
 Can Coddy run on-premises with local models?	Можно ли запускать Coddy на своих серверах с локальными моделями?
 Yes. Point a model entry at a local OpenAI-compatible server such as Ollama, llama.cpp, or vLLM and no prompt leaves your network. The binary is static, so it also runs in distroless or from-scratch containers with a read-only root filesystem, one agent per task.	Да. Если направить модель на локальный сервер, совместимый с OpenAI, например Ollama, llama.cpp или vLLM, ни один промпт не покинет вашу сеть. Бинарник статический, поэтому работает и в контейнерах distroless или scratch с корневой файловой системой только для чтения, по агенту на задачу.
 Which editors and clients can host Coddy?	В каких редакторах и клиентах работает Coddy?
