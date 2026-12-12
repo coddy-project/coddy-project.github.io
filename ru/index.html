@@ -32,7 +32,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="sitemap" type="application/xml" title="Карта сайта" href="/sitemap.xml" />
   <link rel="stylesheet" href="/styles.css?v=31" />
-  <link rel="stylesheet" href="/assets/flight.css?v=3" />
+  <link rel="stylesheet" href="/assets/flight.css?v=4" />
   <script type="application/ld+json">
   {
   "@context": "https://schema.org",
@@ -112,6 +112,11 @@
           </div>
 
           <div class="code-wrap active" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux">
+            <div class="methods" role="tablist" aria-label="Способ установки в Linux">
+              <button type="button" class="method-tab active" data-method="linux-script" role="tab" aria-selected="true">Скрипт</button>
+              <button type="button" class="method-tab" data-method="linux-deb" role="tab" aria-selected="false">.deb</button>
+              <button type="button" class="method-tab" data-method="linux-rpm" role="tab" aria-selected="false">.rpm</button>
+            </div>
             <div class="method active" data-method="linux-script">
               <div class="install-code">
                 <button type="button" class="install-copy" data-copy-for="cmd-linux" aria-label="Копировать команду установки">Копировать</button>
@@ -133,12 +138,7 @@
               </div>
             </div>
             <div class="install-bar">
-              <div class="methods" role="tablist" aria-label="Способ установки в Linux">
-                <button type="button" class="method-tab active" data-method="linux-script" role="tab" aria-selected="true">Скрипт</button>
-                <button type="button" class="method-tab" data-method="linux-deb" role="tab" aria-selected="false">.deb</button>
-                <button type="button" class="method-tab" data-method="linux-rpm" role="tab" aria-selected="false">.rpm</button>
-              </div>
-              <a class="install-view method active" data-method="linux-script" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.sh" target="_blank" rel="noopener noreferrer">Посмотреть скрипт установки <span aria-hidden="true">&#8599;</span></a>
+              <a class="install-view method active" data-method="linux-script" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.sh" target="_blank" rel="noopener noreferrer">Посмотреть скрипт <span aria-hidden="true">&#8599;</span></a>
               <a class="install-view method" data-method="linux-deb" href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">Файлы релиза <span aria-hidden="true">&#8599;</span></a>
               <a class="install-view method" data-method="linux-rpm" href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">Файлы релиза <span aria-hidden="true">&#8599;</span></a>
             </div>
@@ -154,6 +154,10 @@
           </div>
 
           <div class="code-wrap" id="panel-mac" role="tabpanel" aria-labelledby="tab-mac">
+            <div class="methods" role="tablist" aria-label="Способ установки в macOS">
+              <button type="button" class="method-tab active" data-method="mac-script" role="tab" aria-selected="true">Скрипт</button>
+              <button type="button" class="method-tab" data-method="mac-brew" role="tab" aria-selected="false">Homebrew</button>
+            </div>
             <div class="method active" data-method="mac-script">
               <div class="install-code">
                 <button type="button" class="install-copy" data-copy-for="cmd-mac" aria-label="Копировать команду установки">Копировать</button>
@@ -167,11 +171,7 @@
               </div>
             </div>
             <div class="install-bar">
-              <div class="methods" role="tablist" aria-label="Способ установки в macOS">
-                <button type="button" class="method-tab active" data-method="mac-script" role="tab" aria-selected="true">Скрипт</button>
-                <button type="button" class="method-tab" data-method="mac-brew" role="tab" aria-selected="false">Homebrew</button>
-              </div>
-              <a class="install-view method active" data-method="mac-script" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.sh" target="_blank" rel="noopener noreferrer">Посмотреть скрипт установки <span aria-hidden="true">&#8599;</span></a>
+              <a class="install-view method active" data-method="mac-script" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.sh" target="_blank" rel="noopener noreferrer">Посмотреть скрипт <span aria-hidden="true">&#8599;</span></a>
               <a class="install-view method" data-method="mac-brew" href="https://coddy.dev/ru/docs/getting-started/homebrew" target="_blank" rel="noopener noreferrer">О тапе Homebrew <span aria-hidden="true">&#8599;</span></a>
             </div>
             <p class="install-note method active" data-method="mac-script">
@@ -190,7 +190,7 @@
               </div>
             </div>
             <div class="install-bar">
-              <a class="install-view" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.ps1" target="_blank" rel="noopener noreferrer">Посмотреть скрипт установки <span aria-hidden="true">&#8599;</span></a>
+              <a class="install-view" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.ps1" target="_blank" rel="noopener noreferrer">Посмотреть скрипт <span aria-hidden="true">&#8599;</span></a>
             </div>
             <p class="install-note active">
               Запустите команду в PowerShell. Она положит бинарник последнего релиза в PATH и создаст <code>~/.coddy/config.yaml</code> из примера, если его ещё нет.
@@ -198,6 +198,10 @@
           </div>
 
           <div class="code-wrap" id="panel-docker" role="tabpanel" aria-labelledby="tab-docker">
+            <div class="methods" role="tablist" aria-label="Способ установки через Docker">
+              <button type="button" class="method-tab active" data-method="docker-run" role="tab" aria-selected="true">docker run</button>
+              <button type="button" class="method-tab" data-method="docker-compose" role="tab" aria-selected="false">Compose</button>
+            </div>
             <div class="method active" data-method="docker-run">
               <div class="install-code">
                 <button type="button" class="install-copy" data-copy-for="cmd-docker" aria-label="Копировать команду Docker">Копировать</button>
@@ -236,10 +240,6 @@
               </div>
             </div>
             <div class="install-bar">
-              <div class="methods" role="tablist" aria-label="Способ установки через Docker">
-                <button type="button" class="method-tab active" data-method="docker-run" role="tab" aria-selected="true">docker run</button>
-                <button type="button" class="method-tab" data-method="docker-compose" role="tab" aria-selected="false">Compose</button>
-              </div>
               <a class="install-view method active" data-method="docker-run" href="https://coddy.dev/ru/docs/getting-started/docker" target="_blank" rel="noopener noreferrer">Руководство по Docker <span aria-hidden="true">&#8599;</span></a>
               <a class="install-view method" data-method="docker-compose" href="https://github.com/coddy-project/coddy-agent/blob/main/docker-compose.yml" target="_blank" rel="noopener noreferrer">Compose-файл в репозитории <span aria-hidden="true">&#8599;</span></a>
             </div>
@@ -966,7 +966,7 @@
       var detectedTab = document.getElementById("tab-" + detectInstallTab());
       if (detectedTab && !detectedTab.classList.contains("active")) activateInstallTab(detectedTab);
 
-      // Inside a platform panel the segmented control under the command
+      // Inside a platform panel the segmented control above the command
       // swaps the command block and its note: every element carrying
       // data-method in that panel follows the selected tab.
       Array.prototype.slice.call(document.querySelectorAll(".methods")).forEach(function (group) {

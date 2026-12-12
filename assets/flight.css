@@ -92,10 +92,12 @@
 
 /* Ground level */
 .launch {
+  /* The launchpad and skyline stay together as the installer expands below them. */
+  --pad-base: clamp(650px, 500px + 18vw, 760px);
   position: relative;
-  min-height: clamp(560px, 82svh - var(--header), 760px);
+  min-height: var(--pad-base);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   padding-block: 20px 36px;
   margin: 0;
 }
@@ -103,7 +105,8 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: calc(-1 * var(--header)) calc(50% - 50vw) -4%;
+  inset: calc(-1 * var(--header)) calc(50% - 50vw) auto;
+  height: calc(var(--pad-base) + var(--header));
   background: linear-gradient(90deg, #09091cdd, #09091c80 34%, transparent 58%), url(spaceport.webp) center / 100% 100% no-repeat;
 }
 /* Keep the crescent round when the installer changes the height of the sky. */
@@ -155,9 +158,10 @@
 .launch-install span { font-size: 1.4em; }
 .pad {
   position: absolute;
-  right: 0;
-  width: 46%;
-  bottom: -3%;
+  right: calc(-.7 * var(--gutter));
+  width: 44%;
+  top: var(--pad-base);
+  translate: 0 -100%;
   aspect-ratio: 520 / 580;
   background: url(pad.svg) center / contain no-repeat;
 }
@@ -626,15 +630,75 @@
 }
 
 /* Installer and reference material */
-.mission .install-block { padding: clamp(14px, 1.45vw, 22px); border-radius: 20px; margin: 0 0 20px; background: #14142bcf; }
-.mission .install-block-head h2 { font-size: 1.18rem; letter-spacing: -.01em; color: var(--text); text-transform: none; }
-.mission .install-block-head { margin-bottom: 14px; }
+.mission .install-block {
+  --install-inset: clamp(14px, 1.45vw, 22px);
+  position: relative;
+  padding: var(--install-inset);
+  border-radius: 20px;
+  margin: 0 0 20px;
+  background: #14142bcf;
+}
+.mission .install-block-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; }
+.mission .install-block-head h2 {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  margin: 0;
+  font-size: 1.18rem;
+  letter-spacing: -.01em;
+  color: var(--text);
+  text-transform: none;
+}
 .install-block summary { cursor: pointer; color: var(--accent-soft); font-size: .9rem; padding-top: 12px; }
-.install-block .tabs { max-width: 100%; gap: 5px; }
-.install-block .tab { padding-inline: clamp(6px, .75vw, 12px); }
+.install-block :is(.tabs, .methods) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: 100%;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--bg);
+  overflow: visible;
+}
+.install-block:has(.code-wrap.active .methods) .tabs { border-radius: 13px 13px 0 0; }
+.install-block .methods { padding-top: 0; border-radius: 0 0 13px 13px; }
+.install-block :is(.tab, .method-tab) {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 clamp(.75rem, 3.3vw, .875rem)/1.2 var(--font);
+}
+@media (hover: hover) {
+  .install-block [role=tab]:hover { color: var(--text); background: #23213f; }
+}
+.install-block [role=tab][aria-selected="true"] {
+  background: #493b82;
+  box-shadow: inset 0 0 0 1px #8876cb;
+  color: #fff;
+}
+.install-block [role=tab]:focus-visible { outline-offset: -2px; }
+.install-block .install-code { position: static; margin-top: 12px; }
+.install-block .install-copy {
+  top: calc(var(--install-inset) - 4px);
+  right: var(--install-inset);
+  min-height: 44px;
+  padding-inline: 4px;
+  color: var(--accent-soft);
+  background: transparent;
+  border: 0;
+}
+.install-block .install-copy--done { color: #8de6ca; }
+.install-block .install-bar { margin-top: 6px; }
+.install-block .install-view { margin-left: 0; color: var(--accent-soft); }
 .install-block .install-note { line-height: 1.45; }
 .install-block .install-code pre { font-size: clamp(.88rem, 1.15vw, 1rem); }
-.mission .install-code pre { background: var(--bg); }
+.mission .install-code pre { background: var(--bg); padding-inline: 12px; }
 .mission .install-next { margin-top: 12px; padding-top: 0; }
 .mission .feature-link { background: transparent; backdrop-filter: none; border-color: transparent; padding-left: 0; }
 .mission .feature-link:hover, .mission .feature-link:focus-visible { box-shadow: none; transform: none; }
@@ -698,18 +762,10 @@
   .launch-copy { width: 100%; }
   .launch h1 { padding-block: 17vw; font-size: 6.45vw; line-height: 1.08; }
   .launch-copy > p { margin: 0 0 14px; font-size: 1rem; line-height: 1.45; }
-  .mission .install-block { position: relative; max-width: none; margin-bottom: var(--block-space); }
-  .mission .install-block-head { margin-bottom: 10px; }
-  .mission .install-block-head h2 { display: flex; align-items: center; min-height: 36px; font-size: 1.08rem; }
-  .install-block .tabs { display: flex; width: 100%; gap: 0; padding: 3px; border-radius: 12px; background: var(--bg); }
-  .install-block .tab { flex: 1 1 auto; padding-inline: 5px; border-radius: 9px; }
-  .install-block .tab.active { background: #433775; border-color: #7262b1; }
-  .install-block .install-code { position: static; }
-  .install-block .install-copy { top: 10px; right: 12px; min-height: 44px; color: var(--accent-soft); background: transparent; border-color: transparent; }
-  .install-block .install-copy--done { color: #8de6ca; }
+  .mission .install-block { max-width: none; margin-bottom: var(--block-space); }
+  .mission .install-block-head h2 { font-size: 1.08rem; }
   .install-block .install-code pre { padding: 12px 9px; font-size: clamp(.8rem, 3.18vw, .97rem); }
   .install-block .cmd::before { content: none; }
-  .install-block .install-bar { gap: 6px; }
   .install-block .install-note { margin-top: 8px; }
   .install-block summary { padding-top: 8px; }
   .launch-actions { gap: 6px 18px; font-size: .93rem; }
@@ -721,7 +777,7 @@
     background: linear-gradient(90deg, var(--bg), #09091c99 46%, transparent 76%), url(spaceport.webp) center / 100% 100% no-repeat;
   }
   .launch::after { top: 13vw; }
-  .pad { width: 45vw; top: 0; right: -6vw; bottom: auto; }
+  .pad { width: 45vw; top: 0; right: -6vw; translate: none; }
   #start { padding-top: 32px; }
   #start .stage { margin-bottom: 12px; }
   #start::before {
@@ -746,8 +802,7 @@
   .chapter p { margin: 12px 0; }
   .mission .feature { padding: 6px 0; }
   .mission .nav-release { padding: 14px 16px; }
-  .mission .tab, .mission .method-tab, .mission .showcase-tab { min-height: 44px; }
-  .mission .method-tab { padding-inline: 8px; }
+  .mission .showcase-tab { min-height: 44px; }
   .mission .site-header-inner { gap: 8px; }
   .mission .lang-switch { margin-left: auto; padding: 0; gap: 0; font-size: .85rem; }
   .mission .lang-switch a { padding: 9px; }
@@ -757,9 +812,7 @@
 @media (max-width: 360px) {
   .launch-actions { gap: 12px; font-size: .88rem; }
   .launch-actions .launch-install { padding-inline: 10px; }
-  .install-block .tab { padding-inline: 3px; font-size: .73rem; }
   .mission .install-block-head h2 { font-size: .94rem; }
-  .install-block .install-copy { padding-inline: 4px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
