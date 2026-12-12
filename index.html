@@ -35,7 +35,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
   <link rel="stylesheet" href="styles.css?v=31" />
-  <link rel="stylesheet" href="assets/flight.css?v=9" />
+  <link rel="stylesheet" href="assets/flight.css?v=10" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -161,6 +161,14 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Linux and macOS: curl -fsSL https://coddy.dev/install.sh | bash. Windows: irm https://coddy.dev/install.ps1 | iex. The script downloads the latest release binary, puts it on your PATH, and creates ~/.coddy/config.yaml from the example. In Termux on Android the same script installs the Android build. On Linux you can instead install the .deb or .rpm published with every release (apt-get install ./coddy_X.Y.Z_linux_amd64.deb, dnf install ./coddy_X.Y.Z_linux_amd64.rpm), and on macOS the Homebrew cask from Coddy's own tap (brew install coddy-project/coddy-agent/coddy); both register Coddy with your package manager and add the man page and shell completions. Docker: docker run -d --name coddy -p 12345:12345 -e OPENAI_API_KEY -e CODDY_CONFIG=/home/user/.coddy/config.yaml -v \"$PWD/workspace:/workspace\" -v \"$PWD/coddy_home:/home/user/.coddy\" ghcr.io/coddy-project/coddy-agent:latest opens the web UI on localhost:12345, and the Docker tab of the install block also carries a docker-compose.yaml to copy; the multi-arch images (amd64, arm64) are published to the GitHub Container Registry, not Docker Hub. coddy update -y upgrades an existing install."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I set up SSO with OAuth 2.0?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Coddy uses OpenID Connect (OIDC) on top of OAuth 2.0. Register your HTTPS callback URL ending in /coddy/auth/oidc/callback with your provider. In Settings → Authentication, enable OIDC and enter the issuer URL, client ID, client secret, callback URL and required role. The provider must include this role in the roles array of the ID token. This role grants full operator access. OIDC setup guide."
             }
           },
           {
@@ -824,7 +832,7 @@
           <a href="https://coddy.dev/docs/operate/remote#naming-a-remote">Add a remote server</a>
         </div>
         <div class="wormhole" aria-hidden="true">
-          <img src="assets/wormhole.webp" width="1300" height="1300" alt="" loading="lazy" />
+          <img src="assets/wormhole.svg" width="1300" height="1300" alt="" loading="lazy" />
           <img src="assets/coddy-ship.svg" width="520" height="580" alt="" loading="lazy" />
         </div>
         <details class="guide" id="guide-remote">
@@ -953,6 +961,10 @@
         <details class="faq-item">
           <summary>Which LLM providers and models does Coddy work with?</summary>
           <p>Any OpenAI-compatible API plus Anthropic: OpenAI, Anthropic, Ollama, llama.cpp, vLLM, NeuralDeep, or your own gateway, with your own keys and endpoints. ChatGPT sign-in works through the Codex backend, and a Devin account signs in through the browser. Models are declared in <code>config.yaml</code> and switched per session.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I set up SSO with OAuth 2.0?</summary>
+          <p>Coddy uses OpenID Connect (OIDC) on top of OAuth 2.0. Register your HTTPS callback URL ending in <code>/coddy/auth/oidc/callback</code> with your provider. In Settings → Authentication, enable OIDC and enter the issuer URL, client ID, client secret, callback URL and required role. The provider must include this role in the <code>roles</code> array of the ID token. This role grants full operator access. <a href="https://coddy.dev/docs/operate/remote#external-sign-in-through-the-browser">OIDC setup guide</a>.</p>
         </details>
         <details class="faq-item">
           <summary>Can Coddy run on-premises with local models?</summary>
