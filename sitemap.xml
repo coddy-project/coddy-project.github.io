@@ -4,11 +4,11 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://coddy.dev/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://coddy.dev/" />
     <xhtml:link rel="alternate" hreflang="ru" href="https://coddy.dev/ru/" />
     <image:image>
-      <image:loc>https://coddy.dev/assets/og-image.png</image:loc>
+      <image:loc>https://coddy.dev/assets/og-flight-en.jpg</image:loc>
       <image:title>Coddy Agent - general-purpose agent in one Go binary</image:title>
     </image:image>
     <image:image>
@@ -34,31 +34,31 @@
   </url>
   <url>
     <loc>https://coddy.dev/compare/</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://coddy.dev/compare/" />
     <xhtml:link rel="alternate" hreflang="ru" href="https://coddy.dev/ru/compare/" />
     <image:image>
-      <image:loc>https://coddy.dev/assets/og-image.png</image:loc>
+      <image:loc>https://coddy.dev/assets/og-compare-en.jpg</image:loc>
       <image:title>Coddy vs other agent harnesses - 2026 comparison</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://coddy.dev/ru/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://coddy.dev/" />
     <xhtml:link rel="alternate" hreflang="ru" href="https://coddy.dev/ru/" />
     <image:image>
-      <image:loc>https://coddy.dev/assets/og-image.png</image:loc>
+      <image:loc>https://coddy.dev/assets/og-flight-ru.jpg</image:loc>
       <image:title>Coddy Agent - универсальный агент в одном Go-бинарнике</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://coddy.dev/ru/compare/</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://coddy.dev/compare/" />
     <xhtml:link rel="alternate" hreflang="ru" href="https://coddy.dev/ru/compare/" />
     <image:image>
-      <image:loc>https://coddy.dev/assets/og-image.png</image:loc>
+      <image:loc>https://coddy.dev/assets/og-compare-ru.jpg</image:loc>
       <image:title>Coddy и другие агентные харнесы - сравнение 2026 года</image:title>
     </image:image>
   </url>
