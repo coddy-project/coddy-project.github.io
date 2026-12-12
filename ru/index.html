@@ -366,7 +366,7 @@
                   <img src="/assets/demo/desktop-light.webp" width="1280" height="800" alt="Чат в настольном приложении Coddy со светлой темой" loading="lazy" />
                 </a>
               </div>
-              <p class="showcase-caption">Запустите <code>coddy desktop</code>, чтобы открыть окно с отдельной вкладкой для каждого чата. Переключайтесь между снимками или нажмите на снимок, чтобы увеличить его.</p>
+              <p class="showcase-caption">В приложении каждый чат открывается в отдельной вкладке.</p>
             </div>
             <div class="showcase-panel" id="shot-terminal" role="tabpanel" aria-labelledby="tab-terminal" hidden>
               <button
@@ -379,13 +379,7 @@
                 <span class="demo-play" aria-hidden="true"></span>
                 <span class="demo-duration" aria-hidden="true">2:11</span>
               </button>
-              <details class="demo-notes">
-                <summary>Что показано в демо</summary>
-                <p class="showcase-caption">
-                  Команда <code>coddy</code> без аргументов в терминале. Выберите модель через <code>Ctrl+L</code>, ставьте агенту цель командой
-                  <code>/goal</code>, а вторая модель её проверяет, добавляйте уточнение в очередь, пока идёт ход, коммитьте изменение навыком <code>/commit</code>, открывайте документацию по <code>F1</code> и продолжайте сессию через <code>coddy -c</code>.
-                </p>
-              </details>
+              <p class="showcase-caption">В терминале даём Coddy задачу и ставим следующую в очередь.</p>
             </div>
             <div class="showcase-panel" id="shot-acp" role="tabpanel" aria-labelledby="tab-acp" hidden>
               <button
@@ -398,16 +392,7 @@
                 <span class="demo-play" aria-hidden="true"></span>
                 <span class="demo-duration" aria-hidden="true">2:17</span>
               </button>
-              <details class="demo-notes">
-                <summary>Что показано в демо</summary>
-                <p class="showcase-caption">
-                  Zed запускает <code>coddy acp</code> для рабочего каталога. Режимы, модели и политика разрешений Coddy появляются в панели агента. Команда <code>/goal</code> работает в свежем worktree, а команда оболочки, которую пропустила проверка безопасности, выполняется без запроса. Хватит одной записи в
-                  <code>settings.json</code>:
-                </p>
-                <pre class="showcase-code"><code>"agent_servers": {
-  "Coddy": { "type": "custom", "command": "coddy", "args": ["acp"] }
-}</code></pre>
-              </details>
+              <p class="showcase-caption">Просим Coddy внести правки прямо в редакторе Zed.</p>
             </div>
           </div>
         </div>
@@ -500,15 +485,24 @@
             <span class="demo-play" aria-hidden="true"></span>
             <span class="demo-duration" aria-hidden="true">1:50</span>
           </button>
-          <details class="demo-notes">
-            <summary>Что показано в демо</summary>
-            <p class="showcase-caption">
-              Тот же агент, запущенный через <code>coddy serve</code>: картинка, которую читает модель, команда <code>/goal</code>, которая переносит работу в git worktree и результат которой подтверждает модель-супервизор, окно правок с патчем каждого файла, окно "Файлы" и навык <code>/commit</code> из меню слеш-команд.
-            </p>
-          </details>
+          <p class="showcase-caption">В браузере ставим задачу Coddy и проверяем, что изменилось в файлах.</p>
         </div>
         <details class="guide" id="guide-server">
-          <summary>Фоновые задачи и память</summary>
+          <summary>Как Coddy работает на сервере</summary>
+          <div class="features">
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/serve" target="_blank" rel="noopener noreferrer">
+              <h4>coddy serve</h4>
+              <p>Один процесс для всех подсистем, включённых в <code>config.yaml</code>. В Linux <code>coddy serve install</code> запускает его пользовательской службой systemd, в других системах <code>--daemon</code> уводит его в фон, а изменённый конфиг подхватывается без перезапуска.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/scheduler" target="_blank" rel="noopener noreferrer">
+              <h4>Планировщик</h4>
+              <p>Задачи cron с панелью в интерфейсе и инструментами для агента, поэтому повторяющаяся работа идёт без открытой сессии.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/sessions" target="_blank" rel="noopener noreferrer">
+              <h4>Сессии</h4>
+              <p>Каталоги сессий лежат на диске в <code>$CODDY_HOME</code> и открываются из любого интерфейса. Правка отправленного сообщения откатывает диалог к нему, а <code>/export</code> выгружает сессию в Markdown, HTML или JSON.</p>
+            </a>
+          </div>
           <h3>Ядро агента</h3>
           <div class="features">
             <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/contributing/react-agent" target="_blank" rel="noopener noreferrer">
@@ -534,21 +528,6 @@
             <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/memory" target="_blank" rel="noopener noreferrer">
               <h4>Долговременная память</h4>
               <p>Необязательный субагент памяти работает в фоне на каждом ходе, поднимает из заметок на диске нужные сведения и сохраняет то, что вы просите запомнить.</p>
-            </a>
-          </div>
-          <h3>Эксплуатация</h3>
-          <div class="features">
-            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/serve" target="_blank" rel="noopener noreferrer">
-              <h4>coddy serve</h4>
-              <p>Один процесс для всех подсистем, включённых в <code>config.yaml</code>. В Linux <code>coddy serve install</code> запускает его пользовательской службой systemd, в других системах <code>--daemon</code> уводит его в фон, а изменённый конфиг подхватывается без перезапуска.</p>
-            </a>
-            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/operate/scheduler" target="_blank" rel="noopener noreferrer">
-              <h4>Планировщик</h4>
-              <p>Задачи cron с панелью в интерфейсе и инструментами для агента, поэтому повторяющаяся работа идёт без открытой сессии.</p>
-            </a>
-            <a class="glass feature feature-link" href="https://coddy.dev/ru/docs/features/sessions" target="_blank" rel="noopener noreferrer">
-              <h4>Сессии</h4>
-              <p>Каталоги сессий лежат на диске в <code>$CODDY_HOME</code> и открываются из любого интерфейса. Правка отправленного сообщения откатывает диалог к нему, а <code>/export</code> выгружает сессию в Markdown, HTML или JSON.</p>
             </a>
           </div>
         </details>
@@ -630,13 +609,7 @@
             <span class="demo-play" aria-hidden="true"></span>
             <span class="demo-duration" aria-hidden="true">1:38</span>
           </button>
-          <details class="demo-notes">
-            <summary>Что показано в демо</summary>
-            <p class="showcase-caption">
-              <a href="https://github.com/coddy-project/coddy-for-browser" target="_blank" rel="noopener noreferrer">Coddy for Browser</a>
-              показывает в боковой панели Chrome веб-интерфейс вашего <code>coddy serve</code>. По просьбе поискать чат вводит запрос на странице, открывает результат и отвечает в панели, а перед первым действием Coddy на каждом новом сайте расширение спрашивает разрешения. Чат консоли, редактора или другой машины роя управляет браузером так же.
-            </p>
-          </details>
+          <p class="showcase-caption">Coddy ищет информацию в интернете и показывает ответ на боковой панели Chrome.</p>
         </div>
         <div class="chapter-demo" id="shot-android" data-planet="planet-android" hidden>
           <button
@@ -649,13 +622,7 @@
             <span class="demo-play" aria-hidden="true"></span>
             <span class="demo-duration" aria-hidden="true">2:00</span>
           </button>
-          <details class="demo-notes">
-            <summary>Что показано в демо</summary>
-            <p class="showcase-caption">
-              <code>coddy serve</code> в Termux подключается к ретранслятору на ноутбуке одной записью <code>swarm.join</code>, и открытый порт на телефоне для этого не нужен. Ноутбук подключается к ретранслятору из меню окружения, открывает телефон с холста карты и запускает там <code>getprop</code>, а затем в окне "Файлы" читает заметку, которую записал агент.
-              <a href="https://coddy.dev/ru/docs/tutorials/swarm-android-nodes" target="_blank" rel="noopener noreferrer">Пошаговая инструкция</a>
-            </p>
-          </details>
+          <p class="showcase-caption"><a href="https://coddy.dev/ru/docs/tutorials/swarm-android-nodes">С ноутбука открываем заметку, которую Coddy сохранил на телефоне с Android.</a></p>
         </div>
         <details class="guide" id="guide-orbit">
           <summary>Приложения и интеграции</summary>

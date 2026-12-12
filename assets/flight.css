@@ -550,7 +550,14 @@
 }
 .desktop-views button[aria-selected="true"] { color: var(--dawn); border-color: currentColor; }
 .showcase-still { cursor: zoom-in; }
-.chapter-demo .showcase-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chapter-demo .showcase-caption {
+  margin: 10px 0 0;
+  color: #d3d2e8;
+  font-size: .94rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.showcase-caption a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 720px) {
   .chapter-demo .showcase-tabs { gap: 5px; }
   .chapter-demo .showcase-tab { font-size: clamp(.72rem, 3.2vw, .87rem); padding-inline: 5px; flex-grow: 1; }
@@ -577,25 +584,21 @@
 .guide-index { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
 .guide-index h3 { margin: 0; font-size: 1rem; }
 .guide-index a { padding-block: 10px; font-size: .94rem; }
-.guide summary { cursor: pointer; color: var(--accent-soft); padding-block: 12px; font-weight: 500; }
-.guide > summary { font-size: 1.1rem; }
-.guide summary:hover, .guide[open] > summary { color: var(--dawn); }
+.guide summary { color: var(--accent-soft); }
 .guide h3 { margin: 24px 0 8px; font-size: 1.2rem; }
 .guide p { max-width: 68ch; color: var(--muted); }
-.guide .features { margin-top: 16px; }
+.guide .features { margin-top: 4px; }
 .guide .feature { min-width: 0; }
 #compare { display: inline-block; margin-top: 20px; text-decoration: underline; text-underline-offset: 4px; }
-.demo-notes summary { cursor: pointer; color: var(--muted); font-size: .9rem; padding: 12px 0 0; }
-.demo-notes summary:hover { color: var(--dawn); }
 .briefing { display: grid; grid-template-columns: 46% 1fr; gap: 5%; align-items: start; padding: 48px 0; }
 .briefing img { display: block; width: 100%; height: auto; }
 .briefing h2 { text-align: center; }
 .questions { min-width: 0; }
-.questions summary { display: flex; align-items: center; gap: 16px; padding: 14px 0; cursor: pointer; font-size: clamp(1rem, 1.4vw, 1.15rem); font-weight: 500; list-style: none; }
-.questions summary::-webkit-details-marker { display: none; }
-.questions summary::after { content: '+'; margin-left: auto; color: var(--accent-soft); font-size: 1.4rem; line-height: 1; }
-.questions details[open] summary, .questions summary:hover { color: var(--dawn); }
-.questions details[open] summary::after { transform: rotate(45deg); }
+:is(.guide, .questions) summary { display: flex; align-items: center; gap: 16px; padding: 14px 0; cursor: pointer; font-size: clamp(1rem, 1.4vw, 1.15rem); font-weight: 500; list-style: none; }
+:is(.guide, .questions) summary::-webkit-details-marker { display: none; }
+:is(.guide, .questions) summary::after { content: '+'; margin-left: auto; color: var(--accent-soft); font-size: 1.4rem; line-height: 1; }
+:is(.guide, .questions details)[open] summary, :is(.guide, .questions) summary:hover { color: var(--dawn); }
+:is(.guide, .questions details)[open] summary::after { transform: rotate(45deg); }
 .questions .faq-item p { line-height: 1.65; padding-bottom: 12px; }
 @media (max-width: 720px) {
   .briefing { grid-template-columns: 1fr; gap: 0; padding-block: 0 24px; }
@@ -669,7 +672,7 @@
   .readout [role=tabpanel] > a:not([hidden]) { padding-block: 12px; font-size: .9rem; }
   .stage { margin-bottom: 14px; }
   .chapter p { margin: 14px 0; }
-  .mission .feature { padding: 10px 0; }
+  .mission .feature { padding: 6px 0; }
   .mission .nav-release { padding: 14px 16px; }
   .mission .tab, .mission .method-tab, .mission .showcase-tab { min-height: 44px; }
   .mission .method-tab { padding-inline: 8px; }

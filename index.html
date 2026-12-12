@@ -516,7 +516,7 @@
                   <img src="assets/demo/desktop-light.webp" width="1280" height="800" alt="Coddy desktop chat in the light theme" loading="lazy" />
                 </a>
               </div>
-              <p class="showcase-caption">Run <code>coddy desktop</code> to open a window with one chat per tab. Select a view above or open the screenshot at full size.</p>
+              <p class="showcase-caption">Each desktop chat opens in its own tab.</p>
             </div>
             <div class="showcase-panel" id="shot-terminal" role="tabpanel" aria-labelledby="tab-terminal" hidden>
               <button
@@ -529,14 +529,7 @@
                 <span class="demo-play" aria-hidden="true"></span>
                 <span class="demo-duration" aria-hidden="true">2:11</span>
               </button>
-              <details class="demo-notes">
-                <summary>About this demo</summary>
-                <p class="showcase-caption">
-                  Bare <code>coddy</code> in a terminal: pick a model with <code>Ctrl+L</code>, hand the agent a
-                  <code>/goal</code> that a second model checks, queue a follow-up while the turn runs, ship the change with
-                  a <code>/commit</code> skill, look things up on <code>F1</code> and resume with <code>coddy -c</code>.
-                </p>
-              </details>
+              <p class="showcase-caption">In the terminal, we give Coddy a task and queue the next one.</p>
             </div>
             <div class="showcase-panel" id="shot-acp" role="tabpanel" aria-labelledby="tab-acp" hidden>
               <button
@@ -549,18 +542,7 @@
                 <span class="demo-play" aria-hidden="true"></span>
                 <span class="demo-duration" aria-hidden="true">2:17</span>
               </button>
-              <details class="demo-notes">
-                <summary>About this demo</summary>
-                <p class="showcase-caption">
-                  Zed launches <code>coddy acp</code> for the workspace, and coddy's own modes, models and permission
-                  policy show up in the editor's agent panel. A <code>/goal</code> runs in a fresh worktree, and a shell
-                  command the safety check calls safe runs without a prompt. One entry in Zed's
-                  <code>settings.json</code>:
-                </p>
-                <pre class="showcase-code"><code>"agent_servers": {
-  "Coddy": { "type": "custom", "command": "coddy", "args": ["acp"] }
-}</code></pre>
-              </details>
+              <p class="showcase-caption">We ask Coddy to edit the code right in Zed.</p>
             </div>
           </div>
         </div>
@@ -656,17 +638,24 @@
             <span class="demo-play" aria-hidden="true"></span>
             <span class="demo-duration" aria-hidden="true">1:50</span>
           </button>
-          <details class="demo-notes">
-            <summary>About this demo</summary>
-            <p class="showcase-caption">
-              The same agent served by <code>coddy serve</code>: a picture read by the model, a <code>/goal</code> that
-              moves the work into a git worktree and that a supervisor model confirms, the edits window with the patch
-              of each file, the Files window, and a <code>/commit</code> skill from the slash menu.
-            </p>
-          </details>
+          <p class="showcase-caption">In the browser, we give Coddy a task and review the changes to each file.</p>
         </div>
         <details class="guide" id="guide-server">
-          <summary>Background work and memory</summary>
+          <summary>How Coddy runs on a server</summary>
+          <div class="features">
+            <a class="glass feature feature-link" href="https://coddy.dev/docs/operate/serve" target="_blank" rel="noopener noreferrer">
+              <h4>coddy serve</h4>
+              <p>One process for every subsystem <code>config.yaml</code> enables. On Linux <code>coddy serve install</code> runs it as a systemd user service, elsewhere <code>--daemon</code> keeps it in the background, and an edited config reaches it without a restart.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/docs/operate/scheduler" target="_blank" rel="noopener noreferrer">
+              <h4>Scheduler</h4>
+              <p>Cron jobs with a UI drawer and agent tools, so recurring work runs without a session open.</p>
+            </a>
+            <a class="glass feature feature-link" href="https://coddy.dev/docs/features/sessions" target="_blank" rel="noopener noreferrer">
+              <h4>Sessions</h4>
+              <p>Bundles on disk under <code>$CODDY_HOME</code>, resumed from any surface. Editing a sent message rewinds the conversation to it, and <code>/export</code> writes Markdown, HTML or JSON.</p>
+            </a>
+          </div>
           <h3>Agent core</h3>
           <div class="features">
             <a class="glass feature feature-link" href="https://coddy.dev/docs/contributing/react-agent" target="_blank" rel="noopener noreferrer">
@@ -692,21 +681,6 @@
             <a class="glass feature feature-link" href="https://coddy.dev/docs/features/memory" target="_blank" rel="noopener noreferrer">
               <h4>Long-term memory</h4>
               <p>An optional memory subagent runs in the background on every turn, recalls what the notes on disk hold and saves what you ask it to keep.</p>
-            </a>
-          </div>
-          <h3>Operate it</h3>
-          <div class="features">
-            <a class="glass feature feature-link" href="https://coddy.dev/docs/operate/serve" target="_blank" rel="noopener noreferrer">
-              <h4>coddy serve</h4>
-              <p>One process for every subsystem <code>config.yaml</code> enables. On Linux <code>coddy serve install</code> runs it as a systemd user service, elsewhere <code>--daemon</code> keeps it in the background, and an edited config reaches it without a restart.</p>
-            </a>
-            <a class="glass feature feature-link" href="https://coddy.dev/docs/operate/scheduler" target="_blank" rel="noopener noreferrer">
-              <h4>Scheduler</h4>
-              <p>Cron jobs with a UI drawer and agent tools, so recurring work runs without a session open.</p>
-            </a>
-            <a class="glass feature feature-link" href="https://coddy.dev/docs/features/sessions" target="_blank" rel="noopener noreferrer">
-              <h4>Sessions</h4>
-              <p>Bundles on disk under <code>$CODDY_HOME</code>, resumed from any surface. Editing a sent message rewinds the conversation to it, and <code>/export</code> writes Markdown, HTML or JSON.</p>
             </a>
           </div>
         </details>
@@ -788,15 +762,7 @@
             <span class="demo-play" aria-hidden="true"></span>
             <span class="demo-duration" aria-hidden="true">1:38</span>
           </button>
-          <details class="demo-notes">
-            <summary>About this demo</summary>
-            <p class="showcase-caption">
-              <a href="https://github.com/coddy-project/coddy-for-browser" target="_blank" rel="noopener noreferrer">Coddy for Browser</a>
-              shows the web UI of your <code>coddy serve</code> in Chrome's side panel. Asked to search, a chat types into
-              the page, opens a result and answers in the panel, and the extension asks before Coddy acts on each new
-              website. A chat of the console, an editor or another machine of the swarm drives the browser the same way.
-            </p>
-          </details>
+          <p class="showcase-caption">Coddy searches the web and shows the answer in the Chrome sidebar.</p>
         </div>
         <div class="chapter-demo" id="shot-android" data-planet="planet-android" hidden>
           <button
@@ -809,15 +775,7 @@
             <span class="demo-play" aria-hidden="true"></span>
             <span class="demo-duration" aria-hidden="true">2:00</span>
           </button>
-          <details class="demo-notes">
-            <summary>About this demo</summary>
-            <p class="showcase-caption">
-              <code>coddy serve</code> in Termux joins a relay on the laptop with one <code>swarm.join</code> entry and
-              no open port on the phone. The laptop connects to the relay from its environment menu, opens the phone from the
-              map canvas, runs <code>getprop</code> there and reads the note the agent wrote in the Files window.
-              <a href="https://coddy.dev/docs/tutorials/swarm-android-nodes" target="_blank" rel="noopener noreferrer">The tutorial</a>
-            </p>
-          </details>
+          <p class="showcase-caption"><a href="https://coddy.dev/docs/tutorials/swarm-android-nodes">We use a laptop to open a note that Coddy saved on an Android phone.</a></p>
         </div>
         <details class="guide" id="guide-orbit">
           <summary>Apps and integrations</summary>
