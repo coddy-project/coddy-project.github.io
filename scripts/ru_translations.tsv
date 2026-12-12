@@ -83,12 +83,12 @@ IDE over ACP	IDE по ACP
 Your personal web agent	Ваш личный веб-агент
 Run Coddy on your home server or a VPS. Give it a task, close your laptop and pick up the conversation in a browser on your phone. Your agent keeps working on the server.	Запустите Coddy на домашнем сервере или VPS. Дайте задание и закройте ноутбук. Агент продолжит работу на сервере, а Вы сможете вернуться к разговору в браузере на телефоне.
 Set up the service	Как настроить службу
-Example session	Пример сессии
-By morning, summarize the decisions in my meeting notes.	К утру собери из моих заметок все решения со встреч.
-I found five decisions. Two still need an owner. I saved the summary with links to the notes.	Нашёл пять решений. Для двух ещё не выбрали ответственных. Сохранил сводку со ссылками на заметки.
 03 / Work surfaces	03 / Поверхности
 Five ways to work with Coddy	Пять способов работать с Coddy
-Choose a planet or one of its moons.	Выберите планету или один из её спутников.
+Choose the star, a planet or a moon.	Выберите звезду, планету или спутник.
+One session across devices	Одна сессия на разных устройствах
+Start a task in the desktop app and close the window. If the app uses a running Coddy service, the agent keeps working. Open the same session in the web UI on your phone.	Поставьте задачу в настольном приложении и закройте окно. Если приложение подключено к службе Coddy, агент продолжит работу. Откройте ту же сессию в веб-интерфейсе с телефона.
+How the server works	Как работает сервер
 Pachca	Пачка
 Mention the bot in a team chat or reply to its message. Follow the same conversation in the Coddy web UI.	Упомяните бота в рабочем чате или ответьте на его сообщение. За разговором можно следить и в веб-интерфейсе Coddy.
 Run the agent on your phone in Termux. Start a console session or connect the phone to a swarm and work with its files from your laptop.	Запустите агента на телефоне в Termux. Работайте в консоли или подключите телефон к рою, чтобы открыть его файлы с ноутбука.
@@ -114,8 +114,8 @@ and add its address to	, а на остальных добавьте его ад
 on the others.	.
 A relay brings their sessions together. Switch between agents and approve requests in one browser window.	Ретранслятор собирает сессии в общий список. Переключайтесь между агентами и подтверждайте их запросы в одном окне браузера.
 Set up a swarm	Как настроить рой узлов
-Example swarm: choose a star	Выберите звезду в примере роя
 Relay	Ретранслятор
+The relay shows which node needs your approval and sends your decision back to that node.	Ретранслятор показывает, какой узел ждёт Вашего разрешения, и передаёт ему Ваш ответ.
 Release notes	Описание релиза
 Coddy is summarizing the changes since the last release.	Coddy описывает, что изменилось с прошлого релиза.
 Linux build	Сборка для Linux
