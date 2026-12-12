@@ -19,8 +19,8 @@ macOS	macOS
 Windows	Windows
 Docker	Docker
 Compose	Compose
-Debian / Ubuntu	Debian / Ubuntu
-Fedora / RHEL	Fedora / RHEL
+.deb	.deb
+.rpm	.rpm
 Homebrew	Homebrew
 Coddy Agent	Coddy Agent
 Coddy Project ·	Coddy Project ·
