@@ -294,7 +294,7 @@ enables. They share one set of sessions, so a conversation started in a chat is 
 How do I run Coddy on more than one machine?	Как запустить Coddy на нескольких машинах?
 Run	Запустите
 How is Coddy different from other coding agents?	Чем Coddy отличается от других агентов для программирования?
-from the repository, so it fits projects already set up for other agents. A side-by-side comparison with nineteen other harnesses is published at	из репозитория, поэтому подходит проектам, уже настроенным под других агентов. Сравнение с девятнадцатью другими харнесами опубликовано на
+from the repository, so it fits projects already set up for other agents. A side-by-side comparison with 21 other harnesses is published at	из репозитория, поэтому подходит проектам, уже настроенным под других агентов. Сравнить Coddy с 21 другим харнесом можно на
 September 2026 · Coddy	Сентябрь 2026 · Coddy
 20 agent	20 агентных
 harnesses	харнесов
@@ -668,3 +668,200 @@ Connect Chrome, Firefox, Edge or Yandex Browser. Coddy can read and use the tabs
 Privacy policy	Политика конфиденциальности
 the desktop app	настольное приложение
 on Linux, macOS and Windows. Chat tabs share sessions, settings and history with the other surfaces.	в Linux, macOS и Windows. Вкладки чатов используют общие с другими интерфейсами сессии, настройки и историю.
+22 agent	22 агентных
+harnesses.	харнеса.
+Which agents can run on your server, take a task from a chat and keep working after you close the terminal? Pick a project or compare all 22.	Какие агенты работают на Вашем сервере, принимают задачи из мессенджера и продолжают работу после закрытия терминала? Выберите один проект или сравните все 22.
+12 Dec 2026	12 дек 2026
+12 Sep 2026	12 сен 2026
+Coddy vs other agent harnesses - September 2026 comparison	Coddy и другие агентные харнесы - сравнение за сентябрь 2026 года
+one Go binary, packages, Docker	один Go-бинарник, пакеты, Docker
+API keys, subscriptions, local models	ключи API, подписки, локальные модели
+OpenAI-compatible API + embedded UI	API в формате OpenAI и встроенный веб-интерфейс
+Telegram, Pachca	Telegram, Пачка
+--remote, swarm relay	--remote, ретранслятор роя
+SKILL.md, marketplaces	SKILL.md, каталоги навыков
+parallel, optional worktree per child	параллельно, можно выделить каждому свой worktree
+/compact, auto	/compact, автоматически
+eviction with keep_result pins	вытеснение, закрепление через keep_result
+memory subagent	субагент памяти
+user and project cron jobs	задачи cron для пользователя и проекта
+commands, subagents, jobs	команды, субагенты, задачи
+chat rewind and undo, Git worktrees	откат и восстановление чата, Git worktree
+external container	внешний контейнер
+file hashes for MCP, hooks, subagents and jobs	хеши файлов MCP, хуков, субагентов и задач
+native installer	установщик
+parallel, worktrees	параллельно, с worktree
+large MCP results on disk	крупные ответы MCP на диске
+Auto memory	автоматическая память
+commands and agents	команды и агенты
+file checkpoints, /rewind	снимки файлов, /rewind
+per-agent tools	инструменты по ролям
+OpenAI, custom endpoints	OpenAI, свои адреса API
+Codex Web (cloud)	Codex Web (облако)
+remote-control (experimental)	remote-control (экспериментально)
+memories	память между сессиями
+background terminals	фоновые терминалы
+session forks	ветвление сессий
+thread limit	лимит параллельных сессий
+providers, Ollama	провайдеры, Ollama
+beta	бета
+via plugins	через плагины
+background summaries	сводки в фоне
+/undo, /redo with Git	/undo, /redo через Git
+delegation rules	правила делегирования
+custom providers, llama.cpp	свои провайдеры, llama.cpp
+p4 (separate app)	p4 (отдельное приложение)
+pi-chat (external)	pi-chat (отдельно)
+p4 relay	ретранслятор p4
+example extension	пример расширения
+extension events	события расширений
+output cap	лимит вывода
+chat tree, forks	дерево чата, ветки
+no built-in subagents	нет встроенных субагентов
+guest UI	интерфейс для гостей
+pruning	удаление старых результатов
+optional, local or Hindsight	опционально, локально или Hindsight
+/schedule, one-shot	/schedule, однократно
+context rewind, omp wt	откат контекста, omp wt
+yolo by default	по умолчанию yolo
+extension filters	фильтры расширений
+depth and concurrency	глубина и число параллельных запусков
+OpenAI, Anthropic, Gemini APIs	API OpenAI, Anthropic, Gemini
+development build	сборка для разработки
+Lark, QQ (experimental plugin)	Lark, QQ (экспериментальный плагин)
+SSH plugin	плагин SSH
+optional plugins	дополнительные плагины
+pruning plugin	плагин очистки
+via MCP	через MCP
+job controller	диспетчер задач
+worktree bundle	модуль worktree
+hosted and local	облачные и локальные модели
+gateway bridge	мост через шлюз
+companion apps	приложения для подключения к шлюзу
+gateway and nodes	шлюз и узлы
+optional pruning	очистка по выбору
+worktree snapshots	снимки worktree
+Docker, SSH (opt-in)	Docker, SSH (по выбору)
+exec approvals	подтверждение команд
+dashboard + OpenAI API	панель управления и API в формате OpenAI
+memory and session search	память и поиск по сессиям
+dangerous commands	опасные команды
+MCP server policy	правила для серверов MCP
+10 concurrent by default	по умолчанию до 10 одновременно
+Telegram (experimental)	Telegram (экспериментально)
+MCP extensions	расширения MCP
+summaries	сводки
+5 by default, disabled in manual and smart modes	по умолчанию до 5, отключены в режимах manual и smart
+file watcher	отслеживание файлов
+--browser (experimental)	--browser (экспериментально)
+lint and test callbacks	запуск линтера и тестов
+chat summary	сводка чата
+selected actions	отдельные действия
+CLI, Desktop	CLI и настольное приложение
+files or task, worktrees	файлы или задача, worktree
+cloud sessions	облачные сессии
+no MCP in child	у субагента нет MCP
+profiles, Ollama	профили, Ollama
+output only	только вывод
+ACP client	клиент ACP
+Slack automation	автоматизация Slack
+VM, cloud	виртуальная машина, облако
+backend	серверная часть
+child conversations	дочерние чаты
+project memory (experimental)	память проекта (экспериментально)
+schedule, webhook	расписание, вебхук
+automations	сценарии автоматизации
+chat forks, worktrees	ветки чата, worktree
+Docker per conversation (optional)	отдельный контейнер Docker для чата по выбору
+apps, marketplace	приложения, каталог
+MCP Channels (experimental)	MCP Channels (экспериментально)
+session only	только в пределах сессии
+prompts, --yolo	запросы разрешений, --yolo
+read access by default	по умолчанию только чтение
+binary, npm, Cargo	бинарник, npm, Cargo
+in development	в разработке
+Telegram, DingTalk (experimental)	Telegram, DingTalk (экспериментально)
+/memory (opt-in)	/memory (по выбору)
+/memory (experimental)	/memory (экспериментально)
+Landlock, Seatbelt (opt-in)	Landlock, Seatbelt (по выбору)
+Gemini, custom models	Gemini, свои модели
+/learn (rules)	/learn (правила)
+Koda, OpenAI-compatible	Koda, совместимые с OpenAI
+opt-in, parallel	параллельно, по выбору
+Desktop Flows	потоки Koda Desktop
+read-only by default	по умолчанию только чтение
+binary, npm	бинарник, npm
+custom endpoints	свои адреса API
+kimi rc (paid)	kimi rc (по подписке)
+output preview	фрагмент вывода
+session cron	cron в рамках сессии
+nested calls by allowlist	вложенные вызовы по списку разрешений
+scheduled tasks	задачи по расписанию
+WSL2, Lima (optional)	WSL2, Lima (по выбору)
+prompts and rules	запросы и правила
+3 concurrent by default	по умолчанию до 3 одновременно
+self-hosted web UI	веб-интерфейс на своём сервере
+build scripts	скрипты сборки
+research	исследования
+per-tool approval	разрешения для инструментов
+desktop, Docker Compose	настольное приложение, Docker Compose
+external CLI or own API key	внешний CLI или свой ключ API
+MCP server	сервер MCP
+depends on agent	зависит от агента
+import paths only, no verified OS isolation	ограничены пути импорта, изоляция ОС не подтверждена
+Models	Модели
+Source	Источник
+Each link opens the version we reviewed or the product documentation. The date under each commit ID is the commit date.	Ссылки ведут на изученные версии проектов или документацию. Под хешем каждого коммита указана его дата.
+Editor / ACP	Редактор / ACP
+Web or API	Веб или API
+An ACP server connects an agent to an editor. An ACP client runs other agents. The web column distinguishes hosted services from local interfaces.	Сервер ACP подключает агента к редактору. Клиент ACP запускает других агентов. В столбце про веб указаны и облачные сервисы, и локальные интерфейсы.
+How agents load project instructions, connect tools and delegate work.	Как агенты читают инструкции проекта, подключают инструменты и делегируют задачи.
+Tool output	Вывод инструментов
+Recovery / Git	Восстановление / Git
+A chat rewind restores messages. A file checkpoint restores edits. A worktree gives a task a separate copy of the repository.	Откат чата восстанавливает сообщения, а снимок файлов возвращает содержимое файлов. В отдельном worktree задача получает свою копию проекта.
+Approval decides whether a command starts. A sandbox limits what the running process can access.	От разрешения зависит, запустится ли команда. Песочница ограничивает доступ уже запущенного процесса.
+"No data" means we could not verify the feature in the sources we reviewed.	"Нет данных" означает, что в изученных источниках мы не нашли подтверждения функции.
+What changed in Coddy since September	Что изменилось в Coddy с сентября
+Open several chats in tabs and resume any of them in the console.	Откройте несколько чатов во вкладках и продолжите любой из них в консоли.
+One relay lists sessions on several machines, including Android phones running Termux.	Ретранслятор показывает сессии с разных машин, включая телефоны с Android и Termux.
+Share tabs with the agent and approve access to each site in the extension.	Передайте агенту вкладки и разрешите доступ к каждому сайту в расширении.
+Session goals	Цели сессии
+With /goal, a second model reviews the work. A read-only subagent checks the files before the goal closes.	В режиме /goal вторая модель оценивает результат. Перед завершением задачи субагент с доступом на чтение проверяет файлы.
+Where Coddy fits and where it falls short	Для каких задач подходит Coddy и чего ему не хватает
+Start a task in Telegram or Pachca and open the same conversation in the web UI to inspect the diff. The server keeps running when you close the browser;	Поставьте задачу в Telegram или Пачке и откройте тот же чат в веб-интерфейсе, чтобы посмотреть изменения. Если закрыть браузер, сервер продолжит работу;
+Parallel edits	Параллельные правки
+Give each subagent a separate Git worktree. It starts at the parent's commit and returns the branch name if it leaves changes;	Выделите каждому субагенту свой Git worktree. Субагент начнёт с коммита родительской сессии и вернёт имя ветки, если оставит изменения;
+Recurring tasks	Регулярные задачи
+Keep a cron job in the repository. By default, if a Git pull changes the job file, Coddy waits for your approval before running it again.	Храните задачу cron в репозитории. Если после git pull файл задачи изменится, при стандартных настройках Coddy дождётся Вашего разрешения на повторный запуск.
+Limits	Ограничения
+Local commands run with your account's permissions. Use a container for isolation or choose an agent with an OS sandbox, such as Codex CLI;	Локальные команды выполняются с Вашими правами. Для изоляции используйте контейнер или выберите агента с песочницей на уровне ОС, например Codex CLI;
+Rewind covers the chat	Откат действует на чат
+Editing a prompt rewinds the conversation but leaves the files in place. Cline checkpoints can restore the files too;	При правке запроса Coddy откатывает переписку и сохраняет изменения в файлах. По контрольной точке Cline можно восстановить и файлы;
+Merging branches	Слияние веток
+A worktree keeps edits apart. You still need to review and merge the branches that the subagents leave behind.	В разных worktree субагенты не мешают друг другу. Их ветки ещё предстоит проверить и объединить.
+For a nightly job on your own machines, Coddy runs cron on the server and lets you inspect sessions across nodes through a relay. Kimi Code CLI ties cron to a session. Koda Desktop offers a visual workflow editor with schedules and webhooks.	Для ночных задач на своих машинах в Coddy есть серверный планировщик cron и общий список сессий узлов на ретрансляторе. В Kimi Code CLI расписание привязано к сессии. В Koda Desktop можно собрать сценарий в визуальном редакторе и запускать его по расписанию или вебхуку.
+For a team that works in several messengers, compare OpenClaw, Hermes Agent and Cline. All three connect to Discord and WhatsApp. Coddy ships gateways for Telegram and Pachca, and extensions can add channels.	Если команда работает в нескольких мессенджерах, сравните OpenClaw, Hermes Agent и Cline. Все три подключаются к Discord и WhatsApp. В Coddy встроены шлюзы для Telegram и Пачки. Другие каналы можно добавить через расширения.
+For design work, Open Design connects external agents to a shared workspace. To discuss a working web page with Coddy, open it in Canvas and point at the element you want to change.	Для работы над дизайном Open Design подключает внешних агентов к общему проекту. Чтобы обсудить с Coddy готовую веб-страницу, откройте её на холсте и укажите элемент, который хотите изменить.
+We reviewed source code and documentation on 12 December 2026. This comparison covers features, not model quality or speed. We did not run benchmarks or test suites.	12 декабря 2026 года мы изучили исходный код и документацию. Сравниваем функции, без оценки качества моделей и скорости работы. Тесты и бенчмарки не запускали.
+The delivery table links to the exact revisions. For OpenHands we reviewed Agent Canvas. For Claude Code we used the public changelog and documentation. For Antigravity CLI we also checked the installed command reference and release notes.	В таблице поставки есть ссылки на конкретные ревизии. Для OpenHands мы изучили Agent Canvas, для Claude Code использовали открытый журнал изменений и документацию. Для Antigravity CLI дополнительно сверились со справкой и журналом изменений установленной версии.
+The September edition includes two projects that have since stopped development or service.	В сентябрьском выпуске остались два проекта, которые с тех пор прекратили разработку или закрыли сервис.
+Reasonix ended maintenance on 12 November.	Поддержка Reasonix прекратилась 12 ноября.
+NeuralDeep closed Drift.	NeuralDeep закрыла Drift.
+Repository revisions and documentation	Ревизии репозиториев и документация
+Claude Code documentation	Документация Claude Code
+Koda CLI subagents	Субагенты Koda CLI
+Coddy extensions	Расширения Coddy
+defaults: 8 per parent, depth 5	по умолчанию до 8 на сессию, глубина 5
+defaults: 32 concurrent, depth 1	по умолчанию до 32 одновременно, глубина 1
+defaults: 64 concurrent, depth 3	по умолчанию до 64 одновременно, глубина 3
+HTTP client, ACP unverified	клиент HTTP, поддержка ACP не подтверждена
+RPC, ACP unverified	RPC, поддержка ACP не подтверждена
+IDE plugins, ACP via adapter	плагины IDE, ACP через адаптер
+narrower permissions, default depth 1	права не шире родительских, по умолчанию глубина 1
+scheduled runs	запуски по расписанию
+Coddy runs a model with tools, project rules and session history. One Go binary includes the console, desktop window, web server, editor integration and messenger gateways. You choose the model and where the process runs.	Coddy даёт модели инструменты, правила проекта и историю сессии. В один Go-бинарник входят консоль, настольное приложение, веб-сервер, интеграция с редакторами и шлюзы для мессенджеров. Вы выбираете модель и машину для запуска.
+Coddy works on both sides of ACP. An editor can start Coddy, and Coddy can use another local agent such as OpenCode as its model provider.	Coddy поддерживает обе роли в ACP. Редактор может запустить Coddy, а сам Coddy может подключить другого локального агента, например OpenCode, как провайдера модели.
+Connect an ACP agent	Подключение агента по ACP
+Which projects changed since September?	Как изменился список проектов с сентября?
+The December edition adds Kimi Code CLI, Open Cowork, Odysseus and Open Design. Antigravity CLI and Koda appear in both editions.	В декабре мы добавили Kimi Code CLI, Open Cowork, Odysseus и Open Design. Antigravity CLI и Koda есть в обоих выпусках.
+Canvas in Coddy	Холст в Coddy

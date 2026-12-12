@@ -24,6 +24,7 @@ PRESERVE = {
 PAGES = {
     "index.html": "ru/index.html",
     "compare/index.html": "ru/compare/index.html",
+    "compare/2026-09-12/index.html": "ru/compare/2026-09-12/index.html",
 }
 RAW_TAGS = {"script", "style", "pre", "code", "svg"}
 # Marks that close a phrase. A fragment starting with one sits right after the
@@ -36,6 +37,7 @@ ATTRIBUTE_TRANSLATIONS = {
     "Coddy web UI edits window with the patch of each changed file": "Окно правок веб-интерфейса Coddy с патчем каждого изменённого файла",
     "Zed with the Coddy thread showing the verdict of a session goal": "Zed с сессией Coddy, в которой показан вердикт цели сессии",
     "Termux on an Android phone next to the relay's web UI with the phone's workspace open in the Files window": "Termux на телефоне с Android рядом с веб-интерфейсом ретранслятора, в котором окно \"Файлы\" открывает рабочую папку телефона",
+    "Comparison date": "Дата сравнения",
     "Breadcrumb": "Навигационная цепочка",
     "Capabilities": "Возможности",
     "Coddy agent home": "Главная страница Coddy",
@@ -178,8 +180,8 @@ def set_meta(page: str, *, title: str, description: str, url: str, social: dict[
 
 def localize(page: str, source: str) -> str:
     is_compare = source.startswith("compare/")
-    en_path = "/compare/" if is_compare else "/"
-    ru_path = "/ru/compare/" if is_compare else "/ru/"
+    en_path = "/" + source.removesuffix("index.html")
+    ru_path = "/ru" + en_path
     title = (
         "Coddy и другие агентные харнесы - сравнение 2026 года"
         if is_compare else "Coddy Agent - универсальный агент в одном Go-бинарнике"
@@ -191,12 +193,21 @@ def localize(page: str, source: str) -> str:
         "встроенным веб-интерфейсом, шлюзом Telegram, планировщиком cron, ретранслятором роя и удалённым управлением, "
         "а также правилами, навыками, субагентами, хуками, MCP и вашими ключами API."
     )
-    if is_compare:
+    if source == "compare/2026-09-12/index.html":
+        title = "Coddy и другие агентные харнесы - сравнение за сентябрь 2026 года"
         social = {
             "title": "Coddy и 19 других агентных харнесов",
             "description": "В пяти таблицах сравниваем установку, интерфейсы, расширения, работу с контекстом и безопасность. Данные за сентябрь 2026 года.",
             "image": "https://coddy.dev/assets/og-compare-ru.jpg?v=2",
             "image:alt": "20 агентных харнесов, сентябрь 2026 года. Вокруг звезды Coddy вращаются 19 планет.",
+        }
+    elif is_compare:
+        description = "Сравнение Coddy 1.4.80 и ещё 21 проекта на 12 декабря 2026 года. Выбор моделей, интерфейсы, расширения, память, планировщики и изоляция команд."
+        social = {
+            "title": "Coddy и ещё 21 агентный харнес",
+            "description": "Сравните Coddy с одним проектом или посмотрите все 22 в пяти таблицах. Данные на 12 декабря 2026 года.",
+            "image": "https://coddy.dev/assets/og-compare-2026-12-ru.jpg?v=1",
+            "image:alt": "22 агентных харнеса, декабрь 2026 года. Вокруг звезды Coddy вращаются планеты.",
         }
     else:
         social = {
@@ -210,11 +221,8 @@ def localize(page: str, source: str) -> str:
                         f'href="{en_path}" lang="en" hreflang="en"')
     page = page.replace(f'href="{ru_path}" lang="ru" hreflang="ru"',
                         f'href="{ru_path}" lang="ru" hreflang="ru" aria-current="page"')
-    if is_compare:
-        page = page.replace('href="/compare/" lang="en"', 'href="@@EN_COMPARE@@" lang="en"')
-    page = page.replace('href="/compare/" aria-current="page"', 'href="/ru/compare/" aria-current="page"')
-    page = page.replace('href="/compare/"', 'href="/ru/compare/"')
-    page = page.replace('href="@@EN_COMPARE@@"', 'href="/compare/"')
+    # Keep the English language switch on the same edition.
+    page = re.sub(r'href="(/compare/(?:[0-9-]+/)?)"(?! lang="en")', r'href="/ru\1"', page)
     page = page.replace('href="/#', 'href="/ru/#')
     page = page.replace('href="/" lang="en"', 'href="@@EN_HOME@@" lang="en"')
     page = page.replace('href="/"', 'href="/ru/"')
