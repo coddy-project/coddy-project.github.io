@@ -16,7 +16,7 @@
     if (picker.value) url.searchParams.set('with', picker.value);
     else url.searchParams.delete('with');
     url.hash = hash;
-    document.querySelectorAll('.lang-switch a').forEach(link => {
+    document.querySelectorAll('.lang-switch a, .editions a').forEach(link => {
       link.search = url.search;
       link.hash = url.hash;
       link.dataset.baseHref = link.pathname + link.search;
@@ -79,7 +79,9 @@
   function buildMap() {
     const colors = ['#ffc084', '#816aff', '#63e3d3', '#ff7d9d', '#4dbaf7', '#aa94ff', '#f78650'];
     // Three rings around Coddy, matching the comparison cover.
-    for (const [radius, count, phase] of [[21, 4, 36], [33, 6, 9], [45, 9, 26]]) {
+    for (const [radius, phase, limit] of [[21, 36, 4], [33, 9, 6], [45, 26]]) {
+      const remaining = names.length - 1 - planets.length;
+      const count = Math.min(limit ?? remaining, remaining);
       const ring = document.createElement('span');
       ring.className = 'ring';
       ring.style.setProperty('--radius', radius + '%');
@@ -117,7 +119,8 @@
       block.hidden = i !== index;
       buttons[i].setAttribute('aria-pressed', i === index);
     });
-    document.getElementById('stars-note').hidden = index !== 0;
+    const stars = document.getElementById('stars-note');
+    if (stars) stars.hidden = index !== 0;
     renderTable();
   }
 
