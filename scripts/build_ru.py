@@ -195,14 +195,14 @@ def localize(page: str, source: str) -> str:
         social = {
             "title": "Coddy и 19 других агентных харнесов",
             "description": "В пяти таблицах сравниваем установку, интерфейсы, расширения, работу с контекстом и безопасность. Данные за сентябрь 2026 года.",
-            "image": "https://coddy.dev/assets/og-compare-ru.jpg",
+            "image": "https://coddy.dev/assets/og-compare-ru.jpg?v=2",
             "image:alt": "20 агентных харнесов, сентябрь 2026 года. Вокруг звезды Coddy вращаются 19 планет.",
         }
     else:
         social = {
             "title": "Coddy - единый ИИ-агент. Где угодно.",
             "description": "Работайте в приложении, терминале, IDE, браузере или мессенджере. Запустите Coddy на своём сервере или объедините несколько машин в рой.",
-            "image": "https://coddy.dev/assets/og-flight-ru.jpg",
+            "image": "https://coddy.dev/assets/og-flight-ru.jpg?v=2",
             "image:alt": "Единый ИИ-агент. Где угодно. Ракета Coddy взлетает над планетой на рассвете.",
         }
     page = set_meta(page, title=title, description=description, url="https://coddy.dev" + ru_path, social=social)
