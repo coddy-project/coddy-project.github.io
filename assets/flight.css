@@ -51,6 +51,8 @@
   font-display: swap;
 }
 
+/* The flight artwork runs to the viewport edge, including with overlay scrollbars. */
+html { scrollbar-gutter: auto; }
 .mission code, .mission pre { font-family: var(--skill-chip-font); }
 .mission {
   --bg: #09091c;
@@ -109,6 +111,7 @@
   z-index: -1;
   inset: calc(-1 * var(--header)) calc(50% - 50vw) auto;
   height: calc(var(--pad-base) + var(--header));
+  mask-image: linear-gradient(black 80%, transparent);
   background: linear-gradient(90deg, #09091cdd, #09091c80 34%, transparent 58%), url(spaceport.webp) center / 100% 100% no-repeat;
 }
 /* Keep the crescent round when the installer changes the height of the sky. */
@@ -219,10 +222,10 @@
   content: '';
   position: absolute;
   inset: 0 calc(50% - 50vw) auto;
-  height: min(70vw, 680px);
+  height: min(52vw, 33rem);
   z-index: -1;
   background: linear-gradient(90deg, var(--bg) 5%, #09091cbd 32%, transparent 65%), url(launch.webp) center / 100% 100% no-repeat;
-  mask-image: linear-gradient(transparent, black 24% 91%, transparent);
+  mask-image: linear-gradient(transparent, black 22% 73%, transparent);
 }
 .commands { display: grid; }
 .commands a { min-height: 44px; }
@@ -258,16 +261,15 @@
   display: flex;
   align-items: center;
   justify-content: space-around;
-  background: linear-gradient(var(--bg) 60%, transparent);
 }
 .route::before {
   content: '';
   position: absolute;
-  top: 25px;
-  left: 10%;
-  right: 10%;
-  height: 1px;
-  background: linear-gradient(90deg, #f8ac86, #7861ca 40%, #605b92);
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #f8ac86, #7861ca 40%, #605b92) center 1.5625rem / 80% 1px no-repeat,
+              linear-gradient(var(--bg) 60%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 6% 94%, transparent);
 }
 .route::after {
   content: '';
@@ -828,10 +830,12 @@
     inset: 0 calc(50% - 50vw);
     grid-row: 2;
     height: min(85vw, 410px);
+    mask-image: linear-gradient(transparent, black 24% 91%, transparent);
     background: linear-gradient(var(--bg), transparent 35%), url(launch.webp) 82% bottom / auto 100% no-repeat;
   }
   .ship-guide { max-width: 380px; }
   .route { background: var(--bg); top: var(--header); margin-inline: calc(-1 * var(--gutter)); }
+  .route::before { mask-image: none; }
   .route::after { width: 32px; height: 36px; }
   .route a { font-size: clamp(.67rem, 2.85vw, .85rem); line-height: 1.15; padding: 36px 0 6px; }
   .route a span { display: block; margin-inline: -12%; white-space: nowrap; }
@@ -880,6 +884,44 @@
 }
 @keyframes liftoff { to { transform: translateY(-80%); } }
 @keyframes approach { from { opacity: .35; transform: translateY(36px); } }
+/* Scale the scene and controls together on large desktop viewports. */
+@media (min-width: 1921px) {
+  html { font-size: clamp(100%, .833333vw, 175%); }
+  .mission {
+    font-size: 1rem;
+    --header: 5.5rem;
+    --gutter: 5.875rem;
+    --chapter-space: 1.75rem;
+    --block-space: 1.5rem;
+    --content-space: .75rem;
+    --detail-space: .375rem;
+    --route: 4.75rem;
+  }
+  .mission .shell, .mission .shell-width { max-width: 90rem; }
+  .mission .logo-wordmark { height: 2.5rem; }
+  .mission .site-header-inner { gap: 1rem; }
+  .mission .nav-drawer { column-gap: 1.25rem; }
+  .mission .release-pill-icon { width: 1rem; height: 1rem; }
+  .mission .nav-release { padding: .5rem 1rem; }
+  .launch { --pad-base: 47.5rem; padding-block: 1.25rem 2.25rem; }
+  .launch::after { top: 7.5rem; width: 6.5rem; }
+  .launch-actions { gap: .75rem 1.5rem; }
+  .launch-actions a { min-height: 3.25rem; }
+  .launch-actions .launch-install { padding-inline: 1.44rem; border-radius: .875rem; }
+  .mission .install-block { max-width: 40rem; }
+  .install-toolbar .methods { width: min(64%, 16rem); }
+  .install-toolbar { padding: .375rem; }
+  :is(.install-block, .chapter-demo) [role=tab], .install-block .install-copy, .commands a { min-height: 2.75rem; }
+  .install-block .install-code pre { padding: 1rem 1.125rem; }
+  .route a { padding-block: 2.375rem .625rem; }
+  .route::after { top: 1.5625rem; width: 2.7rem; height: 3rem; }
+  .route a::before { top: 1.25rem; width: .6875rem; height: .6875rem; }
+  .ship-guide, .briefing img { width: min(100%, 26.25rem); }
+  .ship-parts button { min-height: 2.75rem; border-radius: 1.5rem; }
+  .solar { width: 28.125rem; }
+  .wormhole, .constellation { width: 30rem; }
+  .guide, .guide-index, .chapter-demo { width: min(100%, 58.75rem); }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .mission *, .route::after { transition: none; }
