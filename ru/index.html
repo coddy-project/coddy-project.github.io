@@ -697,32 +697,68 @@
       <section class="flight" id="swarm">
         <div class="chapter">
           <span class="stage">05 / Рой узлов</span>
-          <h2>Управляйте агентами на разных машинах</h2>
-          <p>Запустите <code>coddy serve</code> на каждой машине. На одной из них включите ретранслятор с помощью <code>swarm.enable</code>, а на остальных добавьте его адрес в <code>swarm.join</code>.</p>
-          <p>На карте роя можно переключаться между агентами, следить за их сессиями и подтверждать запросы в одном окне браузера.</p>
+          <h2>Галактика агентов Coddy</h2>
+          <p>Агенты на разных компьютерах могут одновременно готовить один релиз. Один пишет описание, другой собирает приложение, третий проверяет установку.</p>
+          <p>Ретранслятор собирает сессии в общий список. Переключайтесь между агентами и подтверждайте их запросы в одном окне браузера.</p>
           <a href="https://coddy.dev/ru/docs/operate/swarm">Как настроить рой узлов</a>
         </div>
         <div class="constellation">
-          <p id="map-title">Выберите узел в примере роя</p>
+          <p id="map-title">Выберите звезду в примере роя</p>
           <div class="galaxy">
-            <svg viewBox="0 0 580 500" aria-hidden="true">
-              <path class="mac-path" d="M107 76C112 187 237 128 290 259" />
-              <path class="linux-path" d="M473 76C464 187 349 128 290 259" />
-              <path class="android-path" d="M290 402C175 383 196 275 290 259" />
+            <svg class="network" viewBox="0 0 600 520" aria-hidden="true">
+              <defs>
+                <g id="star-system">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <ellipse rx="67" ry="34" />
+                    <ellipse rx="43" ry="21" opacity=".65" />
+                  </g>
+                  <circle cx="-58" cy="-17" r="6" fill="#99e4ff" />
+                  <circle cx="53.6" cy="20.4" r="5" fill="#ffb888" />
+                  <circle cx="-25.8" cy="16.8" r="4" fill="#8cf3df" />
+                  <circle cx="21.5" cy="-18.2" r="5" fill="#deafff" />
+                  <circle r="15" fill="currentColor" />
+                  <circle r="9" fill="#fff9e2" />
+                </g>
+              </defs>
+              <g class="distant-stars">
+                <use href="#star-system" transform="translate(77 335) rotate(25) scale(.31)" />
+                <use href="#star-system" transform="translate(224 83) rotate(-16) scale(.25)" />
+                <use href="#star-system" transform="translate(338 140) rotate(32) scale(.19)" />
+                <use href="#star-system" transform="translate(519 254) rotate(-34) scale(.3)" />
+                <use href="#star-system" transform="translate(231 457) rotate(-4) scale(.28)" />
+                <use href="#star-system" transform="translate(149 390) rotate(-30) scale(.4)" />
+                <use href="#star-system" transform="translate(339 398) rotate(20) scale(.2)" />
+                <use href="#star-system" transform="translate(53 81) rotate(-14) scale(.17)" />
+              </g>
+              <g class="signals" fill="none">
+                <path class="mac-path" d="M105 165 Q237 116 300 260" />
+                <path class="linux-path" d="M456 90 Q300 85 300 260" />
+                <path class="windows-path" d="M494 386 Q490 230 300 260" />
+              </g>
             </svg>
             <div class="relay">Ретранслятор</div>
             <div class="nodes" role="tablist" aria-labelledby="map-title">
-              <button type="button" role="tab" aria-selected="true" aria-controls="node-mac" id="map-mac"><span class="system" aria-hidden="true"></span>macOS</button>
-              <button type="button" role="tab" aria-selected="false" aria-controls="node-linux" id="map-linux" tabindex="-1"><span class="system" aria-hidden="true"></span>Linux</button>
-              <button type="button" role="tab" aria-selected="false" aria-controls="node-android" id="map-android" tabindex="-1"><span class="system" aria-hidden="true"></span>Android</button>
+              <button type="button" role="tab" aria-selected="true" aria-controls="node-mac" id="map-mac">
+                <svg viewBox="-80 -52 160 104" aria-hidden="true"><use href="#star-system" /></svg>
+                macOS
+              </button>
+              <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="node-linux" id="map-linux">
+                <svg viewBox="-80 -52 160 104" aria-hidden="true"><use href="#star-system" /></svg>
+                Linux
+              </button>
+              <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="node-windows" id="map-windows">
+                <svg viewBox="-80 -52 160 104" aria-hidden="true"><use href="#star-system" /></svg>
+                Windows
+              </button>
             </div>
           </div>
-          <div class="activity" role="tabpanel" id="node-mac" aria-labelledby="map-mac"><strong>Описание релиза</strong> Черновик готов к проверке</div>
-          <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Сборка на сервере</strong> Агент ждёт разрешения на сборку контейнера</div>
-          <div class="activity" role="tabpanel" id="node-android" aria-labelledby="map-android" hidden><strong>Проверки на телефоне</strong> Агент запускает тесты в Termux</div>
+          <div class="activity" role="tabpanel" id="node-mac" aria-labelledby="map-mac"><strong>Описание релиза</strong> Coddy описывает, что изменилось с прошлого релиза.</div>
+          <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Сборка для Linux</strong> Coddy собирает приложение для Linux.</div>
+          <div class="activity" role="tabpanel" id="node-windows" aria-labelledby="map-windows" hidden><strong>Установщик для Windows</strong> Coddy проверяет, запускается ли приложение после установки.</div>
         </div>
         <details class="guide" id="guide-swarm">
           <summary>Узлы и контейнеры</summary>
+          <p>Запустите <code>coddy serve</code> на каждой машине. На одной из них включите ретранслятор с помощью <code>swarm.enable</code>, а на остальных добавьте его адрес в <code>swarm.join</code>.</p>
           <p>Поставляйте его одним бинарником в образах <strong>distroless</strong> или <strong>scratch</strong> либо запускайте
             <strong>парк контейнеров</strong> под оркестратором, который задаёт CPU, память и тома. На каждую задачу свой агент с полным контролем над экземпляром, а один ретранслятор роя видит все узлы и связывается с любым из них.</p>
           <div class="features">

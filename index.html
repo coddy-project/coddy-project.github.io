@@ -850,32 +850,68 @@
       <section class="flight" id="swarm">
         <div class="chapter">
           <span class="stage">05 / Swarm</span>
-          <h2>Manage agents across machines</h2>
-          <p>Run <code>coddy serve</code> on each machine. Enable the relay on one with <code>swarm.enable</code> and add its address to <code>swarm.join</code> on the others.</p>
-          <p>Open the swarm map to switch between agents, follow their sessions and approve requests from one browser window.</p>
+          <h2>A galaxy of Coddy agents</h2>
+          <p>Agents on different machines can work on the same release at once. One writes the release notes, another builds the app and a third checks the installer.</p>
+          <p>A relay brings their sessions together. Switch between agents and approve requests in one browser window.</p>
           <a href="https://coddy.dev/docs/operate/swarm">Set up a swarm</a>
         </div>
         <div class="constellation">
-          <p id="map-title">Explore the example network</p>
+          <p id="map-title">Example swarm: choose a star</p>
           <div class="galaxy">
-            <svg viewBox="0 0 580 500" aria-hidden="true">
-              <path class="mac-path" d="M107 76C112 187 237 128 290 259" />
-              <path class="linux-path" d="M473 76C464 187 349 128 290 259" />
-              <path class="android-path" d="M290 402C175 383 196 275 290 259" />
+            <svg class="network" viewBox="0 0 600 520" aria-hidden="true">
+              <defs>
+                <g id="star-system">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <ellipse rx="67" ry="34" />
+                    <ellipse rx="43" ry="21" opacity=".65" />
+                  </g>
+                  <circle cx="-58" cy="-17" r="6" fill="#99e4ff" />
+                  <circle cx="53.6" cy="20.4" r="5" fill="#ffb888" />
+                  <circle cx="-25.8" cy="16.8" r="4" fill="#8cf3df" />
+                  <circle cx="21.5" cy="-18.2" r="5" fill="#deafff" />
+                  <circle r="15" fill="currentColor" />
+                  <circle r="9" fill="#fff9e2" />
+                </g>
+              </defs>
+              <g class="distant-stars">
+                <use href="#star-system" transform="translate(77 335) rotate(25) scale(.31)" />
+                <use href="#star-system" transform="translate(224 83) rotate(-16) scale(.25)" />
+                <use href="#star-system" transform="translate(338 140) rotate(32) scale(.19)" />
+                <use href="#star-system" transform="translate(519 254) rotate(-34) scale(.3)" />
+                <use href="#star-system" transform="translate(231 457) rotate(-4) scale(.28)" />
+                <use href="#star-system" transform="translate(149 390) rotate(-30) scale(.4)" />
+                <use href="#star-system" transform="translate(339 398) rotate(20) scale(.2)" />
+                <use href="#star-system" transform="translate(53 81) rotate(-14) scale(.17)" />
+              </g>
+              <g class="signals" fill="none">
+                <path class="mac-path" d="M105 165 Q237 116 300 260" />
+                <path class="linux-path" d="M456 90 Q300 85 300 260" />
+                <path class="windows-path" d="M494 386 Q490 230 300 260" />
+              </g>
             </svg>
             <div class="relay">Relay</div>
             <div class="nodes" role="tablist" aria-labelledby="map-title">
-              <button type="button" role="tab" aria-selected="true" aria-controls="node-mac" id="map-mac"><span class="system" aria-hidden="true"></span>macOS</button>
-              <button type="button" role="tab" aria-selected="false" aria-controls="node-linux" id="map-linux" tabindex="-1"><span class="system" aria-hidden="true"></span>Linux</button>
-              <button type="button" role="tab" aria-selected="false" aria-controls="node-android" id="map-android" tabindex="-1"><span class="system" aria-hidden="true"></span>Android</button>
+              <button type="button" role="tab" aria-selected="true" aria-controls="node-mac" id="map-mac">
+                <svg viewBox="-80 -52 160 104" aria-hidden="true"><use href="#star-system" /></svg>
+                macOS
+              </button>
+              <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="node-linux" id="map-linux">
+                <svg viewBox="-80 -52 160 104" aria-hidden="true"><use href="#star-system" /></svg>
+                Linux
+              </button>
+              <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="node-windows" id="map-windows">
+                <svg viewBox="-80 -52 160 104" aria-hidden="true"><use href="#star-system" /></svg>
+                Windows
+              </button>
             </div>
           </div>
-          <div class="activity" role="tabpanel" id="node-mac" aria-labelledby="map-mac"><strong>Release notes</strong> Draft ready for review</div>
-          <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Server build</strong> Waiting for permission to build the container</div>
-          <div class="activity" role="tabpanel" id="node-android" aria-labelledby="map-android" hidden><strong>Mobile checks</strong> Running tests in Termux</div>
+          <div class="activity" role="tabpanel" id="node-mac" aria-labelledby="map-mac"><strong>Release notes</strong> Coddy is summarizing the changes since the last release.</div>
+          <div class="activity" role="tabpanel" id="node-linux" aria-labelledby="map-linux" hidden><strong>Linux build</strong> Coddy is building the app for Linux.</div>
+          <div class="activity" role="tabpanel" id="node-windows" aria-labelledby="map-windows" hidden><strong>Windows installer</strong> Coddy is checking that the app opens after installation.</div>
         </div>
         <details class="guide" id="guide-swarm">
           <summary>Nodes and containers</summary>
+          <p>Run <code>coddy serve</code> on each machine. Enable the relay on one with <code>swarm.enable</code> and add its address to <code>swarm.join</code> on the others.</p>
           <p>Ship it as a single binary in <strong>distroless</strong> or <strong>from-scratch</strong> images, or run a
             <strong>fleet of containers</strong> with your orchestrator defining CPU, memory, and mounts - one agent per
             task, full control of each instance, and one swarm relay that lists and reaches every node.</p>
