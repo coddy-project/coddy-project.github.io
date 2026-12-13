@@ -11582,6 +11582,7 @@ at a directory that does not exist.
 |-------|--------------|
 | **`/configure-coddy`** | Changes Coddy's own configuration when you ask: settings, providers, models, logging, permissions, MCP servers and skills. Verifies the upstream source, stages uci-style edits with the typed `config_get` / `config_set` tools, and commits only after you confirm, so `config_commit` applies and hot-reloads them in one step; `config_rollback` returns to the pre-commit snapshot. Never echoes secrets. |
 | **`/crossreview`** | Sends one review brief to a quorum of reviewers that stay blind to each other - external console code agents (Claude Code, Codex, Coddy, Cursor Agent, Devin, OpenCode, Gemini CLI, Qwen Code, Kimi, Koda) and internal `explore` children - through the bundled `crossreview` coordinator, which collects every answer, verifies each finding against the code and decides alone what to fix. The first run (and `/crossreview:setup` later) detects the installed CLIs, asks which agents and which of their models to use, and keeps the roster either for the project in `.coddy/crossreview.json` or for all projects in `${CODDY_HOME}/crossreview.json`, where earlier versions kept it too. The same skill installs in other agents from [EvilFreelancer/crossreview](https://github.com/EvilFreelancer/crossreview). |
+| **`/run-evals`** | Shows the model how to write [tool scripts](tool-scripts.md) for `run_evals_tool`, with examples of file reads, parallel MCP lookups and error handling. |
 | **`/rpa-init`** | Warms up context on a repository: reads the code, the documentation and the test code, sets up the dev environment the project documents, runs the tests, and writes a short report. Needs no brief. |
 | **`/rpa-feat`** | Adds a feature strictly by BDD: plan, failing tests, implementation, green tests, the full suite, documentation and examples, the linter at the end. Needs a description of what to build. |
 | **`/rpa-bugfix`** | Fixes a bug reproduction-test first, then the fix, then the full suite, then a short report. Needs the bug: expected against actual, and how to reproduce it. |
@@ -14269,9 +14270,8 @@ endpoint and answered as `application/json` bodies or `text/event-stream` chunks
 with every request (e.g. `Authorization`). URL-only entries (no `command`, no `type`)
 default to `http`. When the endpoint rejects the handshake (legacy servers answer POST
 with 4xx), the client automatically falls back to the legacy SSE transport at the same
-URL, mirroring Cursor and Claude Code behavior. A message on an event stream - this
-transport's or the legacy one's - may take up to 32 MB on one line, room for a result
-that carries 20 MB of pictures as base64. Coddy does not resume a stream, so a call
+URL, mirroring Cursor and Claude Code behavior. Coddy limits incoming messages to 64 MiB per stdio line, HTTP JSON response body or
+SSE event, including events split across multiple data lines. Coddy does not resume a stream, so a call
 whose event stream closes or breaks before its answer fails at once instead of waiting
 for the turn to be cancelled. The agent advertises
 `mcpCapabilities.http: true` and `mcpCapabilities.sse: true`. The `type` value is `stdio`,
@@ -14333,6 +14333,8 @@ happy path (two servers over stdio and streamable HTTP, the model picking one by
 namespaced tool, the result landing in the final answer) is specified in
 `features/mcp_tool_calls.feature` for both the OpenAI-compatible HTTP surface and the
 ACP session flow.
+
+In Agent mode, [`run_evals_tool`](tool-scripts.md) can call the same offered MCP tools from JavaScript and return a filtered result to the model.
 
 ## Permission Model
 
@@ -14584,6 +14586,70 @@ rejected request. Compacting the conversation does not shrink tool schemas.
   in `args` (`<package>@<version>`) is what keeps it off the network
 - Failed MCP tool calls return an error observation to the LLM
 - The LLM can decide to retry, use alternative tools, or inform the user
+
+
+# Features / Tool scripts
+
+Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/features/tool-scripts.md
+
+# Tool scripts
+
+The agent can use [`run_evals_tool`](../reference/tools.md#tool-scripts) to call several tools from one JavaScript script. Use it to filter, join or summarize results before they reach the model. Coddy sends the script's returned JSON to the model as one tool result and keeps intermediate results inside the script.
+
+Start a request with `/run-evals` to give the model the [bundled skill](skills.md) with syntax and examples. For example, `/run-evals Find contracts with a positive balance and check the last payment date for each one`.
+
+## Call contract
+
+`run_evals_tool` takes an argument object with a required `code` string and an optional `timeout_seconds` integer (1-3600, default 60). The `code` string is the **body of an async JavaScript function**. Write `await` and `return` directly in the body, without an enclosing function or module. Return a JSON-serializable value, such as an object, array, string, number, boolean or `null`.
+
+```json
+{"code":"const text = await tools.call('read', { path: 'README.md' }); return { firstLine: text.split('\\n')[0] };"}
+```
+
+Call a tool with `await tools.call(name, args)`. Pass the argument object itself, not a JSON string or a wrapper. Built-in `read`, `grep`, `glob` and `print_tree` return strings. For an MCP call, pass the tool's `server__tool` name and use its input schema. Coddy returns MCP `structuredContent` when present. Otherwise it parses the text as JSON, or returns the text as a string if it is not JSON. Scripts do not receive binary attachments. Call the MCP tool directly if you need the attachment. `tools.call` rejects on a call error, so use `try`/`catch` around the `await` to handle it.
+
+![Tool script flow from the model through the JavaScript sandbox and back](../assets/diagrams/tool-scripts.png)
+
+*The script consumes nested tool results and returns one JSON value to the model.*
+
+## Example: summarize contracts
+
+Suppose an enabled MCP server named `contracts` offers `get_contract`, which accepts `{ id }` and returns a record with `status` and `renewalDate`. The following `code` body looks up three records, runs at most two lookups at a time and keeps a failed lookup from discarding the other results.
+
+```javascript
+const ids = ["C-101", "C-102", "C-103"];
+return await parallelMap(ids, 2, async (id) => {
+  try {
+    const contract = await tools.call("contracts__get_contract", { id });
+    if (!contract || typeof contract !== "object") {
+      throw new Error("Expected a contract record");
+    }
+    return { id, status: contract.status, renewalDate: contract.renewalDate };
+  } catch (error) {
+    return { id, error: String(error) };
+  }
+});
+```
+
+`parallelMap(items, concurrency, fn)` takes an array and calls `fn(item, index)` for each entry with at most `concurrency` callbacks active. It returns results in input order. Without a `catch` inside the callback, a rejection rejects `parallelMap`; it does not undo the calls that have already run.
+
+## Access and permissions
+
+Coddy offers `run_evals_tool` in Agent mode by default. A [toolset](../getting-started/configuration.md#toolsets) can remove it. There is no separate configuration key or API for tool scripts.
+
+The script runs in QuickJS compiled to WebAssembly, with no direct shell, filesystem or network access. The only built-in tools reachable through `tools.call` are `read`, `grep`, `glob` and `print_tree`. The script's `read` accepts regular text files up to 4 MiB. Scripted `grep` and `glob` use the built-in walker rather than ripgrep, so they skip hidden files and do not apply `.gitignore`. Other built-ins, including `run_evals_tool` itself, cannot be called from the script.
+
+The script can also call enabled [MCP tools](mcp.md), including tools that write or change external state. [Disable MCP tools](mcp.md#enable--disable-switches) you do not want the agent to call. Coddy applies the same toolset, subagent and turn restrictions to nested calls as it does to direct calls. [Tool hooks](hooks.md) still apply. Hook annotations on nested calls do not enter the script data or the model response. If a nested call would ask the operator for permission, Coddy refuses that call instead of opening a prompt from the script.
+
+Stopping the turn cancels the script and its outstanding calls. Neither cancellation nor an error rolls back side effects from calls already dispatched.
+
+## Limits and tests
+
+The source and the final returned JSON each have a 64 KiB limit. For each nested call, the JSON arguments and the JSON result each have a 2 MiB limit. Before decoding a nested MCP response, Coddy limits the raw `result` field to 4 MiB including attachments. Each tool name can occupy up to 1024 bytes. The tool names and JSON arguments of all outstanding calls can occupy up to 8 MiB combined. The 4 MiB file limit is a separate read guard, so a plain text result from a smaller file can still exceed the JSON result limit.
+
+`parallelMap` accepts an integer concurrency from 1 to 128. Coddy runs at most 32 tool calls at once, allows up to 128 pending calls and caps the script at 10,000 calls total. Await **every** call before returning. Pending calls cause an error. Catch errors inside each callback as in the example. When an outer `catch` runs, other callbacks may still have calls in flight. A turn deadline can stop the script before `timeout_seconds` elapses.
+
+The [runtime tests](../../internal/evalscript/evalscript_test.go) cover script execution. The [agent tests](../../internal/agent/run_evals_test.go) cover tool access. The [end-to-end scenario](../../features/run_evals_tool.feature) checks that the model receives one final observation without nested tool results.
 
 
 # Features / Kimi
@@ -19429,7 +19495,7 @@ Every skill file that the loader accepts is a command:
 
 The catalog reaches the model too: the system prompt carries a `## Slash commands` block listing every `/name` with its description (`skills.BuildSlashCatalogMarkdown`), and with `skills.auto_discovery` on, the model can pull a full body itself through the `load_skill` tool ([Tools](tools.md)).
 
-Six of those commands are there on a fresh install without anything being downloaded - `/configure-coddy`, `/crossreview`, `/rpa-init`, `/rpa-feat`, `/rpa-bugfix` and `/rpa-gen-rules`, the [standard delivery](../features/skills.md#the-standard-delivery) the binary writes into `${CODDY_HOME}/skills`.
+Seven of those commands are there on a fresh install without anything being downloaded - `/configure-coddy`, `/crossreview`, `/run-evals`, `/rpa-init`, `/rpa-feat`, `/rpa-bugfix` and `/rpa-gen-rules`, the [standard delivery](../features/skills.md#the-standard-delivery) the binary writes into `${CODDY_HOME}/skills`.
 
 ## How a command in a prompt is parsed
 
@@ -19807,6 +19873,12 @@ With the `memory` tag and `memory.enable` on, the model delegates to the memory 
 | `coddy_memory_mkdir` | Create nested folders under a scope | `path` | none | memory child |
 | `coddy_memory_save` | Write or overwrite a note | `title`, `body`, `scope`, `relative_path` | none | memory child |
 | `coddy_memory_delete` | Delete a note or a folder with everything under it, never a root | `path` | none | memory child |
+
+## Tool scripts
+
+| Tool | Purpose | Arguments (short) | Permission | Modes |
+|---|---|---|---|---|
+| `run_evals_tool` | Run an async JavaScript function body that calls MCP and selected read-only built-ins and returns one JSON result ([Tool scripts](../features/tool-scripts.md)) | `code`, `timeout_seconds` | none; nested calls still honor hooks and refuse prompts | agent |
 
 ## MCP tools
 
