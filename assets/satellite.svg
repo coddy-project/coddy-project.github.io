@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="metal" x2=".3" y2="1">
+      <stop stop-color="#ffdbad"/><stop offset=".25" stop-color="#fff"/><stop offset=".68" stop-color="#c4c6ff"/><stop offset="1" stop-color="#7062bb"/>
+    </linearGradient>
+    <linearGradient id="cells" x2=".8" y2="1">
+      <stop stop-color="#b1a3ff"/><stop offset=".46" stop-color="#6750d4"/><stop offset="1" stop-color="#29245c"/>
+    </linearGradient>
+    <g id="panel">
+      <path d="M65 64H96" stroke="#ffb062" stroke-width="9"/>
+      <rect x="5" y="39" width="69" height="50" rx="5" fill="url(#cells)" stroke="#c5beff" stroke-width="3"/>
+      <path d="M28 40V88M51 40V88M6 64H73" stroke="#201947" stroke-width="3"/>
+      <path d="M11 45H21M57 70H67" stroke="#f1e5ff" stroke-width="3"/>
+    </g>
+  </defs>
+  <use href="#panel"/><use href="#panel" transform="translate(240) scale(-1 1)"/>
+  <path d="M120 32V10" stroke="#c4b5ff" stroke-width="5"/>
+  <circle cx="120" cy="9" r="7" fill="#ff9149"/>
+  <rect x="88" y="27" width="64" height="70" rx="13" fill="url(#metal)"/>
+  <rect x="95" y="36" width="50" height="42" rx="10" fill="#211942"/>
+  <circle cx="120" cy="57" r="13" stroke="#c4b5ff" stroke-width="5" stroke-dasharray="61 21" transform="rotate(45 120 57)"/>
+  <circle cx="120" cy="57" r="7" fill="white"/>
+  <path d="M87 90Q120 139 153 90Z" fill="#ff9149"/>
+  <path d="M87 90Q120 96 153 90" stroke="#ffe2ad" stroke-width="6"/>
+  <path d="M107 121Q120 130 133 121M96 133Q120 150 144 133M85 145Q120 169 155 145" stroke="#ffce94" stroke-width="5"/>
+</svg>

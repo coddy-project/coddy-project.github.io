@@ -345,6 +345,36 @@ html { scrollbar-gutter: auto; }
 .service-start a { text-decoration: underline; text-underline-offset: 5px; }
 .flight code { overflow-wrap: anywhere; font-size: .9em; }
 
+/* A shallow orbital pass, clear of the server copy and video controls. */
+.uplink {
+  position: relative;
+  container-type: inline-size;
+  height: clamp(68px, 6vw, 6rem);
+  margin-bottom: var(--detail-space);
+  overflow: clip;
+}
+.uplink::before, .uplink::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.uplink::before {
+  top: 39%;
+  width: 140%;
+  height: 24cqw;
+  border: 1px solid #ffba8380;
+  border-radius: 50%;
+  mask-image: linear-gradient(90deg, transparent 15%, black 47% 60%, transparent 85%);
+}
+.uplink::after {
+  top: 2%;
+  height: 84%;
+  aspect-ratio: 1.5;
+  background: url(satellite.svg) center / contain no-repeat;
+  transform: translateX(26cqw) rotate(6deg);
+}
+
 /* One service, multiple clients. Keep the planets still for touch input. */
 #orbit {
   grid-template-columns: 41% 55%;
@@ -812,7 +842,7 @@ html { scrollbar-gutter: auto; }
   width: min(100%, 420px);
   height: auto;
   margin-inline: auto;
-  mask-image: linear-gradient(black 72%, transparent);
+  mask-image: linear-gradient(black 81%, #000c 87%, transparent 98%);
 }
 .briefing h2 { text-align: center; }
 .mission .site-footer {
@@ -926,6 +956,57 @@ html { scrollbar-gutter: auto; }
   .mission .install-block-head h2 { font-size: .94rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .ship-parts.in-view::after {
+    content: '';
+    position: absolute;
+    inset: 0 29% auto;
+    height: 10%;
+    background: linear-gradient(transparent, #8afffa52 95%, #dfffff 98%, #76fff4);
+    mask-image: linear-gradient(90deg, transparent, black 18% 82%, transparent);
+    pointer-events: none;
+    animation: instrument-sweep 1.8s linear both;
+  }
+  .ship-parts.in-view button::after {
+    animation: instrument-light .55s ease-out calc(var(--y) / 768 * 1.8s) both;
+  }
+  .uplink.in-view::after { animation: satellite-pass 3.2s ease-out both; }
+  /* The ship and its wake share a radius. The control hit areas never rotate. */
+  .solar.in-view .planets::before, .solar.in-view .planets::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    animation: flyby 4.2s linear both;
+  }
+  .solar.in-view .planets::before {
+    inset: calc(50% - var(--inner) - 2px);
+    background: conic-gradient(transparent 76%, #ff8e37 97%, #fff5cd);
+    mask-image: radial-gradient(closest-side, transparent calc(100% - 4px), black calc(100% - 2px), transparent);
+    border-radius: 50%;
+  }
+  .solar.in-view .planets::after {
+    inset: 40%;
+    background: url(coddy-ship.svg?v=2) center / contain no-repeat;
+    transform: translateY(-27cqw) rotate(51deg);
+  }
+  .wormhole.in-view img:first-child { animation: vortex 4s ease-out both; }
+  .galaxy.in-view .relay::before { animation: vortex 2.8s ease-out both; }
+  .galaxy.in-view .relay::after {
+    content: '';
+    position: absolute;
+    top: 7cqw;
+    left: 50%;
+    translate: -50% -50%;
+    width: 20cqw;
+    aspect-ratio: 1;
+    border: 1px solid #ffdcad;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: broadcast 1.4s ease-out 2 both;
+  }
+  @supports not (animation-timeline: view()) {
+    .wormhole.in-view img:last-child { animation: transit 3.6s ease-in both; }
+  }
   @supports (animation-timeline: view()) {
     .ship {
       animation: liftoff linear both;
@@ -935,7 +1016,7 @@ html { scrollbar-gutter: auto; }
     .wormhole img:last-child {
       animation: transit linear both;
       animation-timeline: view();
-      animation-range: entry 0% exit 90%;
+      animation-range: entry 0% exit 55%;
     }
     .constellation {
       animation: approach linear both;
@@ -944,9 +1025,39 @@ html { scrollbar-gutter: auto; }
     }
   }
 }
+@keyframes instrument-sweep {
+  from { transform: translateY(-100%); opacity: 0; }
+  16%, 84% { opacity: 1; }
+  to { transform: translateY(900%); opacity: 0; }
+}
+@keyframes instrument-light {
+  25% { scale: 1.5; background: white; box-shadow: 0 0 9px 3px #63e3d3; }
+}
+@keyframes satellite-pass {
+  from { transform: translate(-56cqw, 10%) rotate(-13deg); }
+  50% { transform: translateX(2cqw) rotate(-2deg); }
+  to { transform: translateX(26cqw) rotate(6deg); }
+}
+@keyframes flyby {
+  /* Dip behind the Web UI and Yandex labels on either side of the star. */
+  from { rotate: -45deg; opacity: 0; }
+  7%, 19%, 40%, 77%, 94% { opacity: 1; }
+  29%, 34%, 85%, 89% { opacity: .18; }
+  to { rotate: 315deg; opacity: 0; }
+}
+@keyframes vortex {
+  from { rotate: -165deg; scale: .76; }
+  to { rotate: 0deg; scale: 1; }
+}
+@keyframes broadcast {
+  from { scale: .65; opacity: 0; }
+  22% { opacity: .55; }
+  to { scale: 3.5; opacity: 0; }
+}
 @keyframes transit {
-  from { transform: translate(-71%, 79%) scale(1.15); }
-  80% { opacity: 1; }
+  from { transform: translate(-82%, 85%) scale(1.4); }
+  50% { transform: translate(-47%, 47%) scale(1.12); }
+  85% { opacity: 1; }
   to { transform: translate(0, 0) scale(.05); opacity: 0; }
 }
 @keyframes liftoff { to { transform: translateY(-80%); } }

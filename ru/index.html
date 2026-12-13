@@ -35,7 +35,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2" />
   <link rel="sitemap" type="application/xml" title="Карта сайта" href="/sitemap.xml" />
   <link rel="stylesheet" href="/styles.css?v=31" />
-  <link rel="stylesheet" href="/assets/flight.css?v=13" />
+  <link rel="stylesheet" href="/assets/flight.css?v=14" />
   <script type="application/ld+json">
   {
   "@context": "https://schema.org",
@@ -496,6 +496,7 @@
 
       <section class="flight" id="server">
         <div class="chapter">
+          <div class="uplink" aria-hidden="true"></div>
           <span class="stage">02 / Сервер</span>
           <h2>Ваш личный веб-агент</h2>
           <p>Запустите Coddy на домашнем сервере или VPS. Дайте задание и закройте ноутбук. Агент продолжит работу на сервере, а Вы сможете вернуться к разговору в браузере на телефоне.</p>
@@ -818,7 +819,7 @@
     <section id="faq" class="briefing">
       <div>
         <h2>Брифинг экипажа</h2>
-        <img src="/assets/briefing.svg?v=4" width="840" height="660" loading="lazy" alt="Два космонавта в оранжевых советских скафандрах изучают план полёта" />
+        <img src="/assets/briefing.svg?v=5" width="840" height="660" loading="lazy" alt="Два космонавта в оранжевых советских скафандрах изучают план полёта" />
       </div>
       <div class="questions">
         <details class="faq-item">
@@ -926,9 +927,20 @@
       window.addEventListener("scroll", trackFlight, { passive: true });
       window.addEventListener("resize", measureFlight);
 
+      var motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+      // Start when the artwork is in view, but only rearm after a full exit.
+      var scenes = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) entry.target.classList.remove("in-view");
+          else if (entry.intersectionRatio >= 0.35) entry.target.classList.add("in-view");
+        });
+      }, { threshold: [0, 0.35] });
+      document.querySelectorAll(".ship-parts, .uplink, .solar, .wormhole, .galaxy").forEach(function (scene) {
+        scenes.observe(scene);
+      });
+
       // Sample the existing curves once. Moving dots leaves the dashed lines and their glow static.
       var network = document.querySelector(".network");
-      var motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
       var pulses = [];
       var networkVisible = false;
       function updateSignals() {
