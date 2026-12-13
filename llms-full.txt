@@ -530,6 +530,7 @@ Resolved locations use environment variables and flags (see README). In short:
 - **`CODEX_HOME`** - Codex CLI state directory read by a **`type: codex`** provider when no Coddy-managed credential exists: the only codex row, or the row named **`codex`** among several ([Several profiles of one provider type](#several-profiles-of-one-provider-type)). Default **`~/.codex`**.
 - **`CODDY_CODEX_BASE_URL`** - override for the Codex backend endpoint (default **`https://chatgpt.com/backend-api/codex`**). Process-level on purpose: **`api_base`** stays ignored for **`type: codex`**, so a settings document cannot redirect a ChatGPT OAuth token. Used by the executable specs and by self-hosted Codex gateways.
 - **`CODDY_DEVIN_CLI_CREDENTIALS`** - the Devin CLI **`credentials.toml`** read by **`type: devin`** providers when no Coddy-managed login exists. Default **`~/.local/share/devin/credentials.toml`** (or under **`$XDG_DATA_HOME`**). **`CODDY_DEVIN_API_SERVER_URL`**, **`CODDY_DEVIN_WEBAPP_URL`** and **`CODDY_DEVIN_API_URL`** move the Devin endpoints for the whole process, for stands and tests; see [Devin](../features/devin.md).
+- **`CODDY_GROK_AUTH_FILE`** - the path to the Grok CLI **`auth.json`** file. Default **`~/.grok/auth.json`**. When no API key is resolved, Coddy uses the CLI login only on the default endpoint **`https://cli-chat-proxy.grok.com/v1`**. The sole **`type: grok`** row can use this login; if several rows share that type, only the row named **`grok`** can use it. **`CODDY_GROK_CLIENT_VERSION`** and **`CODDY_GROK_BIN`** set the `x-grok-client-version` header; see [Grok](../features/grok.md).
 
 If no **`--config`** is given, the loader uses **`$CODDY_HOME/config.yaml`** (default home **`~/.coddy`**). If that file is missing, built-in defaults apply (no error). A **`config.yaml`** in the process current working directory is not read by itself: it may have come with a checkout, and a config can run commands (**`providers[].api_key_command`**, **`providers[].acp.command`**) and say where keys and prompts go (**`providers[].api_base`**, **`swarm.join`**). A start that finds one while the home has none says so in the log, and **`coddy -t`** names it. To use the file, name it with **`--config`** or **`CODDY_CONFIG`**, or move it to the home.
 
@@ -14784,6 +14785,56 @@ Provider requests use `providers[].proxy`, including device authorization, polli
 Managed credentials are stored outside `config.yaml` under `$CODDY_HOME/providers/kimi-identities/<identity>/`, with separate region files. On Unix the files have owner-only permissions; on Windows they inherit the store directory's ACL. The non-secret identity in the provider row keeps a deleted and recreated row from inheriting the old managed login. Discarding an unsaved draft can leave an unused identity directory; inspect the configured identities and active drafts before removing one yourself. Coddy does not delete these directories automatically. Treat the credential directories as secrets. Subscription destinations are constrained to the selected region; do not send OAuth tokens to a Platform endpoint. If the OAuth server explicitly rejects a refresh with `temporarily_unavailable`, retry later with the same login. If a refresh has an uncertain outcome, sign in again rather than retrying a potentially rotated token. Token updates from different processes use a shared lock. Windows does not guarantee that a directory change survives sudden power loss.
 
 
+# Features / Grok
+
+Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/features/grok.md
+
+# Grok
+
+The `grok` provider uses OpenAI Chat Completions to reach the Grok CLI proxy. You need a key the proxy accepts or a compatible xAI login in the Grok CLI.
+
+## Configuration
+
+```yaml
+providers:
+  - name: grok
+    type: grok
+models:
+  - model: grok/grok-4.7
+    max_context_tokens: 256000
+```
+
+The default endpoint is `https://cli-chat-proxy.grok.com/v1`. Set a key for any other `api_base`. If `api_key`, `api_key_command` or `NAME_API_KEY` supplies a key, Coddy skips the CLI file. Coddy stops a redirect that changes the scheme, host or port.
+
+Coddy sets `x-grok-client-version` from `CODDY_GROK_CLIENT_VERSION` or runs `grok --version`. It uses `CODDY_GROK_BIN` if set, then `~/.grok/bin/grok` if present, otherwise `grok` on `PATH`. Coddy ignores `user_agent`. Replace the example model and context limit with a model from `grok models` and its limit.
+
+## Sign-in
+
+Run `grok login` and check the result with `grok whoami`. Signing in does not guarantee your plan includes the model. If several rows use `type: grok`, only the row named `grok` can use the CLI login.
+
+Coddy expects exactly one matching account in `~/.grok/auth.json` or `CODDY_GROK_AUTH_FILE`, with `oidc_issuer` set to `https://auth.x.ai`, a `key` and an `expires_at` timestamp. Coddy does not send Cursor tokens to xAI. Use a regular file of at most 1 MiB, accessible only to its owner on Unix.
+
+On the first request within 45 seconds of expiry or later, Coddy uses `oidc_client_id` and `refresh_token` to refresh at `https://auth.x.ai/oauth2/token`. If either field is missing, run `grok login` again. Coddy updates `key`, `expires_at` and, if the server rotates it, `refresh_token`. Avoid changing accounts in the CLI during refresh. Only Coddy processes share the lock.
+
+## Grok Build over ACP
+
+If Grok Build uses a Cursor profile, let the CLI handle authentication. With Grok Build 2.0.13 you can run the [agent over ACP](acp-provider.md) in a separate process without the shared leader:
+
+```yaml
+providers:
+  - name: grok-acp
+    type: acp
+    acp:
+      command: grok
+      args: [agent, --no-leader, stdio]
+      permissions: deny
+models:
+  - model: grok-acp/grok-4.7
+```
+
+Grok Build runs its own tools instead of Coddy's. `permissions: deny` rejects permission requests Grok Build sends to Coddy. It cannot block actions the agent takes without asking. If you need a proxy, set `proxy` alongside `type` on the provider row.
+
+
 # Features / Devin
 
 Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/features/devin.md
@@ -15065,7 +15116,7 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/fe
 
 # ACP agent as a model
 
-A `type: acp` provider runs a local program that speaks the [Agent Client Protocol](https://agentclientprotocol.com) on stdio - `claude-agent-acp`, `codex-acp`, `opencode acp`, `zcode-acp-server`, another `coddy acp` - and serves it as a model. You pick it in the model selector like any other model, and every surface shows its answer as it streams: the console, the web UI, ACP editors, the Telegram gateway.
+A `type: acp` provider runs a local program that speaks the [Agent Client Protocol](https://agentclientprotocol.com) on stdio - `claude-agent-acp`, `codex-acp`, `opencode acp`, `zcode-acp-server`, `pi-acp`, another `coddy acp` - and serves it as a model. You pick it in the model selector like any other model, and every surface shows its answer as it streams: the console, the web UI, ACP editors, the Telegram gateway.
 
 The agent behind the model is a whole agent. It brings its own system prompt, its own tools and whatever sandbox it has, and it runs them in the session's workspace. Coddy sends it the conversation, shows what it reports, and asks you when it asks for permission. Coddy's own tools, rules and skills stay out of it: the agent never calls a Coddy tool, so a turn on such a model is one request and one answer.
 
@@ -15093,6 +15144,7 @@ Coddy advertises the parameterized model picker capability (`clientCapabilities.
 | OpenCode | `opencode`, `[acp]` | OpenCode's own providers | `plan` |
 | ZCode | `zcode-acp-server` (with `process: per_session`) | ZCode's own provider file | `plan` |
 | Coddy | `coddy`, `[acp]` | its own `config.yaml` (give it a `CODDY_HOME` of its own in `env`) | `plan` / `ask` |
+| Pi | `pi-acp` | Pi's own Google AI Ultra login (`/login google-ai-ultra`) | none; leave `modes` unset |
 
 Another Coddy as the agent reads a `config.yaml` of its own and offers the models listed there. The screenshots on this page run this row.
 
@@ -15124,6 +15176,26 @@ The other keys of the `acp` block:
 - `idle_timeout_ms` - how long the agent stays up after its last call; 0 means sixty minutes.
 
 On the provider row, `proxy` reaches the agent as its environment: `inherit` (the default) leaves Coddy's proxy variables as they are, `ALL_PROXY` included, `none` removes them, and a proxy URL sets `HTTPS_PROXY` and `HTTP_PROXY`, sets `NO_PROXY` to the loopback addresses and removes `ALL_PROXY`, so the agent's own local traffic stays direct. Whether the agent honours them is up to the agent. `timeout_ms`, when positive, bounds each prompt. `api_base`, `api_key` and `api_key_command` are not read.
+
+## Pi
+
+Sign in to Google AI Ultra inside Pi with `/login google-ai-ultra`. Coddy connects to Pi through `pi-acp` and does not read Pi's token. Put `pi-acp` on `PATH`. If `pi` is not on `PATH`, set `PI_ACP_PI_COMMAND` to the path to `pi`.
+
+```yaml
+providers:
+  - name: pi
+    type: acp
+    acp:
+      command: pi-acp
+      # env: {PI_ACP_PI_COMMAND: pi}
+      permissions: ask
+models:
+  - model: pi/default
+```
+
+`pi/default` uses the model Pi starts with. To select another model, use an id Pi offers, as described in [Settings and the dry run](#settings-and-the-dry-run).
+
+Pi runs its own tools. `permissions: ask` applies only to permission requests Pi sends to Coddy; Coddy cannot intercept actions Pi performs without asking. Pi's session options are thinking levels, not read-only modes, so leave `modes` unset. Coddy refuses plan and ask turns when their mode mapping is unset.
 
 ## A session on an agent
 
@@ -18535,25 +18607,25 @@ Generated from `internal/config/config.schema.json` (the schema embedded into th
 <!-- docsgen:config:start -->
 ### `providers`
 
-API credentials and transport selection for upstream LLM vendors. When api_key is empty, the runtime reads the NAME_API_KEY environment variable (NAME is the provider name in uppercase with hyphens mapped to underscores); a row of type "codex" signs in with ChatGPT and reads no key, and a Kimi subscription reads no API key.
+API credentials and transport selection for upstream LLM vendors. When api_key is empty, the runtime reads the NAME_API_KEY environment variable (NAME is the provider name in uppercase with hyphens mapped to underscores); a row of type "codex" signs in with ChatGPT and reads no key, a Kimi subscription reads no API key, and a row of type "grok" uses an explicit key or the Grok CLI login.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `providers` | list of objects |  | API credentials and transport selection for upstream LLM vendors. When api_key is empty, the runtime reads the NAME_API_KEY environment variable (NAME is the provider name in uppercase with hyphens mapped to underscores); a row of type "codex" signs in with ChatGPT and reads no key, and a Kimi subscription reads no API key. |
+| `providers` | list of objects |  | API credentials and transport selection for upstream LLM vendors. When api_key is empty, the runtime reads the NAME_API_KEY environment variable (NAME is the provider name in uppercase with hyphens mapped to underscores); a row of type "codex" signs in with ChatGPT and reads no key, a Kimi subscription reads no API key, and a row of type "grok" uses an explicit key or the Grok CLI login. |
 | `providers[].name` | string |  | Logical id used as the first segment of models[].model. ASCII letters, digits, hyphen, underscore; must start with a letter. |
-| `providers[].type` | string, one of `openai`, `anthropic`, `neuraldeep`, `opencode`, `codex`, `devin`, `kimi`, `acp`, `cursor` |  | Wire protocol for this provider. Use "openai" for configurable OpenAI-compatible endpoints (OpenAI, DeepSeek, Groq, Ollama, llama.cpp, LM Studio), "anthropic" for Anthropic, "neuraldeep" for NeuralDeep's OpenAI-compatible API at one of its two official deployments (selected with api_base), "opencode" for the OpenCode Go/Console gateway (account device login or a service account key, its models served over the Responses, Anthropic, Google or OpenAI-compatible protocol per model id and gateway; api_base picks Go or Console), "codex" for ChatGPT OAuth against the official Codex backend (Responses API), "devin" for a Devin (Cognition) account signed in through the browser or the Devin CLI, served by the Devin API server (see https://coddy.dev/docs/features/devin), "kimi" for Kimi Code subscription or Kimi Platform keys (see https://coddy.dev/docs/features/kimi), "acp" for a local agent that speaks the Agent Client Protocol on stdio (claude-agent-acp, codex-acp, opencode acp, coddy acp), named in the acp block, or "cursor" for the Cursor CLI agent over ACP; see https://coddy.dev/docs/features/acp-provider. |
+| `providers[].type` | string, one of `openai`, `anthropic`, `neuraldeep`, `opencode`, `codex`, `devin`, `kimi`, `grok`, `acp`, `cursor` |  | Wire protocol for this provider. Use "openai" for configurable OpenAI-compatible endpoints (OpenAI, DeepSeek, Groq, Ollama, llama.cpp, LM Studio), "anthropic" for Anthropic, "neuraldeep" for NeuralDeep's OpenAI-compatible API at one of its two official deployments (selected with api_base), "opencode" for the OpenCode Go/Console gateway (account device login or a service account key, its models served over the Responses, Anthropic, Google or OpenAI-compatible protocol per model id and gateway; api_base picks Go or Console), "codex" for ChatGPT OAuth against the official Codex backend (Responses API), "devin" for a Devin (Cognition) account signed in through the browser or the Devin CLI, served by the Devin API server (see https://coddy.dev/docs/features/devin), "kimi" for Kimi Code subscription or Kimi Platform keys (see https://coddy.dev/docs/features/kimi), "grok" for an xAI Grok subscription through the Grok CLI login (see https://coddy.dev/docs/features/grok), "acp" for a local agent that speaks the Agent Client Protocol on stdio (claude-agent-acp, codex-acp, opencode acp, coddy acp), named in the acp block, or "cursor" for the Cursor CLI agent over ACP; see https://coddy.dev/docs/features/acp-provider. |
 | `providers[].mode` | string, one of `""`, `subscription`, `platform` |  | Kimi credential mode. Omitted means subscription. |
 | `providers[].region` | string, one of `""`, `global`, `china` |  | Kimi region. Omitted means global. |
 | `providers[].kimi_identity` | string |  | Stable random identity of this Kimi provider row, used to isolate managed credentials. |
-| `providers[].api_base` | string |  | Optional base URL override. For type "openai" include /v1 (e.g. http://localhost:11434/v1); for type "anthropic" an Anthropic-compatible gateway (default https://api.anthropic.com). For type "neuraldeep" it selects the deployment: https://api.neuraldeep.ru/v1 (Russia, the default) or https://api.neuraldeep.tech/v1 (the international mirror); any other value falls back to the default. For type "opencode" it selects the gateway: https://opencode.ai/inference/go/v1 (the Go subscription, the default) or https://opencode.ai/inference/v1 (pay-as-you-go Console); any other value falls back to the default. For type "kimi", subscription rejects api_base; Platform requests use the endpoint selected by region rather than api_base. Ignored for types "codex" and "devin", which always use their official endpoints, and for types "acp" and "cursor", whose agent runs on this machine. |
+| `providers[].api_base` | string |  | Optional base URL override. For type "openai" include /v1 (e.g. http://localhost:11434/v1); for type "anthropic" an Anthropic-compatible gateway (default https://api.anthropic.com). For type "neuraldeep" it selects the deployment: https://api.neuraldeep.ru/v1 (Russia, the default) or https://api.neuraldeep.tech/v1 (the international mirror); any other value falls back to the default. For type "opencode" it selects the gateway: https://opencode.ai/inference/go/v1 (the Go subscription, the default) or https://opencode.ai/inference/v1 (pay-as-you-go Console); any other value falls back to the default. For type "kimi", subscription rejects api_base; Platform requests use the endpoint selected by region rather than api_base. For type "grok" the default is https://cli-chat-proxy.grok.com/v1; the Grok CLI login token is sent only to that host, and another api_base needs an explicit api_key. Ignored for types "codex" and "devin", which always use their official endpoints, and for types "acp" and "cursor", whose agent runs on this machine. |
 | `providers[].user_agent` | string, one of `""`, `openai`, `anthropic`, `coddy` | "" | Client identity for types openai and anthropic. Empty (the default), openai or anthropic keeps the current provider SDK identity (OpenAI/Go or Anthropic/Go); coddy sends Coddy/<running version>. Applies to completions and model listing. Ignored for other provider types. |
-| `providers[].api_key` | string |  | Provider secret. A literal key, a "${ENV}" reference expanded at load time, or empty to read NAME_API_KEY at LLM call time. Resolution order: api_key -> api_key_command stdout -> NAME_API_KEY. For type "devin" it is a Devin session token and, when set, wins over the browser login and the Devin CLI login. For type "opencode" an explicit key wins over the login `coddy providers login opencode` stored. For type "kimi", Platform uses a Platform API key; subscription rejects api_key and does not use NAME_API_KEY. Ignored for type "codex", which signs in with ChatGPT, and for types "acp" and "cursor", whose agent signs in on its own. |
+| `providers[].api_key` | string |  | Provider secret. A literal key, a "${ENV}" reference expanded at load time, or empty to read NAME_API_KEY at LLM call time. Resolution order: api_key -> api_key_command stdout -> NAME_API_KEY. For type "devin" it is a Devin session token and, when set, wins over the browser login and the Devin CLI login. For type "opencode" an explicit key wins over the login `coddy providers login opencode` stored. For type "kimi", Platform uses a Platform API key; subscription rejects api_key and does not use NAME_API_KEY. For type "grok" a resolved key is sent as-is and the Grok CLI auth file is not read; with no key, Coddy uses the Grok CLI login and sends that token only to cli-chat-proxy.grok.com. Ignored for type "codex", which signs in with ChatGPT, and for types "acp" and "cursor", whose agent signs in on its own. |
 | `providers[].api_key_command` | string |  | Optional credential-helper command. When api_key is empty it runs via the detected host shell (pwsh, powershell, or cmd on Windows; bash or sh elsewhere) and the trimmed stdout is used as the key. On failure resolution falls back to NAME_API_KEY. For type "kimi", Platform can use this command; subscription rejects it. Never run for types "codex", "acp" and "cursor", which take no key. |
 | `providers[].proxy` | string | inherit | inherit (the default, the same as leaving the key out), none, or a proxy URL: http://, https://, socks5:// or socks5h://. inherit follows the proxy the environment of the Coddy process names - HTTPS_PROXY, HTTP_PROXY and NO_PROXY, never for a loopback address; ALL_PROXY is not read. none connects directly and ignores those variables. A proxy URL sends every request of this row through that proxy, NO_PROXY and loopback included; with SOCKS the proxy resolves host names. The setting covers every request of the provider: its completions, its model list, its account usage and its sign-in. For types "acp" and "cursor" the agent makes its own requests: inherit leaves the proxy variables of Coddy's environment as they are, ALL_PROXY included, a proxy URL is passed to it as HTTPS_PROXY and HTTP_PROXY, with NO_PROXY set to the loopback addresses and ALL_PROXY removed, none removes the proxy variables from its environment, and whether the agent honours them is up to the agent. |
 | `providers[].timeout_ms` | integer | 0 | Optional bound on each LLM HTTP request to this provider, including the streamed body read; for types "acp" and "cursor", on each prompt the agent answers. 0 (the default) sets no client timeout, so slow prompt processing on large contexts is never cut short. |
 | `providers[].usage_limits_panel` | boolean or null | true | Show this provider's account usage panel (the console footer line and /usage, the usage section and banner in the web UI) and read the provider's usage endpoint for it (GET /v1/limits for type neuraldeep, the Codex backend's usage endpoint for type codex, the seat-management status RPC for type devin, GET {api_base}/limits for type openai). For type kimi, subscription usage reads /usages and Platform has no usage source. Omit or true keeps the panel on; false hides it and stops those reads for this row. Only providers whose type has a usage source are affected. |
 | `providers[].acp` | object or null |  | The agent a provider of type "acp" or "cursor" runs: a local program that speaks the Agent Client Protocol on stdio, started on the first call and kept for every session of the row (one per session with process: per_session, one per workspace when a value names ${CWD}), stopped after idle_timeout_ms without a call. A cursor row may omit this block and use Cursor defaults; see https://coddy.dev/docs/features/acp-provider. |
-| `providers[].acp.command` | string |  | The agent program (looked up on PATH), for example claude-agent-acp, codex-acp, opencode or coddy. Required for type acp; type cursor defaults to agent. |
+| `providers[].acp.command` | string |  | The agent program (looked up on PATH), for example claude-agent-acp, codex-acp, opencode, pi-acp or coddy. Required for type acp; type cursor defaults to agent. |
 | `providers[].acp.args` | list of strings |  | Arguments after the command, for example [acp] for opencode and coddy. For type cursor, when command and args are empty, the default is [acp]. |
 | `providers[].acp.env` | map of strings |  | Variables added to the environment Coddy passes the agent, for example a key the agent reads. ${CWD} in a value, in an argument, in the command or in cwd is the session's workspace, and the agent is then started once per workspace. |
 | `providers[].acp.cwd` | string |  | A fixed folder for the agent process and for every ACP session. Empty (the default) opens each session in the workspace of the Coddy session it serves. |
@@ -19322,6 +19394,9 @@ A provider's key is resolved in this order: the literal `api_key`, the stdout of
 | `CODDY_DEVIN_WEBAPP_URL`, `CODDY_DEVIN_API_URL` | `internal/llm/devin_auth.go` | The sign-in page host (`https://app.devin.ai`) and the Devin API that exchanges the sign-in code for a session token (`https://api.devin.ai`) during `coddy providers login devin`. Meant for stands and tests. | [Devin](../features/devin.md#stands-and-tests) |
 | `CODDY_ACP_DEPTH` | `internal/llm/acp_pool.go` | Set by Coddy in the environment of an agent a `type: acp` provider starts: one more than its own value (absent means 0). A Coddy started that way (`coddy acp` behind an `acp` row) refuses to start an agent of its own at 3, so agents that start each other stop. Not meant to be set by hand. | [ACP agent as a model](../features/acp-provider.md#the-agent-process) |
 | `CODDY_DEVIN_CLI_CREDENTIALS` | `internal/llm/devin_auth.go` | The Devin CLI `credentials.toml` a `type: devin` provider falls back to when no Coddy-managed login exists. Default: `$XDG_DATA_HOME/devin/credentials.toml` or `~/.local/share/devin/credentials.toml`, whichever exists. | [Devin](../features/devin.md#where-the-session-token-comes-from) |
+| `CODDY_GROK_AUTH_FILE` | `internal/llm/grok.go` | The Grok CLI `auth.json`. Coddy reads it only for a `type: grok` row eligible to use the CLI login, on the default endpoint and without an API key. Default `~/.grok/auth.json`. | [Grok](../features/grok.md#configuration) |
+| `CODDY_GROK_BIN` | `internal/llm/grok.go` | Program whose `--version` supplies `x-grok-client-version` when `CODDY_GROK_CLIENT_VERSION` is empty. Default: `~/.grok/bin/grok` when that file exists, otherwise `grok` on `PATH`. | [Grok](../features/grok.md#configuration) |
+| `CODDY_GROK_CLIENT_VERSION` | `internal/llm/grok.go` | Value of the `x-grok-client-version` header. When empty, Coddy runs `grok --version`. | [Grok](../features/grok.md#configuration) |
 | `SSH_AUTH_SOCK` | `internal/tools/ssh/agent.go` | The SSH agent socket `ssh_run_command` tries before key files; unset or unreachable means key files only. | [Configuration](../getting-started/configuration.md#ssh-remote-execution) |
 | `BROWSER`, `NO_BROWSER` | `internal/platform/browser.go` | Whether `coddy providers login` may open a browser, and with what. `BROWSER` names the opener (`none` opts out; a `%` template or a `:` list is ignored and the openers on `PATH` are tried instead); a set `NO_BROWSER` opts out. On Linux `DISPLAY` or `WAYLAND_DISPLAY` must be set, and an SSH session (`SSH_CONNECTION`, `SSH_TTY` or `SSH_CLIENT` set) counts as having no browser on every platform. | [Security and trust](../operate/security.md#secrets) |
 | `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` | `internal/netx/dial.go` (Go's `http.ProxyFromEnvironment`) | The proxy for the HTTP transports `internal/netx` builds when the section they serve sets no `proxy` of its own; an explicit `proxy` replaces them. `http_request` and `webfetch` honour them too, unless a call passes its own `proxy` (or `direct`), and so do every request of an LLM provider row and the Telegram bot, unless `providers[].proxy` or `gateways.telegram.proxy` is `none` or a proxy URL. The lowercase spellings (`http_proxy`, `https_proxy`, `no_proxy`) are read too; when both spellings of one are set, the uppercase one wins, for a swarm tunnel `internal/netx` dials as for the requests beside it. `ALL_PROXY` is not read. | [Swarm](../operate/swarm.md#encryption-and-proxies), [Provider proxy](../getting-started/configuration.md#provider-proxy), [Telegram gateway](../surfaces/gateway.md#proxy) |
