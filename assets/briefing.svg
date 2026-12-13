@@ -64,11 +64,17 @@
     <ellipse cx="420" cy="546" rx="134" ry="34" stroke="#9b87ff" stroke-width="4"/>
     <ellipse cx="420" cy="546" rx="75" ry="19" stroke="#b9afff" stroke-width="3"/>
     <circle cx="420" cy="546" r="15" fill="#ffba69"/><circle cx="488" cy="538" r="9" fill="#51e4e6"/><circle cx="358" cy="576" r="10" fill="#b8a2ff"/>
-    <g stroke="#292345" stroke-width="6">
-      <path d="M180 504L250 483Q278 462 315 473Q329 477 338 486L375 499C390 504 385 525 370 522L337 515Q335 533 324 536Q321 548 307 550Q298 564 265 559L205 572Z" fill="url(#enamel)"/>
-      <path d="M337 515L309 509M324 536L300 531M307 550L292 546" stroke="#8889bc" stroke-width="5"/>
-      <path d="M666 516L592 496Q554 480 525 495L509 507Q498 525 516 532Q514 546 532 552Q545 571 587 566L647 584Z" fill="url(#enamel)"/>
-      <path d="M516 532L540 522M532 552L553 542" stroke="#8889bc" stroke-width="5"/>
+    <g stroke="#292345" stroke-width="6" fill="url(#enamel)">
+      <!-- Thumbs on the far side of the chart, behind the knuckles. -->
+      <path d="M238 503Q262 467 304 449C325 441 337 462 319 476L289 507Z"/>
+      <path d="M616 518Q593 479 546 467C526 462 518 485 536 494L561 517Z"/>
+      <path d="M187 506L239 490Q273 463 309 475L386 502C408 510 398 538 376 532L342 523
+               C350 535 339 550 326 548C329 561 316 570 303 566Q296 581 273 575L237 563L206 572Z"/>
+      <path d="M342 523L311 514M326 548L301 540M303 566L286 560" fill="none" stroke="#696aa3" stroke-width="5"/>
+      <path d="M660 516L607 502Q574 481 545 492L504 507C486 514 492 535 509 534
+               C496 546 506 565 525 559Q525 578 548 576Q559 593 586 581L611 572L646 584Z"/>
+      <path d="M509 534L544 522M525 559L555 548M548 576L569 568" fill="none" stroke="#696aa3" stroke-width="5"/>
+      <path d="M235 511L244 539M613 522L605 550" stroke="#aaaee0" stroke-width="7"/>
     </g>
     <g transform="translate(194 537) rotate(-17)">
       <rect x="-24" y="-46" width="48" height="92" rx="12" fill="#372b59"/>
