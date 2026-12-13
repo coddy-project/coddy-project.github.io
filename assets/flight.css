@@ -969,14 +969,17 @@ html { scrollbar-gutter: auto; }
   .ship-parts.in-view button::after {
     animation: instrument-light .55s ease-out calc(var(--y) / 768 * 1.8s) both;
   }
-  .uplink.in-view::after { animation: satellite-pass 3.2s ease-out both; }
+  @media (scripting: enabled) {
+    .uplink:not(.in-view)::after { opacity: 0; }
+  }
+  .uplink.in-view::after { animation: satellite-pass 3.8s cubic-bezier(.3, .36, .58, 1) both; }
   /* The ship and its wake share a radius. The control hit areas never rotate. */
   .solar.in-view .planets::before, .solar.in-view .planets::after {
     content: '';
     position: absolute;
     pointer-events: none;
     z-index: -1;
-    animation: flyby 4.2s linear both;
+    animation: flyby 5.6s linear both, flyby-light 5.6s ease-in-out both;
   }
   .solar.in-view .planets::before {
     inset: calc(50% - var(--inner) - 2px);
@@ -1034,16 +1037,18 @@ html { scrollbar-gutter: auto; }
   25% { scale: 1.5; background: white; box-shadow: 0 0 9px 3px #63e3d3; }
 }
 @keyframes satellite-pass {
-  from { transform: translate(-56cqw, 10%) rotate(-13deg); }
-  50% { transform: translateX(2cqw) rotate(-2deg); }
+  from { transform: translate(calc(-50cqw - 55%), 10%) rotate(-13deg); }
   to { transform: translateX(26cqw) rotate(6deg); }
 }
 @keyframes flyby {
-  /* Dip behind the Web UI and Yandex labels on either side of the star. */
-  from { rotate: -45deg; opacity: 0; }
-  7%, 19%, 40%, 77%, 94% { opacity: 1; }
-  29%, 34%, 85%, 89% { opacity: .18; }
-  to { rotate: 315deg; opacity: 0; }
+  from { rotate: -93deg; }
+  to { rotate: 267deg; }
+}
+/* Keep angular speed constant while fading behind the Yandex and Web UI labels. */
+@keyframes flyby-light {
+  from, to { opacity: 0; }
+  12%, 32%, 58%, 87% { opacity: 1; }
+  45% { opacity: .24; }
 }
 @keyframes vortex {
   from { rotate: -165deg; scale: .76; }
