@@ -1,0 +1,32 @@
+name: Notify after checks
+
+on:
+  workflow_run:
+    workflows: [Checks]
+    branches: [main]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: >-
+      github.repository == 'coddy-project/coddy-project.github.io' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/checks.yml' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: site-notify
+    timeout-minutes: 2
+    steps:
+      - name: Send verified revision
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+          SITE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?Set SITE_DISPATCH_TOKEN in the site-notify environment}"
+          [[ $SITE_SHA =~ ^[0-9a-f]{40}$ ]]
+          gh api --silent --method POST repos/coddy-project/coddy-deploy/actions/workflows/site.yml/dispatches \
+            -f ref=main -f "inputs[sha]=$SITE_SHA"
