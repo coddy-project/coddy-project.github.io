@@ -4062,6 +4062,8 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/su
 
 # Coddy embedded UI specification
 
+Choose [Project](../features/workspace-groups.md) to work with multiple folders in a new chat. The session keeps its own snapshot with the resolved folder paths.
+
 This page captures the original UI requirements and the intended end state. It is a functional spec and a design contract, with a screenshot of each surface next to the section that specifies it. The visual tokens and component contracts are in [DESIGN.md](../../DESIGN.md).
 
 https://github.com/user-attachments/assets/604d01bb-b730-4ca5-9955-a7a593891054
@@ -4801,16 +4803,17 @@ Run `npm run check:git` in `external/ui` after building with `http,ui`. The chec
 - **History** panel lists sessions via `GET /coddy/sessions` (still a **drawer**, not a persistent second column).
 - Pagination uses `limit` and `cursor`, with **infinite scroll** for older rows.
 - Optional **`q`** query string (**title, workspace path, a tag, or the first **`user`** message content**, case insensitive substring; **not** full-chat search). Search input updates use client debouncing.
-- **The listing opens on the current project**: History starts narrowed to the workspace folder of the open chat. A row belongs to that project when its **`cwd`** or its **`repoRoot`** is that folder, under it, or above it, so a session in a linked worktree is listed with its repository's project. The **Project** row of the filter menu switches to **All projects** and back, and the choice is remembered like the others. Extensions may narrow the list further with `coddy.ui.registerSessionFilter` ([JavaScript extensions](../features/extensions.md)).
+- **Projects** lists **All projects** first. Choose a project name to see only chats started in that project. Adding a folder to the group later does not bring its standalone chats into the project. Extensions can narrow the list further with `coddy.ui.registerSessionFilter` ([JavaScript extensions](../features/extensions.md)).
 - **Everything that decides what the list shows is one control**: the sliders button at the right end of the search row opens a menu of filter rows (**`SessionsFilterMenu.tsx`**). It sits with the search because both narrow the list below; the drawer head keeps only its close button. Each row names its question and the answer in force, and its choices open beside it - hover a row with the mouse, or click or tap it, and the one before it folds; clicking the row the mouse has just opened keeps it open. The menu is rendered into the document rather than into the drawer, which clips what overflows it, so a submenu reaches past the drawer's edge. A list opens on whichever side has its whole width, the right first and the left near the window's edge; on a phone, where neither side has it, the choices fold out under their row inside the menu, and a tap on a row opens or folds it. The menu is never wider than the room left of its control, and with a list folded in it scrolls rather than run off the bottom of the screen.
-  - **Project** - **Current project** (the default), **All projects**: which projects the listing holds. The row appears only when a folder is known, and it leads the menu, because the folder the chat runs in is what the operator is working on.
-  - **Status** - **Active** (the default), **Archived**, **All**: the **`archived`** query parameter. It leads whenever no folder is known, because it is the question asked most often.
+  - **Projects** - **All projects** (the default), then the names of saved projects and projects from loaded chats. The filter does not select a project for new chats.
+  - **Status** - **Active** (the default), **Archived**, **All**: the **`archived`** query parameter.
   - **Environment** - **All**, **Local**, **Gateway**, **CLI runs**, then one row per configured remote. The first four narrow the listing of whichever server is being read (**`origin`**): every conversation, the ones opened on this host, the chats a messenger gateway is holding, or the runs of one-shot print mode (**`coddy -p`**), which every other row leaves out ([Sessions](../features/sessions.md#tags-and-the-archive)). They are a **filter**, so they reload nothing. A remote row is a **switch**: it points the whole app at that server, the same one the environment menu of the rail makes, and that does reload - the origin filter goes with everything else. The section is left out entirely when there is only one row to choose from.
-  - **Group by** - **None**, **Date**, **Folder** (the default - a conversation is remembered by which checkout it was about far more often than by which day it happened on), **Tag**.
+  - **Group by** - **None**, **Date**, **Folder** (the default), **Projects**, **Tag**.
   - **Sort by** - **Last activity** (the default), **Date created**, **Name**: the **`sort`** parameter, each with the direction that reads naturally for its kind of value.
 
   A rule separates the rows that decide *what is listed* from the two that decide *how it is arranged*. A row's value is drawn in the **accent** colour only when it is **not** the default - a menu where every row is coloured says nothing about what has been narrowed - and every one of the five is remembered across reloads in its own cookie (**`coddy_sessions_project`**, **`_group`**, **`_status`**, **`_origin`**, **`_sort`**): a filter the next page load forgets is not a setting.
 - **Grouping** is a client concern - the server answers a flat ordered page and the drawer decides where the headings fall - so switching costs no request and never reorders what the server sorted inside a group. A heading is the bucket's own name with a caret after it, and folding it is what clicking the name does; a bucket nothing falls into is not drawn, and a session with three tags is listed under all three.
+  - **Projects** puts chats started without a workspace group under **No project**. Pinned chats stay at the top.
   - **Date** buckets by local calendar day: **Today**, **Yesterday**, **Previous 7 days**, **Previous 30 days**, **Older**, and **No date** last for a bundle with no timestamp.
   Only a **Folder** heading carries the **+**; a date or a tag is not a place to put a session.
 
@@ -7375,6 +7378,8 @@ address and serves until you stop it, so the interface is still reachable in an 
 Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/surfaces/editors.md
 
 # Editors (ACP)
+
+For new local ACP sessions, start Coddy with `--workspace-group` to opt into the saved [workspace group](../features/workspace-groups.md). Editor-supplied `additionalDirectories` remains separate.
 
 Two recordings show an editor driving Coddy over ACP.
 
@@ -10977,11 +10982,66 @@ coddy sessions delete sess_1234
 - Unit tests: `internal/session/filesystem_test.go` (the bundle layout and listing), `internal/session/rewind_test.go` (in-place truncation and artifact cleanup), `internal/session/rewind_undo_test.go` (the kept tail, when the undo ends, the restored UI log and tool call records), `external/cli/continue_test.go` (`-c` resolution), and in the SPA `external/ui/src/ui/messages/userMsgIndices.test.ts` (the user-message index an edit or a rewind names, a wake counting as a turn).
 
 
+# Features / Multi-folder projects
+
+Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/features/workspace-groups.md
+
+# Multi-folder projects
+
+A project brings several folders into one chat. Choose the primary folder and add the others. Coddy records the paths and settings for that session. Editing or deleting the saved project leaves existing chats unchanged.
+
+![Project editor with catalog-api and handbook folders](../assets/workspace-groups/workspace-groups-editor-dark-1280.png)
+
+The primary folder comes first. Open **Advanced settings** for any folder and select its dependencies under **Depends on**. Folders with identical names appear as full paths. For additional folders, you can also choose the access level, instruction loading mode, branch and MCP tools here.
+
+![Workspace group from saved definition to session and delegated project](../assets/diagrams/workspace-groups.png)
+
+Coddy resolves the paths when you apply the project. When you delegate a task, Coddy checks trust in the target project and enforces the parent session’s limits.
+
+## Save and use a project
+
+In a new chat, select the primary folder, open **Project** and add folders. Hover over a button at the bottom left or focus it to see its action. Choose **Save project** to reuse it in other chats. **Load saved project** opens it in the editor. Choose **Use project** to apply the selection before the first message.
+
+The [example definition](../../examples/workspace/group.json) assumes sibling directories `storefront`, `catalog-api` and `handbook`. Adjust the paths and branch to match your machine. From the repository containing the example, run:
+
+```bash
+coddy workspace set --cwd /projects/commerce/storefront --file examples/workspace/group.json
+coddy workspace show --cwd /projects/commerce/storefront
+coddy acp --cwd /projects/commerce/storefront --workspace-group
+```
+
+Coddy stores one project per primary folder under `${CODDY_HOME}/workspace-groups`. Linked worktrees share that project. Use `--workspace-group` for new local console or ACP sessions. Reopening a session restores its own settings. The editor still supplies ACP `additionalDirectories` separately. Run `coddy workspace forget --cwd /projects/commerce/storefront` to remove the saved project without deleting project files or changing existing sessions.
+
+In the API, `group` describes the project’s folders. `GET /coddy/workspace/group?path=<cwd>` reads the saved definition, `PUT` saves a Group JSON body and `DELETE` forgets it. An absent definition returns `{"folders":[]}`. Before the first prompt, `POST /coddy/sessions/{id}/workspace` with `{"group": ...}` applies a group to a root session. Send it separately from path and branch changes. `GET /coddy/workspace/context` may include the group of an existing session. See the [HTTP API](../reference/http-api.md).
+
+![History grouped by project](../assets/workspace-groups/workspace-groups-history-dark-1280.png)
+
+*History grouped by project. A chat started without a project stays under **No project** even if you add its folder to a project later.*
+
+## Folders and instructions
+
+Each folder has a unique `name`, a `path`, and optional `description`, `branch`, `access`, `instructions`, `dependsOn` and `mcpTools`. Paths can be relative to the primary directory and must exist. Folders cannot overlap each other or the primary directory. `main` names the primary project in dependency lists; dependencies must name members and cannot form cycles. They describe relationships, not execution order.
+
+`access` defaults to `instructions`. This adds instructions without granting file permissions. With `workspace`, you can delegate to the project. Its files count as workspace files, so `accept_edits` can approve edits there without asking. `read_only` narrows the entire parent agent session to `read`, `glob`, `grep` and `print_tree`, subject to narrower restrictions; commands, writes and delegation are unavailable. This restriction is not an operating-system sandbox.
+
+`instructions` defaults to `on_demand`. `startup` loads standing project instructions and always-on project rules at startup. `on_demand` loads relevant project instructions and rules when paths are reached, scoped to that project. `off` disables automatic extra instructions and rules in the parent; it does not prohibit explicit skill loading or delegation. Creating a worktree requires a reachable Git remote named `origin`. You can reuse an existing worktree offline. A `branch` requires `workspace` access and resolves to a worktree when the group is applied, not when it is saved.
+
+## Skills, delegation and trust
+
+With `workspace` access, the parent can explicitly call `load_skill` with `{"project":"catalog-api","name":"check"}` for a project-local skill. That call does not apply the skill's model or reasoning overrides. See [Skills](skills.md).
+
+`spawn_agent` accepts `project` to run a child in a `workspace`-access folder. A custom agent is looked up in the target project's catalog and its target-project digest must pass the subagent trust policy. The child loads its normal skills and rules for its own working directory. Parent restrictions still apply. See [Subagents](subagents.md).
+
+List the exact MCP tool names the child may use in `mcpTools`, such as `catalog__lookup`. Coddy checks trust for the server in the target project and applies the mode, tool and permission limits of both sessions. Parent ACP-supplied servers are not passed to the target project. Group membership alone grants no MCP trust.
+
+
 # Features / Git worktrees
 
 Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/features/worktrees.md
 
 # Git worktrees
+
+A folder in a [workspace group](workspace-groups.md) can name a branch to materialize in a worktree. The session keeps the resolved folder snapshot.
 
 Coddy can give a session its own feature branch and working copy. The session's
 working directory moves into the worktree, so its next `run_command`, file tool,
@@ -11266,6 +11326,8 @@ moved, so the worktree asks once more for what only it had approved.
 Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/features/rules.md
 
 # Rules and instructions
+
+Additional folders in a [workspace group](workspace-groups.md) have their own instruction-loading policy. The group guide describes startup and on-demand loading.
 
 Coddy reads standing instructions from two places and injects them into the system prompt, separate from skills (**`{{.Skills}}`**).
 
@@ -11564,6 +11626,8 @@ rules:
 Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/features/skills.md
 
 # Skills
+
+In a [workspace group](workspace-groups.md), `load_skill` with `project` selects a project-local skill from a folder with `workspace` access; that call does not apply its model or reasoning overrides.
 
 Skills are reusable instruction packs that extend the agent with slash commands, domain knowledge, and specialized workflows. They power the **`{{.Skills}}`** block in the system prompt and the slash-command catalog surfaced to ACP clients and the HTTP UI.
 
@@ -12191,6 +12255,8 @@ ACP clients receive `available_commands_update` after `session/new` and `session
 Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/features/subagents.md
 
 # Subagents
+
+A [workspace group](workspace-groups.md) does not widen a subagent beyond the parent session’s restrictions. Project MCP servers remain subject to the target workspace trust gate and the parent’s limitations.
 
 A long investigation or a parallel fan-out (review three modules, run the test matrix per package, research four libraries) fills the one conversation the operator is watching. A **subagent** is a child agent run with its own context window, its own session bundle, and a role prompt the operator wrote in a markdown file. The parent hands it a self-contained task, keeps working, and gets back only the child's final report.
 
@@ -18031,6 +18097,7 @@ Usage:
         exits without starting anything; cli, acp and serve take the same flag)
   coddy cli [flags] (interactive console TUI)
   coddy acp [flags] (Agent Client Protocol)
+  coddy --workspace-group (use the saved group for new local console sessions; also cli and acp)
   coddy serve [flags] (run every subsystem enabled in config.yaml:
         the OpenAI-compatible HTTP API and web UI, the messenger gateway,
         the swarm relay, the cron scheduler)
@@ -18060,6 +18127,7 @@ Usage:
   coddy sessions update <id> [--title TEXT] [--tags TAGS] [--archived=true|false] [--sessions-dir DIR] [--format text|json]
   coddy sessions delete <id> [--yes] [--sessions-dir DIR] [--format text|json]
   coddy sessions export <id> [--format md|html|json|jsonl] [--out PATH] [--no-tools] [--no-thinking]
+  coddy workspace set --file FILE [--cwd DIR] [--home DIR] | show | forget
   coddy skills list
   coddy skills enable <name>
   coddy skills disable <name>
@@ -18151,6 +18219,8 @@ Usage of cli (interactive console, also the default for bare coddy on a terminal
     	check config.yaml against the schema and the loader's rules, print every problem with its line and how to fix it, then exit without starting anything
   -theme string
     	color theme: dark|light|auto (default "auto")
+  -workspace-group
+    	use the saved workspace group for new local sessions
 ```
 
 ### coddy acp
@@ -18190,6 +18260,8 @@ Usage of acp:
   -t	alias of --test-config
   -test-config
     	check config.yaml against the schema and the loader's rules, print every problem with its line and how to fix it, then exit without starting anything
+  -workspace-group
+    	use the saved workspace group for new local sessions
 ```
 
 ### coddy serve
@@ -19695,6 +19767,8 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/re
 
 # Tools
 
+A [workspace group](../features/workspace-groups.md) with a `read_only` folder restricts the whole parent agent session to the file-reading tools `read`, `glob`, `grep` and `print_tree`, subject to any narrower restrictions.
+
 The built-in tools the model can call, their arguments, permissions and the modes that expose them. Names, argument names and permission flags are taken from the constructors under `internal/tools` and the optional packages; `internal/tools.NewRegistryFor` builds the registry from them, and `internal/agent.ToolSetForMode` in `internal/agent/toolsets.go` decides which definitions each mode sends to the model. Agent mode is unrestricted; plan and ask carry fixed allowlists, and both re-check their list at execution time so a call replayed from history cannot cross it. The reasoning behind the modes is in [Operating modes](../features/modes.md#the-three-modes); how to add a tool is in [Custom tools](../contributing/custom-tools.md).
 
 Enabled API v2 extensions add their `contributes.tools[]` to the same registry and permission gate. Their `modes` list controls access to built-in and custom modes; the mode is checked again at execution time. Structured `display`, `data` and images travel beside the model-readable `content`. See [Extensions API v2](../features/extensions.md#extensions-api-v2).
@@ -19782,10 +19856,10 @@ On Bash hosts, `run_command` reads the exported environment from a fresh interac
 | Tool | Purpose | Arguments (short) | Permission | Modes |
 |---|---|---|---|---|
 | `question` | Ask the user one or more multiple-choice questions and wait for the answers; a question also takes an answer the user types unless it sets `custom` to `false`, so the model offers no "Other" option of its own | `questions[]` of `header`, `question`, `options[]` (`label`, `description`), `multiple`, `custom` (default `true`) | none (the turn waits for the user) | agent, plan, ask |
-| `load_skill` | Load the full instructions of a catalogued skill by name; registered only while `skills.auto_discovery` is on ([Skills](../features/skills.md)) | `name` | none | agent, plan, ask |
+| `load_skill` | Load the full instructions of a catalogued skill by name; registered only while `skills.auto_discovery` is on ([Skills](../features/skills.md)) | `name`, `project` | none | agent, plan, ask |
 | `coddy_docs_search` | Search Coddy's own documentation, built into the binary, with BM25 over the sections, in English or Russian ([Built-in documentation](../features/built-in-docs.md#the-agents-tools)) | `query`, `limit`, `lang` | none | agent, plan, ask |
 | `coddy_docs_read` | Read a page or a section of that documentation, or its contents without a page, in the turn's language unless `lang` names one; long pages come in parts | `page`, `offset`, `lang` | none | agent, plan, ask |
-| `spawn_agent` | Delegate a self-contained task to a subagent, waiting for its report or running it as a background task. A detached child wakes the parent on completion by default where available; `notify_on_finish: false` disables it. `resume` continues a finished run in its own child session instead of starting over, and `isolation: "worktree"` runs the child in a git worktree of its own ([Subagents](../features/subagents.md#the-spawn_agent-tool)) | `agent`, `prompt`, `files`, `description`, `model`, `reasoning`, `background`, `expected_seconds`, `timeout_seconds`, `notify_on_finish`, `isolation`, `resume` | with files: operator approval and access to `read` | agent, plan (the child of a plan-mode parent stays in plan mode); hidden in ask, at `subagents.max_depth` unless the session's own definition declared a `spawns` allowlist, and where no runtime exists, such as a scheduled run |
+| `spawn_agent` | Delegate a self-contained task to a subagent, waiting for its report or running it as a background task. A detached child wakes the parent on completion by default where available; `notify_on_finish: false` disables it. `resume` continues a finished run in its own child session instead of starting over, and `isolation: "worktree"` runs the child in a git worktree of its own ([Subagents](../features/subagents.md#the-spawn_agent-tool)) | `agent`, `prompt`, `files`, `description`, `model`, `reasoning`, `background`, `expected_seconds`, `timeout_seconds`, `notify_on_finish`, `isolation`, `resume`, `project` | with files: operator approval and access to `read` | agent, plan (the child of a plan-mode parent stays in plan mode); hidden in ask, at `subagents.max_depth` unless the session's own definition declared a `spawns` allowlist, and where no runtime exists, such as a scheduled run |
 | `subagent_steer` | Queue text or files for your own immediate child in its current run. Does not resume finished runs. | `session_id`, `message`, `files` | with files: operator approval and access to `read` | parent with `spawn_agent` and runtime steering |
 | `subagent_peers` | List live direct siblings and retrieve pending peer messages. | none | none | live native child, subject to its effective tool set |
 | `subagent_message` | Queue text and optional file snapshots for a direct sibling with matching authority; delivery depends on the recipient polling `subagent_peers` ([Subagents](../features/subagents.md#child-sessions)). | `session_id`, `message`, `files` | none | live native child, subject to its effective tool set |
@@ -19900,6 +19974,10 @@ A subagent's tool set is narrowed from the parent's ([Subagents](../features/sub
 Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/reference/http-api.md
 
 # OpenAI-compatible HTTP API
+
+For [workspace groups](../features/workspace-groups.md), `GET /coddy/workspace/group?path=<cwd>` returns the saved group or `{"folders":[]}`; `PUT` at the same URL saves a Group body and `DELETE` forgets it. Before the first prompt, `POST /coddy/sessions/{id}/workspace` with `{"group": Group}` applies a group to a root session. Send it separately from path and branch changes. `GET /coddy/workspace/context` can include the group of an existing session.
+
+`GET /coddy/workspace/groups` lists saved projects as `{"groups":[{"id":"…","name":"…"}]}` without folder paths. In `GET /coddy/sessions`, only chats started with a workspace group have `workspaceGroupId` and `workspaceGroupName`. History matches chats by project ID, not by folder path.
 
 The HTTP surface ships only when the binary is built with **`go build -tags=http`** (`make build TAGS=http`). It exposes OpenAI-shaped routes plus **`/coddy/*`** helpers, backed by the same session manager and ReAct agent as **`coddy acp`**.
 
@@ -20770,6 +20848,8 @@ A running turn keeps its tier until it ends.
 Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/reference/acp-protocol.md
 
 # ACP Protocol Reference
+
+For a new local ACP session, `--workspace-group` explicitly opts into the saved [workspace group](../features/workspace-groups.md). ACP `additionalDirectories` remains a separate client-supplied list.
 
 ## Overview
 
