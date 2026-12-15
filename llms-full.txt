@@ -113,7 +113,7 @@ git diff | coddy --mode ask -p "Review this change"
 coddy -i brief.md
 ```
 
-`-p` streams the answer to stdout, sends diagnostics to stderr, exits non-zero on an error and persists the turn as a normal session; `--mode ask` keeps it read-only. Data piped into `coddy -p "..."` rides along with the prompt, and a prompt too long for the command line comes from a file with `-i` or from stdin with `-p -` ([One-shot print mode](../surfaces/console.md#one-shot-print-mode--p--prompt)). Everything the console can do is in [Console (TUI)](../surfaces/console.md).
+`-p` streams the answer to stdout, sends diagnostics to stderr, exits non-zero on an error and persists the turn as a normal session. `--mode ask` instructs the model to read only, but MCP tools can still write. Data piped into `coddy -p "..."` rides along with the prompt, and a prompt too long for the command line comes from a file with `-i` or from stdin with `-p -` ([One-shot print mode](../surfaces/console.md#one-shot-print-mode--p--prompt)). Everything the console can do is in [Console (TUI)](../surfaces/console.md).
 
 ## 5. The browser
 
@@ -1776,7 +1776,7 @@ Typical first-time flow in the UI:
 
 1. Confirm the page loads (static assets from **`go:embed`**).
 2. In the composer toolbar, select a **backend model** (every row but the **agent**, **plan** and **ask** profiles comes from your YAML **`models`** list).
-3. Switch between **agent**, **plan**, and **ask** mode if needed (session operating profiles; **ask** is read-only).
+3. Switch between **agent**, **plan**, and **ask** mode if needed. In **ask**, the model is instructed to read only, but MCP tools can still write.
 4. Type a message and send. The UI calls **`POST /v1/responses`** with **`stream: true`** and shows streaming assistant output.
 5. Files created or edited by tools land under the mounted workspace (**host `./workspace`** → container **`/workspace`**, **`CODDY_CWD`**).
 
@@ -10111,7 +10111,7 @@ Frontmatter fields:
 
 Body - markdown used as the one-shot user instruction for that scheduler run.
 
-The run's system prompt says it is a scheduled job started unattended (with the job id and the cron slot or "by hand"), that nobody answers questions, and that its final message is kept as the run's record; the definition's role follows when the job names one. Skills, rules and the environment block are present as in any session, and configured MCP servers are dialed for the job's cwd through the workspace trust gate, unless the job runs in ask mode, which offers no MCP tools, or its definition admits no tool of any of them. A definition that names one tool of a server (`srv__lookup`) or a pattern reaching into it admits that server.
+The run's system prompt says it is a scheduled job started unattended (with the job id and the cron slot or "by hand"), that nobody answers questions, and that its final message is kept as the run's record; the definition's role follows when the job names one. Skills, rules and the environment block are present as in any session, and configured MCP servers are dialed for the job's cwd through the workspace trust gate, unless its definition admits no tool of any of them. A definition that names one tool of a server (`srv__lookup`) or a pattern reaching into it admits that server.
 
 ## Runs
 
@@ -10265,7 +10265,7 @@ A config commit (`config_commit`) is gated harder than a write: it prompts in `a
 
 Surfaces without a person answering resolve prompts on their own. Print mode (`coddy -p`) allows under `bypass`, except a forced prompt (a hook's `ask`, a command the decisions check did not clear), and rejects otherwise. The Telegram gateway approves the chat agent's own prompts so the bot can work unattended; a narrowed subagent whose own mode is not `bypass`, a `PreToolUse` hook's `ask` and a command the [decisions check](../features/decisions.md) did not clear are asked about in the chat with **Allow** / **Reject** buttons instead, and only the person whose session asked can answer. A turn woken by a finished background task asks where somebody can answer: the console's modal, the editor under `coddy acp`, and on `coddy serve` the Telegram chat bound to the session (with the chat's own rules) or else the web UI and a console following the turn, where the prompt waits, persisted, until one of them answers; only a `coddy serve` with no surface to show the session denies a gated call inside it, unless its mode is `bypass` (a forced prompt is denied under `bypass` too). A detached subagent that asks after the turn that spawned it has ended is held, not auto-answered: its prompt waits in the conversation it belongs to - the parent chat in the web UI, the console's modal (also over `--remote`), the Telegram chat of the session - until somebody answers or the run times out, and where nothing can show it (`coddy acp`, print mode, a scheduled run) it is refused with a reason the child reports.
 
-Modes bound the tool set before permissions apply: `plan` writes text and markdown only, and `ask` gets a read-only allowlist (`read`, `keep_result`, `glob`, `grep`, `print_tree`, `websearch`, `webfetch`, `question`, `load_skill`, `coddy_docs_search`, `coddy_docs_read`) that is enforced when a call executes, so a call replayed from history is refused rather than run. See [Operating modes](../features/modes.md). A subagent definition can only narrow the parent's `permission_mode`, `tools` and `disallowed_tools`, and a child's prompts are relayed to the parent's client with a `[subagent <name>]` prefix ([Subagents](../features/subagents.md)).
+Modes bound the tool set before permissions apply. `plan` limits built-in writes to plan documents, while `ask` uses a smaller built-in allowlist (`read`, `keep_result`, `glob`, `grep`, `print_tree`, `websearch`, `webfetch`, `http_request`, `question`, `load_skill`, `coddy_docs_search`, `coddy_docs_read`, `run_evals_tool`). Both lists are enforced at execution, so a disallowed built-in call replayed from history is refused. In both restricted modes, `http_request` allows only `GET` and `HEAD` without a body, file uploads or `output_file`. Normal permissions still apply, and scripts cannot open an approval prompt. All three modes also offer enabled tools from connected MCP servers, directly and through `run_evals_tool`. The ask prompt directs read-only use, but MCP writes are not technically prevented; workspace trust, toolset restrictions, switches and hooks still apply. See [Operating modes](../features/modes.md). The `permission_mode`, `tools` and `disallowed_tools` fields in a subagent definition can only narrow the permissions and tools inherited from the parent. Coddy relays the child's prompts to the parent's client with a `[subagent <name>]` prefix ([Subagents](../features/subagents.md)).
 
 ## Workspace trust for project-local files
 
@@ -10355,38 +10355,39 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/fe
 
 # Operating modes
 
-A session runs in one of three modes, `agent`, `plan` or `ask`. The mode decides which tools the model is offered on a turn and, for `plan` and `ask`, which calls may run at all. This page lists what each mode allows, how plan mode hands its document over to implementation, how plan and ask mode are enforced when a call executes, and how to switch on every surface. The mode is separate from the permission mode (`ask`, `accept_edits`, `bypass`), which decides when the agent prompts before a command or a file write; the two combine.
+A session runs in one of three modes, `agent`, `plan` or `ask`. The mode decides which tools the model is offered on a turn and, for `plan` and `ask`, which calls may run at all. This page lists what each mode allows, how plan mode hands its document over to implementation, how plan and ask mode are enforced when a call executes, and how to switch on every surface. The mode is separate from the permission mode (`ask`, `accept_edits`, `bypass`), which decides when the agent prompts before a command, file write or HTTP request; the two combine.
 
 ## The three modes
 
 ### `agent`
 
-The default, made for implementing, refactoring, debugging and running things. The model is offered every built-in in the registry - the read tools of the other two modes plus file writes and edits, the shell with its background tasks, the todo checklist, the staged config tools, the plan tools and `spawn_agent` - and the tools of every connected MCP server. Which of those calls prompt you first is the permission mode's business, not the operating mode's.
+The default, made for implementing, refactoring, debugging and running things. The model is offered every built-in in the registry - the read tools of the other two modes plus file writes and edits, the shell with its background tasks, the todo checklist, the staged config tools, the plan tools and `spawn_agent`, plus the full [`http_request`](http-requests.md) tool - and the tools of every connected MCP server. Which of those calls prompt you first is the permission mode's business, not the operating mode's.
 
 ### `plan`
 
 Made for design documents, specs and the investigation that precedes a change. The model is offered a fixed allowlist:
 
 - `read`, `keep_result`, `glob`, `grep` and `print_tree` for the repository;
-- `websearch` and `webfetch` for the web;
+- `websearch` and `webfetch` for the web, plus `http_request` for `GET` and `HEAD` without a body, file uploads or `output_file`;
 - `run_command`, with `background_list`, `background_output`, `background_wait` and `background_stop`, so a slow read-only command need not be waited on;
 - `question`, and the read-only `config_get` and `config_changes` (staging and committing a configuration change stay in agent mode);
 - `plan_write`, `plan_list` and `plan_read` for the plan document;
 - `load_skill`, and `spawn_agent`, whose child stays in plan mode;
 - `coddy_docs_search` and `coddy_docs_read` for Coddy's own documentation ([Built-in documentation](built-in-docs.md));
+- `run_evals_tool` for scripts using offered tools;
 - the tools of connected MCP servers.
 
 No built-in file writes and no todo tools: once the plan is ready, implementation happens in agent mode. The same list is enforced again when a call runs (see [Plan and ask mode at execution time](#plan-and-ask-mode-at-execution-time)).
 
 ### `ask`
 
-Made for questions about the codebase, review, diagnosis and web research. The model is offered `read`, `keep_result`, `glob`, `grep`, `print_tree`, `websearch`, `webfetch`, `question`, `load_skill`, `coddy_docs_search` and `coddy_docs_read`, and nothing else: no shell, no plan, todo or config tools, no `spawn_agent`, no MCP tools. The same list is enforced again when a call runs, and an MCP tool name is refused there (see [Plan and ask mode at execution time](#plan-and-ask-mode-at-execution-time)).
+Made for questions about the codebase, review, diagnosis and web research. The built-in allowlist includes `read`, `keep_result`, `glob`, `grep`, `print_tree`, `websearch`, `webfetch`, `http_request` (with the same limits as in plan mode), `question`, `load_skill`, `coddy_docs_search`, `coddy_docs_read` and `run_evals_tool`. There is no shell, plan, todo or config tool and no `spawn_agent`. Enabled tools of connected MCP servers are also offered, directly and through `run_evals_tool`. The prompt directs read-only use, but MCP writes are not technically prevented.
 
 ### What they share
 
 The allowlists are fixed in `internal/agent.ToolSetForMode`; agent mode is unrestricted. `load_skill` exists only while `skills.auto_discovery` is on, and `spawn_agent` only while `subagents.enable` is; a subagent definition's own `mode` applies only under an agent-mode parent. Each mode renders its own system prompt from the embedded `agent.md`, `plan.md` or `ask.md`, replaceable through `prompts.dir` with `prompts.agent_prompt`, `plan_prompt` and `ask_prompt` ([config reference](../reference/config.md#prompts)). A toolset - the one the session picked with `/toolset` or the one its model names - can narrow the offer further ([Toolsets](../getting-started/configuration.md#toolsets)); the mode's list always applies first and a toolset never adds a tool to it. The choice is stored with the session in `session.json`.
 
-Enabled API v2 extensions can add modes through `contributes.modes[]`. A custom mode uses `agent`, `plan`, `ask` or `empty` as its base and may add its own tools and prompt. Extension tools can also join a built-in mode through their `modes` list. The same resolved policy controls the model's tool definitions and execution-time checks on every surface. `GET /coddy/modes` lists the modes; `/v1/models` marks their rows with `profile: true`. If a custom mode's extension is disabled or removed, the session falls back to read-only `ask`. See [Extensions](extensions.md#extensions-api-v2).
+Enabled API v2 extensions can add modes through `contributes.modes[]`. A custom mode uses `agent`, `plan`, `ask` or `empty` as its base and may add its own tools and prompt. Extension tools can also join a built-in mode through their `modes` list. The same resolved policy controls the model's tool definitions and execution-time checks on every surface. `GET /coddy/modes` lists the modes; `/v1/models` marks their rows with `profile: true`. If a custom mode's extension is disabled or removed, the session falls back to `ask`. See [Extensions](extensions.md#extensions-api-v2).
 
 ![Custom Debug and Review modes in the composer](../assets/extensions/extensions-custom-mode-dark-1280.png)
 
@@ -10422,9 +10423,11 @@ Both restricted modes limit what the model is offered, and both check every tool
 - over HTTP the stream carries the call as cancelled with the same text;
 - approving such a pending call with *allow always* records no grant, and the same check runs when a permission answer resumes the call, so a write approved after the session moved to plan or ask mode is refused too.
 
-The two modes differ in MCP tools. Ask offers none, so it refuses every `server__tool` name. Plan offers the tools of the connected servers, so an MCP name passes the mode check and the MCP layer decides as in agent mode: a call to a server that is not connected, or to a tool that its disable switches turned off, is rejected there ([MCP servers](mcp.md#permission-model)).
+Plan and ask mode check the arguments of `http_request` as well as its name, including in scripts. Allowed requests still follow the normal [HTTP permission rules](http-requests.md#permissions). A script cannot prompt for approval; call the tool directly if approval is needed.
 
-The rest of the ask boundary follows from its read-only tool set. A `metadata.runPlanSlug` on `POST /v1/responses` with `model` `ask` is answered with `409` before the turn starts, and the same hook over ACP is refused with an error. A `@plans/<slug>.plan.md` mention is inlined as reading material rather than run, also in a turn that `/ask --once` or `--count=N` puts in ask mode and in a turn that `/agent --once` lends an ask session. The memory subagent recalls but never saves. `spawn_agent` is not offered, so an ask turn cannot delegate. The deterministic operator commands typed as the prompt (`/compact`, `/plugin`) are outside this boundary. The happy paths are `features/plan_mode.feature`, `features/ask_mode.feature` and `features/ask_mode_http.feature`.
+Both modes pass MCP tool names to the MCP layer, as in agent mode. A call to a disconnected server or a disabled tool is rejected there ([MCP servers](mcp.md#permission-model)). Workspace trust and toolset restrictions still apply, including to scripted calls.
+
+The remaining ask boundaries apply to built-in tools. A `metadata.runPlanSlug` on `POST /v1/responses` with `model` `ask` is answered with `409` before the turn starts, and the same hook over ACP is refused with an error. A `@plans/<slug>.plan.md` mention is inlined as reading material rather than run, also in a turn that `/ask --once` or `--count=N` puts in ask mode and in a turn that `/agent --once` lends an ask session. The memory subagent recalls but never saves. `spawn_agent` is not offered, so an ask turn cannot delegate. The deterministic operator commands typed as the prompt (`/compact`, `/plugin`) are outside this boundary. The happy paths are `features/plan_mode.feature`, `features/ask_mode.feature` and `features/ask_mode_http.feature`.
 
 ![The composer in ask mode](../assets/modes-pill-hero-dark-1280.png)
 
@@ -10443,7 +10446,7 @@ The rest of the ask boundary follows from its read-only tool set. A `metadata.ru
 
 Every command also takes `--once` or `--count=N`, which switches the mode for the next turn or the next N turns and then returns to the session's own: `/plan --once how would you split this package?` plans one answer and leaves the session in agent mode. The commands work the same over ACP and HTTP, sent as the start of the prompt text ([Session settings](session-settings.md)).
 
-A one-shot run picks the mode the same way: `coddy --mode ask -p "..."` answers without touching the workspace. Surface guides: [Console (TUI)](../surfaces/console.md), [Web UI](../surfaces/web-ui.md), [ACP protocol](../reference/acp-protocol.md), [HTTP API](../reference/http-api.md), [Telegram gateway](../surfaces/gateway.md), [Scheduler](../operate/scheduler.md).
+A one-shot run picks the mode the same way: `coddy --mode ask -p "..."` is prompted to answer without changing the workspace; MCP tools can still write. Surface guides: [Console (TUI)](../surfaces/console.md), [Web UI](../surfaces/web-ui.md), [ACP protocol](../reference/acp-protocol.md), [HTTP API](../reference/http-api.md), [Telegram gateway](../surfaces/gateway.md), [Scheduler](../operate/scheduler.md).
 
 
 # Features / Session settings
@@ -11661,7 +11664,7 @@ at a directory that does not exist.
 |-------|--------------|
 | **`/configure-coddy`** | Changes Coddy's own configuration when you ask: settings, providers, models, logging, permissions, MCP servers and skills. Verifies the upstream source, stages uci-style edits with the typed `config_get` / `config_set` tools, and commits only after you confirm, so `config_commit` applies and hot-reloads them in one step; `config_rollback` returns to the pre-commit snapshot. Never echoes secrets. |
 | **`/crossreview`** | Sends one review brief to a quorum of reviewers that stay blind to each other - external console code agents (Claude Code, Codex, Coddy, Cursor Agent, Devin, OpenCode, Gemini CLI, Qwen Code, Kimi, Koda) and internal `explore` children - through the bundled `crossreview` coordinator, which collects every answer, verifies each finding against the code and decides alone what to fix. The first run (and `/crossreview:setup` later) detects the installed CLIs, asks which agents and which of their models to use, and keeps the roster either for the project in `.coddy/crossreview.json` or for all projects in `${CODDY_HOME}/crossreview.json`, where earlier versions kept it too. The same skill installs in other agents from [EvilFreelancer/crossreview](https://github.com/EvilFreelancer/crossreview). |
-| **`/run-evals`** | Shows the model how to write [tool scripts](tool-scripts.md) for `run_evals_tool`, with examples of file reads, parallel MCP lookups and error handling. |
+| **`/run-evals`** | Shows the model how to write [tool scripts](tool-scripts.md) for `run_evals_tool`, with examples of `webfetch`, `http_request`, file reads, parallel MCP lookups and error handling. |
 | **`/rpa-init`** | Warms up context on a repository: reads the code, the documentation and the test code, sets up the dev environment the project documents, runs the tests, and writes a short report. Needs no brief. |
 | **`/rpa-feat`** | Adds a feature strictly by BDD: plan, failing tests, implementation, green tests, the full suite, documentation and examples, the linter at the end. Needs a description of what to build. |
 | **`/rpa-bugfix`** | Fixes a bug reproduction-test first, then the fix, then the full suite, then a short report. Needs the bug: expected against actual, and how to reproduce it. |
@@ -12284,7 +12287,7 @@ A subagent run is a **task in the background task pool** (`docs/features/backgro
 
 A session that may spawn gets a `## Subagents` section in its system prompt: what `spawn_agent` does, when delegation pays off (work that would flood the context, or independent pieces that can run in parallel with `background: true`), how to collect detached runs, and a catalog of the definitions it may use. The guidance is explicit that a one-step task is done directly, and that a new child starts with an **empty context** - the prompt must carry everything, because the child sees none of the parent's conversation. A resumed child is the exception: it keeps its own transcript, so its prompt says only what to do next ([Resuming a run](#resuming-a-run)). Only the child's final message comes back, and the user never sees it, so the parent is told to restate what matters in its own reply.
 
-The section is rendered in `agent` and `plan` mode (a planner fans out investigation the way Claude Code's Explore does; the child of a plan-mode parent is forced into plan mode) and never in `ask` mode, which is read-only and delegates nothing. It is omitted, and the tool hidden, for a session that cannot spawn: the feature is disabled, the surface has no session manager, the turn runs in `ask` mode, or the session already sits at `subagents.max_depth` - unless its own definition declared a `spawns` allowlist, which keeps the tool and narrows the catalog to the listed names ([Depth](#how-capabilities-narrow)).
+The section is rendered in `agent` and `plan` mode (a planner fans out investigation the way Claude Code's Explore does; the child of a plan-mode parent is forced into plan mode) and never in `ask` mode, which delegates nothing. It is omitted, and the tool hidden, for a session that cannot spawn: the feature is disabled, the surface has no session manager, the turn runs in `ask` mode, or the session already sits at `subagents.max_depth` - unless its own definition declared a `spawns` allowlist, which keeps the tool and narrows the catalog to the listed names ([Depth](#how-capabilities-narrow)).
 
 ## Hooks around a child
 
@@ -12318,7 +12321,7 @@ Only `description` is required. `name` defaults to the file stem (or the directo
 | `description` | | One line shown to the parent model so it can pick the agent; cut to 200 characters in the catalog. |
 | `model` | | A `models[].model` id for the child. An unknown id falls back to the parent's model with a warning in the agent log and a note in the task's output log. |
 | `reasoning` | `effort` | A reasoning level the child's model offers, `off` or `default`. A level the model does not offer falls back to its default with a warning in the agent log. |
-| `mode` | | `agent` or `plan`. Empty inherits the parent's mode; a read-only parent (`plan`, and `ask` should a spawn ever originate there) always forces its own mode. The parent's mode is the one its turn started in, not the live session mode, so a mode switch landing mid-turn cannot widen a child. |
+| `mode` | | `agent` or `plan`. Empty inherits the parent's mode; a parent in a restricted mode (`plan`, and `ask` should a spawn ever originate there) always forces its own mode. The parent's mode is the one its turn started in, not the live session mode, so a mode switch landing mid-turn cannot widen a child. |
 | `tools` | | Allowlist: a YAML list or a comma-separated string (`tools: read, grep`). Entries are exact tool names, a bare `*`, or a `prefix*` pattern, so `context7__*` admits every tool of one MCP server. Empty means everything the parent has. |
 | `disallowed_tools` | `disallowedTools` | Denylist with the same syntax; wins over `tools`. |
 | `permission_mode` | `permissionMode` | `ask`, `accept_edits` or `bypass`. Claude Code spellings are accepted (`default` and `prompt` for `ask`, `acceptEdits` / `accept-edits`, `bypassPermissions` / `bypass-permissions` / `dontask`). It can only **narrow** the parent's effective mode. |
@@ -12357,8 +12360,8 @@ Every loaded definition is an **immutable value** carrying its scope, its path a
 
 Four definitions ship embedded so delegation works before the operator writes a file. All are listed with scope `builtin` and path `(embedded)`.
 
-- **`general`** - a general-purpose worker with the **parent's tool set** (no `tools` restriction of its own), for multi-step tasks, research, or independent units of work that can run in parallel. Its role tells it to read before changing anything, keep edits minimal, verify when the task calls for it, never retry a permission the operator did not grant, and report what it did and what the parent must still decide.
-- **`explore`** - a read-only explorer for locating files, symbols and usages and gathering evidence before changes are proposed. Its tool list is exactly `read`, `keep_result`, `glob`, `grep`, `print_tree`, `websearch`, `webfetch`, `load_skill`, `coddy_docs_search`, `coddy_docs_read`, `background_list`, `background_output`, `background_wait`: no `run_command`, no writes, no MCP tools. Plan mode alone would not be read-only (it still offers the shell), which is why the list is spelled out. Because nothing in that set is an MCP tool, an `explore` child never dials an MCP server.
+- **`general`** - a general-purpose worker for multi-step tasks, research or independent work that can run in parallel. It has no `tools` restriction of its own. In agent mode it can edit files, run commands, make HTTP requests and call MCP tools when those tools are inherited and permitted. In plan mode it follows the plan tool limits. It still cannot ask the user questions, change Coddy configuration, switch models or switch worktrees, and it cannot delegate at the depth limit. See [How capabilities narrow](#how-capabilities-narrow) for the full exclusions. Its role tells it to read first, make targeted changes and verify its work.
+- **`explore`** - gathers evidence by locating files, symbols and usages. Like `general`, it starts with the inherited tool set, then narrows it with `disallowed_tools`. It cannot run shell commands, write files with built-in tools or spawn other agents. Inherited [`http_request`](http-requests.md) is limited to `GET` and `HEAD` without a body, file uploads or `output_file`, and normal permissions still apply. Inherited enabled MCP tools are available directly and through `run_evals_tool`. Its role directs it to use MCP only for reads, but Coddy does not block MCP writes.
 - **`crossreview`** - a `hidden` orchestrator that sends one review brief to external code-agent CLIs (`run_command` background tasks) and internal `explore` children, keeps them blind to each other, waits for every answer, verifies each finding against the code and decides alone what to fix, what is not worth fixing and what to reject; its report is the final word the parent relays. It is the reason `spawns` exists: its definition declares `spawns: [explore]`, so it keeps `spawn_agent` at the depth cap and delegates to exactly that one reviewer kind. A session reaches it through the bundled `/crossreview` skill, which handles detection, the agent and model questions, the reviewer roster and the brief.
 - **`memory`** - the long-term memory steward, listed only in builds with the `memory` tag while `memory.enable` is on (the loader omits it otherwise, so the model never sees a spawn the gate would refuse). Delegating to it recalls and persists the long-term notes: the six `coddy_memory_*` tools over the global and project memory roots (the three read tools in a read-only session), the memory prompt template, the memory model with its fallback chain, and the `AGENTS.md` guides of the memory roots ahead of the task - the spawn call's prompt is the task. Nothing outside the memory roots is in its reach, and it cannot run in a worktree, because the roots belong to the session's workspace. See [Long-term memory](memory.md).
 
@@ -12448,11 +12451,11 @@ Refusals are returned as tool errors that name the knob that applies: an unknown
 
 Everything a child may do is derived from the parent at spawn time and can only shrink.
 
-- **Mode.** A read-only parent (`plan`, `ask`) always produces a child in its own mode. Otherwise the definition's `mode` applies, or the parent's mode when it is empty. The parent mode is the mode the spawning turn was admitted in: a `session/set_mode` that lands while the turn runs changes neither the child's mode nor the parent tool set the child is intersected with.
+- **Mode.** A parent in a restricted mode (`plan`, `ask`) always produces a child in its own mode. Otherwise the definition's `mode` applies, or the parent's mode when it is empty. The parent mode is the mode the spawning turn was admitted in: a `session/set_mode` that lands while the turn runs changes neither the child's mode nor the parent tool set the child is intersected with.
 - **Permission mode never widens.** The child runs with the stricter of the parent's effective mode and the definition's request, on the scale `ask` < `accept_edits` < `bypass`. A definition asking for `bypass` under an `ask` parent gets `ask`; an empty request inherits.
-- **Tool set intersection.** The child's effective set is computed once at spawn: the parent's own callable set (its mode set, and its own effective set when the parent is itself a child), intersected with the child mode's set, intersected with the definition's allowlist, minus the definition's denylist, minus the mandatory exclusions. MCP tool names are part of the set and matched by exact name or `prefix*`, so a child sees an MCP server only when the parent had it and the definition admits it. A mode's set holds the MCP tools the mode offers: a child in plan mode keeps those of the parent's MCP tools its definition admits, a child in ask mode has none ([Operating modes](modes.md#plan)).
+- **Tool set intersection.** The child's effective set is computed once at spawn: the parent's own callable set (its mode set, and its own effective set when the parent is itself a child), intersected with the child mode's set, intersected with the definition's allowlist, minus the definition's denylist, minus the mandatory exclusions. MCP tool names are part of the set and matched by exact name or `prefix*`, so a child sees an MCP server only when the parent had it and the definition admits it. A mode's set holds the MCP tools the mode offers: a child in plan mode keeps those of the parent's MCP tools its definition admits, the same holds for a child in ask mode ([Operating modes](modes.md#plan)).
 - **The model's toolset.** The model the child runs on (the parent's, the definition's `model`, or the one the call names) may name a toolset on its `models[]` row ([Toolsets](../getting-started/configuration.md#toolsets)). It narrows the effective set further while the child runs: its model is offered the intersection, and a call outside it is refused before the permission gate. The parent's own toolset, picked or named by its model, is not part of the intersection above, since it bounds what the parent is shown, not what a child is. A spawn whose model's toolset leaves the child no tool is refused with a message naming the model and the toolset, and a scheduled run is held to the same rule.
-- **Mandatory exclusions.** `question` (a child cannot ask the user; `RequestQuestion` always refuses), `config_set`, `config_changes`, `config_commit`, `config_revert`, `config_rollback` (a child cannot rewrite the agent's own configuration), `plan_exit` (a child cannot leave plan mode on the operator's behalf), `switch_model` (a child runs on the model it was given), `worktree_open` and `worktree_exit` (a child stays in the folder it started in), and `spawn_agent` for a child at the depth limit.
+- **Mandatory exclusions.** `question` (a child cannot ask the user; `RequestQuestion` always refuses), `config_set`, `config_changes`, `config_commit`, `config_revert`, `config_rollback` (a child cannot rewrite the agent's own configuration), `plan_exit` (a child cannot leave plan mode on the operator's behalf), `switch_model` (a child runs on the model it was given), `session_goal` (a child cannot change the parent's goal), `worktree_open` and `worktree_exit` (a child stays in the folder it started in), and `spawn_agent` for a child at the depth limit.
 - **Enforced twice.** The definitions advertised to the child's model are filtered to the set, and every call is checked again before the permission gate runs, MCP calls included: a hallucinated or replayed `run_command` is answered with `tool run_command is not available to this subagent` and never executed.
 - **Depth.** `subagents.max_depth` bounds nesting. The default `1` lets a session spawn children that cannot spawn further; the tool is withheld from a child at the limit and a spawn past it is refused. An explicit `0` forbids spawning everywhere. One bound exception exists: a definition that declares `spawns` keeps `spawn_agent` at the cap and may delegate exactly one level past it, to exactly the names on the list - a `spawns` allowlist restricts the names at every depth, and a child deeper than the cap never gets the tool, so the exception buys exactly one extra generation (the bundled `crossreview` orchestrator is why this exists).
 - **Model.** The child inherits the model the parent session is running with unless the definition's `model` names a configured `models[].model` id; an unknown id keeps the parent's model, and the fallback is noted both in the agent log and in the task's output log.
@@ -12571,7 +12574,7 @@ The web UI can also send text and attachments through the dedicated child route 
 
 `subagent_peers` lists participating children of the same immediate parent in the current process. Each entry gives the session ID, agent name, running status and the task label supplied by the parent. The tool also drains the caller's inbox. `subagent_message` takes `session_id` and `message` and queues up to 8192 bytes of text for a live sibling. The recipient reads it as attributed, untrusted tool output on its next `subagent_peers` poll. Queued does not mean read. The inbox holds up to 20 messages, does not expose history and does not survive the receiving run. Consecutive polls that return the same result count toward the loop guard. A change to the peer list or inbox resets the count.
 
-The root model does not see either tool. A child needs the tools in its effective set, so read-only `explore` reviewers in `crossreview` remain isolated. ACP-backed agents, scheduled and system runs, and surface-restricted turns do not participate. Sending requires the same definition name and role, workspace, mode, configuration snapshot, effective tool access, spawn allowlist, permission mode and stored grants. MCP access must match as well. Model IDs may differ if the effective authority matches.
+The root model does not see either tool. A child needs the tools in its effective set, so `explore` reviewers in `crossreview` remain isolated. ACP-backed agents, scheduled and system runs, and surface-restricted turns do not participate. Sending requires the same definition name and role, workspace, mode, configuration snapshot, effective tool access, spawn allowlist, permission mode and stored grants. MCP access must match as well. Model IDs may differ if the effective authority matches.
 
 
 A spawn creates a child session with an ordinary session id, generated before the pool is involved so the very first task snapshot already carries it; a resumed run reopens the child session of the run it continues ([Resuming a run](#resuming-a-run)). Nothing about the id says the session was delegated - it is the same **`sess_<24 hex>`** a chat gets - and what marks it is where the bundle sits and what its metadata says. The child is a real session bundle **inside the parent's**, at **`<sessions root>/<parent>/subagents/<child>/`**, built the same way `session/new` builds one (skills, rules catalog, persistence), with its title pinned to the task label and its `session.json` carrying `subagentRun: true`, `parentSessionId`, `subagentName`, `subagentTaskId` and `subagentDepth`. A child that spawns a child of its own nests one level deeper. While the child runs it is registered as a live session, so a transcript read is served from the one live state; after it finishes the bundle serves the transcript like any closed session.
@@ -13733,9 +13736,9 @@ A backend package names a WebAssembly file of the same ZIP:
 }
 ```
 
-The manifest is validated before any WASM executes. Tool names use the extension id as a snake_case prefix and cannot contain the MCP separator `__`. A mode id is `<extension-id>/<name>` and uses `agent`, `plan`, `ask` or `empty` as its base. `empty` starts without built-in tools, MCP or subagents; the mode's own `tools` list defines its set. A custom prompt can append to the base prompt or replace the base text of that custom mode. Host identity, project instructions and safety blocks remain mandatory. A disabled custom mode falls back to read-only `ask`.
+The manifest is validated before any WASM executes. Tool names use the extension id as a snake_case prefix and cannot contain the MCP separator `__`. A mode id is `<extension-id>/<name>` and uses `agent`, `plan`, `ask` or `empty` as its base. `empty` starts without built-in tools, MCP or subagents; the mode's own `tools` list defines its set. A custom prompt can append to the base prompt or replace the base text of that custom mode. Host identity, project instructions and safety blocks remain mandatory. A disabled custom mode falls back to `ask`.
 
-A tool listed in a built-in `modes` array adds only itself. In read-only `ask` and `plan`, including a custom mode based on either one, a tool whose declared effect is `write` or `execute` must keep the ordinary permission prompt; the manifest cannot combine such an effect with `requires_permission: false` there. An extension cannot remove or replace a built-in tool, change the permission engine, replace the ReAct loop or override a built-in command. Definitions and the execution-time mode check use the same resolved set. Toolsets and subagent restrictions still narrow it afterwards.
+A tool listed in a built-in `modes` array adds only itself. In `ask` and `plan`, including a custom mode based on either one, a tool whose declared effect is `write` or `execute` must keep the ordinary permission prompt; the manifest cannot combine such an effect with `requires_permission: false` there. An extension cannot remove or replace a built-in tool, change the permission engine, replace the ReAct loop or override a built-in command. Definitions and the execution-time mode check use the same resolved set. Toolsets and subagent restrictions still narrow it afterwards.
 
 The backend answers `tool.call` with JSON containing `content`, optional `is_error`, `display`, `data` and `images`. `content` is the standalone text the model and every surface read. `display` supports UI-specific data, while `data` is opaque JSON for the extension's registered tool renderer. Both survive a reload through the tool-call store. Images use base64 and the ordinary session-asset and multimodal checks. The host applies the usual output limits.
 
@@ -14386,7 +14389,7 @@ one server (`project_trust`, `idle_timeout_seconds`), and a config that still ha
 config.yaml](#moving-from-configyaml)).
 
 Tools from all connected MCP servers are merged into the tool list passed to the LLM during
-the ReAct loop (in **`agent`** and **`plan`** modes).
+the ReAct loop (in **`agent`**, **`plan`** and **`ask`** modes).
 
 ![The life of a configured MCP server: where it is declared, the trust gate for project declarations, the shared server pool, the dial and its retries, and what reaches the model](../assets/diagrams/mcp-servers.png)
 *One running server serves every session that resolves its declaration the same way, and a project declaration starts only once the trust gate admits it.*
@@ -14571,7 +14574,7 @@ never reads as an agent approval or the reverse. A child agent that may use MCP 
 borrow the parent's connections: configured servers are re-resolved for the child's cwd
 **through this trust gate**, exactly as for a new session, and the parent's ACP client-supplied
 servers are redialed ungated, as the original connect was. A child whose tool set cannot contain
-MCP names (the built-in `explore`) never dials anything. See `docs/features/subagents.md`.
+MCP names never dials anything. The built-in `explore` keeps inherited enabled MCP tools. Its role directs read-only use, but this does not block MCP writes. See [Subagents](subagents.md#built-ins).
 
 Hook definition files found inside the workspace (`.coddy/hooks.json`, the Claude Code
 `.claude/settings.json` and `.claude/settings.local.json`) are the third kind of project-local
@@ -14947,7 +14950,7 @@ namespaced tool, the result landing in the final answer) is specified in
 `features/mcp_tool_calls.feature` for both the OpenAI-compatible HTTP surface and the
 ACP session flow.
 
-In Agent mode, [`run_evals_tool`](tool-scripts.md) can call the same offered MCP tools from JavaScript and return a filtered result to the model.
+In all three built-in modes, [`run_evals_tool`](tool-scripts.md) can call the same offered MCP tools from JavaScript and return a filtered result to the model.
 
 Coddy follows `nextCursor` in `tools/list` even when the cursor is an empty string.
 It allows up to 1024 pages and 64 MiB total for the JSON-RPC results across all pages.
@@ -15234,7 +15237,7 @@ Start a request with `/run-evals` to give the model the [bundled skill](skills.m
 {"code":"const text = await tools.call('read', { path: 'README.md' }); return { firstLine: text.split('\\n')[0] };"}
 ```
 
-Call a tool with `await tools.call(name, args)`. Pass the argument object itself, not a JSON string or a wrapper. Built-in `read`, `grep`, `glob` and `print_tree` return strings. For an MCP call, pass the tool's `server__tool` name and use its input schema. Coddy returns MCP `structuredContent` when present. Otherwise it parses the text as JSON, or returns the text as a string if it is not JSON. Scripts do not receive binary attachments. Call the MCP tool directly if you need the attachment. `tools.call` rejects on a call error, so use `try`/`catch` around the `await` to handle it.
+Call a tool with `await tools.call(name, args)`. Pass the argument object itself, not a JSON string or a wrapper. Built-in tools and extension tools return strings. For an MCP call, pass the tool's `server__tool` name and use its input schema. Coddy returns MCP `structuredContent` when present. Otherwise it parses the text as JSON, or returns the text as a string if it is not JSON. Scripts do not receive binary attachments. Call the tool directly if you need the attachment. `tools.call` rejects on a call error, so use `try`/`catch` around the `await` to handle it.
 
 ![Tool script flow from the model through the JavaScript sandbox and back](../assets/diagrams/tool-scripts.png)
 
@@ -15263,11 +15266,15 @@ return await parallelMap(ids, 2, async (id) => {
 
 ## Access and permissions
 
-Coddy offers `run_evals_tool` in Agent mode by default. A [toolset](../getting-started/configuration.md#toolsets) can remove it. There is no separate configuration key or API for tool scripts.
+Coddy offers `run_evals_tool` by default in Agent, Plan and Ask. Scripts can use enabled MCP tools in all three modes. Ask and the built-in [`explore` subagent](subagents.md#built-ins) direct read-only use, but MCP tools can still write. `explore` can batch reads and searches with built-ins and inherited MCP tools, including restricted HTTP lookups through `http_request`. Its scripts cannot make shell or built-in file-write calls. A [toolset](../getting-started/configuration.md#toolsets) can exclude `run_evals_tool`. There is no separate configuration key or API for tool scripts.
 
-The script runs in QuickJS compiled to WebAssembly, with no direct shell, filesystem or network access. The only built-in tools reachable through `tools.call` are `read`, `grep`, `glob` and `print_tree`. The script's `read` accepts regular text files up to 4 MiB. Scripted `grep` and `glob` use the built-in walker rather than ripgrep, so they skip hidden files and do not apply `.gitignore`. Other built-ins, including `run_evals_tool` itself, cannot be called from the script.
+A script can use `tools.call` for any tool available to the agent on this turn except `run_evals_tool` itself. For example, `webfetch` returns the text of a public page and `http_request` returns an HTTP response with status and headers. Neither requires an MCP server. In Plan, Ask and an `explore` run, `http_request` accepts only `GET` and `HEAD` without a body, file uploads or `output_file`.
 
-The script can also call enabled [MCP tools](mcp.md), including tools that write or change external state. [Disable MCP tools](mcp.md#enable--disable-switches) you do not want the agent to call. Coddy applies the same toolset, subagent and turn restrictions to nested calls as it does to direct calls. [Tool hooks](hooks.md) still apply. Hook annotations on nested calls do not enter the script data or the model response. If a nested call would ask the operator for permission, Coddy refuses that call instead of opening a prompt from the script.
+Coddy checks each nested call. If the toolset lists only `run_evals_tool` and `webfetch`, the script cannot call `http_request`, even in `bypass` mode. Mode, subagent and turn restrictions and [MCP switches](mcp.md#enable--disable-switches) still apply. After switching workspaces or reloading configuration, finish the script. Start a new script for subsequent calls.
+
+Coddy runs [tool hooks](hooks.md) and checks permissions on the arguments after any hook rewrite. If a call needs operator approval, `tools.call` rejects without opening a prompt. In that case, call the tool directly. Hook annotations on nested calls do not enter the script data or the model response.
+
+The script runs in QuickJS compiled to WebAssembly, with no direct shell, filesystem or network access. The script's `read` accepts regular text files up to 4 MiB. Scripted `grep` and `glob` use the built-in walker rather than ripgrep, so they skip hidden files and do not apply `.gitignore`.
 
 Stopping the turn cancels the script and its outstanding calls. Neither cancellation nor an error rolls back side effects from calls already dispatched.
 
@@ -15277,7 +15284,7 @@ The source and the final returned JSON each have a 64 KiB limit. For each nested
 
 `parallelMap` accepts an integer concurrency from 1 to 128. Coddy runs at most 32 tool calls at once, allows up to 128 pending calls and caps the script at 10,000 calls total. Await **every** call before returning. Pending calls cause an error. Catch errors inside each callback as in the example. When an outer `catch` runs, other callbacks may still have calls in flight. A turn deadline can stop the script before `timeout_seconds` elapses.
 
-The [runtime tests](../../internal/evalscript/evalscript_test.go) cover script execution. The [agent tests](../../internal/agent/run_evals_test.go) cover tool access. The [end-to-end scenario](../../features/run_evals_tool.feature) checks that the model receives one final observation without nested tool results.
+The [runtime tests](../../internal/evalscript/evalscript_test.go) cover script execution. The [agent tests](../../internal/agent/run_evals_test.go) cover tool access. The [end-to-end scenarios](../../features/run_evals_tool.feature) check that the model receives only the final result for both built-in and MCP calls.
 
 
 # Features / Kimi
@@ -16048,7 +16055,7 @@ DeepSeek cache entries include a SHA-256 fingerprint of the API key, never the k
 
 [Tools](../reference/tools.md) - every built-in tool and its arguments;
 [Configuration](../getting-started/configuration.md) - where `config.yaml` lives and how to check it;
-[Operating modes](modes.md) - `websearch` and `webfetch` are offered in every mode, including the read-only `ask`;
+[Operating modes](modes.md) - `websearch` and `webfetch` are offered in every mode, including `ask`;
 [HTTP requests](http-requests.md) - `http_request`, the agent's curl, and the client `webfetch` is built on.
 
 
@@ -16059,6 +16066,8 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/fe
 # HTTP requests
 
 The `http_request` tool is the agent's curl. The model chooses the method, the query parameters and every header, sends a body of any kind or a workspace file, and reads the answer the way `curl -i` prints it. It is what the agent uses to call an API, to check the dev server it has just started on localhost, and to upload or download a file.
+
+The tool is available in all three [operating modes](modes.md). Agent mode supports the full request options below. Plan, Ask and the built-in [`explore` subagent](subagents.md#built-ins) allow only `GET` and `HEAD`, with no request body, file uploads or `output_file`. These limits apply to direct and scripted calls.
 
 `webfetch` stays the tool for reading an article: it takes one public URL and returns the main text as Markdown. The two share one HTTP client - `webfetch` is `http_request` with a narrower contract, described [below](#webfetch-on-the-same-client).
 
@@ -16213,6 +16222,8 @@ Without `proxy`, a request uses the proxies the environment of the Coddy process
 ## Permissions
 
 `http_request` is gated like `run_command`: whether it asks depends on the session's permission mode, on `tools.http_request.allowlist` and on what was approved earlier in the session.
+
+The same permission rules apply in Agent, Plan and Ask. A call from a [tool script](tool-scripts.md) fails if it would need an approval prompt; call `http_request` directly to request approval.
 
 | Mode | What asks |
 |------|-----------|
@@ -20529,7 +20540,7 @@ On Bash hosts, `run_command` reads the exported environment from a fresh interac
 |---|---|---|---|---|
 | `websearch` | Search several engines at once and merge the results, reporting each engine's outcome | `query`, `page`, `max_results`, `site` | none | agent, plan, ask |
 | `webfetch` | Download a public page and return its main text as Markdown; private networks and localhost are refused, every redirect included | `url`, `timeout_seconds`, `max_chars` | none | agent, plan, ask |
-| `http_request` | Send any HTTP or HTTPS request, like curl, and return the status line, headers and body, or save the body to a file ([HTTP requests](../features/http-requests.md)) | `url`, `method`, `query`, `headers`, one of `body` / `body_base64` / `body_file` / `json` / `form` / `form_data`, `output_file`, `follow_redirects`, `proxy`, `verify_tls`, `timeout_seconds`, `permission_rationale` | http | agent |
+| `http_request` | Send any HTTP or HTTPS request, like curl, and return the status line, headers and body, or save the body to a file ([HTTP requests](../features/http-requests.md)) | `url`, `method`, `query`, `headers`, one of `body` / `body_base64` / `body_file` / `json` / `form` / `form_data`, `output_file`, `follow_redirects`, `proxy`, `verify_tls`, `timeout_seconds`, `permission_rationale` | http | agent (full), plan and ask (`GET`/`HEAD` only, no body, file uploads or `output_file`) |
 
 `websearch` asks the engines named in `tools.websearch.engines` (Brave then Bing by default) and reports each one's outcome next to the results, so an engine that answered a challenge page is named rather than counted as nothing found; a search where every engine was turned away fails instead of returning an empty list. Which engines exist, how the relevance gate discards an unrelated result set, and how to point it at your own SearXNG: [Web search](../features/web-search.md).
 
@@ -20579,7 +20590,7 @@ Plan documents live at `plans/<slug>.plan.md` inside the session bundle ([Operat
 
 | Tool | Purpose | Arguments (short) | Permission | Modes |
 |---|---|---|---|---|
-| `compact_context` | Fold the older history into a summary so the session keeps fitting the model's context window ([Context compaction](../features/compaction.md#the-model-can-ask-for-it)) | `instructions`, `model` (the summariser for this one call, passed only when the user named one: a configured model id, its name without the provider, or a part of one that matches exactly one) | none | agent, plan; not in ask, whose tools stay read-only; hidden when `compaction.enable` is false |
+| `compact_context` | Fold the older history into a summary so the session keeps fitting the model's context window ([Context compaction](../features/compaction.md#the-model-can-ask-for-it)) | `instructions`, `model` (the summariser for this one call, passed only when the user named one: a configured model id, its name without the provider, or a part of one that matches exactly one) | none | agent, plan; not in ask; hidden when `compaction.enable` is false |
 
 ## The session's own filing
 
@@ -20587,7 +20598,7 @@ The title a conversation is listed under and the tags it is grouped by ([Session
 
 | Tool | Purpose | Arguments (short) | Permission | Modes |
 |------|---------|-------------------|------------|-------|
-| `session_describe` | Read the session's title and tags, and change either; called with no arguments it only reports them | `title`, `tags`, `add_tags`, `remove_tags` | none | agent, plan; not in ask, whose tools stay read-only |
+| `session_describe` | Read the session's title and tags, and change either; called with no arguments it only reports them | `title`, `tags`, `add_tags`, `remove_tags` | none | agent, plan; not in ask |
 
 ## Self-configuration
 
@@ -20636,11 +20647,11 @@ With the `memory` tag and `memory.enable` on, the model delegates to the memory 
 
 | Tool | Purpose | Arguments (short) | Permission | Modes |
 |---|---|---|---|---|
-| `run_evals_tool` | Run an async JavaScript function body that calls MCP and selected read-only built-ins and returns one JSON result ([Tool scripts](../features/tool-scripts.md)) | `code`, `timeout_seconds` | none; nested calls still honor hooks and refuse prompts | agent |
+| `run_evals_tool` | Run JavaScript and return one JSON result. The script can call any tool offered this turn except `run_evals_tool` itself ([Tool scripts](../features/tool-scripts.md)) | `code`, `timeout_seconds` | none; toolset restrictions, permissions and hooks apply. Call the tool directly if it needs approval | agent, plan, ask |
 
 ## MCP tools
 
-Every enabled tool of every connected MCP server joins the same function-calling list under the name `server__tool`, with the server's own input schema and a description prefixed with `[server]` (`internal/mcp/client.go`; [MCP servers](../features/mcp.md#tool-namespacing)). Because `__` is the separator, a server name may not contain it. The definitions are appended in agent and plan mode and never in ask mode, where a call to such a name is refused at execution time; in plan mode the name passes that check and the MCP layer decides about the call as in agent mode. A call whose name contains `__` bypasses the registry: the agent routes it to the owning server and applies the `default` output limit to the result. There is no built-in permission prompt for MCP calls; whether a server may start is the workspace trust decision, and the per-server and per-tool disable switches bound what a running server may do ([MCP servers](../features/mcp.md#permission-model)).
+Every enabled tool of every connected MCP server joins the same function-calling list under the name `server__tool`, with the server's own input schema and a description prefixed with `[server]` (`internal/mcp/client.go`; [MCP servers](../features/mcp.md#tool-namespacing)). Because `__` is the separator, a server name may not contain it. The definitions are appended in all three built-in modes; the name passes the mode check and the MCP layer decides about the call. The ask prompt directs read-only use, but MCP writes are not technically prevented. A call whose name contains `__` bypasses the registry: the agent routes it to the owning server and applies the `default` output limit to the result. There is no built-in permission prompt for MCP calls; whether a server may start is the workspace trust decision, and the per-server and per-tool disable switches bound what a running server may do ([MCP servers](../features/mcp.md#permission-model)).
 
 Such a call reads as an action like every built-in one rather than as its registry id: the transcript row and the console box say *calling `browser_navigate` on the MCP server `playwright`* (Russian: *запускаю browser_navigate на MCP-сервере playwright*), and the live status line spends its target on `playwright/browser_navigate`, since the generic verb cannot say what the call does. The `mcp__server__tool` spelling other agents use is read the same way. Beside the label the row names what the call acts on, from its `path`, `url` or `name` argument as for a built-in tool; a server that names its arguments otherwise falls back to the first one that reads as a label - single-line, not a body ([Web UI](../surfaces/web-ui.md#tool-call-card-bundled-spa-current)).
 
@@ -22864,7 +22875,7 @@ A pipeline step that asks the agent one question and reads the answer: a review 
    coddy --dry-run   # the file, then the providers it names
    ```
 
-5. **Run the prompt.** `-p` takes the prompt. `--mode ask` restricts the turn to the read-only tools (`read`, `glob`, `grep`, `print_tree`, `websearch`, `webfetch`, `question`, `load_skill`, `coddy_docs_search`, `coddy_docs_read`: no shell, no file writes, no MCP tools), which is the right shape for a review and means no permission prompt can arise. `--model` picks one of the configured models, `--cwd` the workspace. The answer goes to stdout and everything else to stderr, so redirecting stdout gives a file you can post as a comment.
+5. **Run the prompt.** `-p` takes the prompt. `--mode ask` hides the built-in shell and file writes but still offers enabled MCP tools. For a read-only review, disable any MCP tools that can change data. `--model` picks one of the configured models, `--cwd` the workspace. The answer goes to stdout and everything else to stderr, so redirecting stdout gives a file you can post as a comment.
 
    ```bash
    git diff origin/main...HEAD | coddy -p "Review this change. Read the files it touches for context, report defects with path:line, and end with one line: VERDICT: ok or VERDICT: needs work." --mode ask > review.md
@@ -24551,7 +24562,7 @@ Maintains the state for each conversation session:
 
 The core reasoning engine (**`react.go`**):
 
-1. Loads tool definitions from **`internal/tooling.Registry.AllToolDefinitions`**, applies the session **`ToolSet`** from **`internal/agent/toolsets.go`** (empty set means no filter), then appends MCP tool definitions from connected servers when the mode is **`agent`** or **`plan`** (never in **`ask`** mode). In **`ask`** and **`plan`** mode a call that names a filtered-out tool (for example one replayed from history) is also refused at execution time; **`plan`** lets every MCP tool name (**`server__tool`**) through to **`callMCPTool`**, which applies the connected-server check and the per-tool disable switches.
+1. Loads tool definitions from **`internal/tooling.Registry.AllToolDefinitions`**, applies the session **`ToolSet`** from **`internal/agent/toolsets.go`** (empty set means no filter), then appends MCP tool definitions from connected servers in all three built-in modes. In **`ask`** and **`plan`** mode a call that names a filtered-out tool (for example one replayed from history) is also refused at execution time; both modes let every MCP tool name (**`server__tool`**) through to **`callMCPTool`**, which applies the connected-server check and the per-tool disable switches.
 2. Builds the system prompt from **`internal/prompts.Render`**: embedded defaults or files under **`prompts.dir`** named by **`prompts.agent_prompt`**, **`prompts.plan_prompt`**, and **`prompts.ask_prompt`** (defaults **`agent.md`**, **`plan.md`**, and **`ask.md`**). Template data includes **`CWD`**, optional tools markdown for custom templates (**`{{.Tools}}`**; bundled templates omit this catalog), skills markdown, rules markdown (**`{{.Rules}}`** via **`internal/rules`**), optional **`TodoList`** and **`Memory`**, **`ModelSwitch`** (whether the turn is offered **`switch_model`**; the built-in templates describe the tool only then, so a subagent or a configuration with nothing to switch is not told about it), **`BackgroundWake`** (whether a finished background task can wake the session; where it cannot - a subagent, a scheduled run, `coddy -p` - the templates tell the model to collect results before the turn ends instead of promising a wake), plus **`UTCNow`** (RFC3339 UTC refreshed on every render). Coddy then appends an **`<environment_context>`** block containing **`<os>`**, **`<arch>`**, and the detected **`<shell>`**, even when a custom prompt template is used. Ordinary steps reuse the same system message. A workspace switch or compaction can rebuild it, and templates that reference the clock or checklist are rebuilt at each call; the built-in templates render neither **`UTCNow`** nor **`TodoList`**, and runtime state is sent separately in a **`<turn_context>`** block (**`internal/agent/turn_context.go`**, and *The turn context block* in **`docs/contributing/react-agent.md`**).
 3. Prepends that system message to the session message list and appends the newest user turn.
 4. **Before each LLM call**, builds the runtime context (**`internal/agent/turn_context.go`**). Legacy adapters send it after the history. Responses with dynamic instructions send host guidance in top-level `instructions` and untrusted data in a trailing `user` item only when needed. The [ReAct agent guide](react-agent.md) describes the three parts of the request, their effect on replay, and how custom templates interact with them.
@@ -24609,7 +24620,7 @@ Built-in implementations are grouped in subfolders under **`internal/tools/`**:
   trust check and the child session live in **`internal/agent/subagent.go`**, **`internal/subagents`** and
   **`internal/session`**. See **`docs/features/subagents.md`**.
 
-**Tool exposure** - **`internal/agent/toolsets.go`** defines a **`ToolSet`** name allowlist per mode. An **empty** `ToolSet` means **no filtering** (all tools registered in the session registry, plus MCP definitions). **Plan** mode uses a fixed allowlist on **registry** builtins (**`read`**, **`glob`**, **`grep`**, **`print_tree`**, **`websearch`**, **`webfetch`**, **`run_command`**, **`question`**, **`spawn_agent`**, and the read-only background, config, plan and skill tools listed in that file), then MCP tools from connected servers are appended the same way as in agent mode. **Ask** mode uses a smaller read-only allowlist with no shell, no plan, config or MCP tools and no **`spawn_agent`**. A session that is itself a subagent run is filtered once more to the tool set the runtime computed for it, in agent and plan mode alike.
+**Tool exposure** - **`internal/agent/toolsets.go`** defines a **`ToolSet`** name allowlist per mode. An **empty** `ToolSet` means **no filtering** (all tools registered in the session registry, plus MCP definitions). **Plan** mode uses a fixed allowlist on **registry** builtins (**`read`**, **`glob`**, **`grep`**, **`print_tree`**, **`websearch`**, **`webfetch`**, **`http_request`**, **`run_command`**, **`question`**, **`spawn_agent`**, and the read-only background, config, plan and skill tools listed in that file), then MCP tools from connected servers are appended the same way as in agent mode. **Ask** mode uses a smaller builtin allowlist with no shell, no plan or config tools and no **`spawn_agent`**, plus **`run_evals_tool`** and MCP tools. Both Plan and Ask limit `http_request` to `GET` and `HEAD` without a body, file uploads or `output_file`, subject to normal permissions. A session that is itself a subagent run is filtered once more to the tool set the runtime computed for it, in agent and plan mode alike.
 
 Agents see:
 
@@ -24675,7 +24686,7 @@ Transports (dispatched by `mcp.Connect` over a shared `transport` interface):
 `mcp.Probe` backs the `/coddy/mcp` management API (connect, `tools/list`,
 close); `manage.go` resolves which file owns a server for enable/disable
 persistence. Tools from MCP servers are appended to the LLM tool list in
-**`agent`** and **`plan`** modes (never in **`ask`** mode; see
+**`agent`**, **`plan`** and **`ask`** modes (see
 **`internal/agent/react.go`**), filtered per turn by the disable switches.
 
 ### Skills loader (`internal/skills`)
@@ -24720,15 +24731,15 @@ YAML-based configuration. Resolution uses **`CODDY_HOME`** (default **`~/.coddy`
 
 ### `plan` mode
 - Narrow **registry** tool surface enforced by **`internal/agent.ToolSetForMode("plan")`**
-- **`read`**, **`glob`**, **`grep`**, **`print_tree`**, **`websearch`**, **`webfetch`**, **`run_command`**, **`question`**, **`spawn_agent`** (a child of a plan-mode parent stays in plan mode), the **`plan_*`** document tools and the rest of the allowlist ([Operating modes](../features/modes.md#plan) has the whole list), plus any **MCP** tools from configured servers
+- **`read`**, **`glob`**, **`grep`**, **`print_tree`**, **`websearch`**, **`webfetch`**, **`http_request`**, **`run_command`**, **`question`**, **`spawn_agent`** (a child of a plan-mode parent stays in plan mode), the **`plan_*`** document tools and the rest of the allowlist ([Operating modes](../features/modes.md#plan) has the whole list), plus any **MCP** tools from configured servers
 - No built-in workspace writes or **coddy** todo tools in the advertised set (switch to **agent** for those)
 - Like **ask**, the allowlist is also enforced at execution time (**`toolCallRefusedByMode`**, on the permission-resume path as well): a tool call outside the set, for example one replayed from history, is refused with a notice instead of being executed, and approving a pending call with **allow always** records no grant. MCP tool names pass the check and are left to **`callMCPTool`**
 - Suitable for: design docs, specs, architecture planning, external research, and light shell or MCP inspection without offering full mutating builtins
 
 ### `ask` mode
-- Read-only research surface enforced by **`internal/agent.ToolSetForMode("ask")`**
-- **`read`**, **`keep_result`**, **`glob`**, **`grep`**, **`print_tree`**, **`websearch`**, **`webfetch`**, **`question`**, **`load_skill`**, **`coddy_docs_search`**, **`coddy_docs_read`** — no shell, no plan or todo tools, no config tools, and no MCP tools
-- The allowlist is also enforced at execution time, MCP tool names included: a tool call outside the set (for example replayed from history) is refused with a read-only notice instead of being executed; approving such a pending call with **allow always** records no grant either
+- Research surface enforced by **`internal/agent.ToolSetForMode("ask")`**
+- **`read`**, **`keep_result`**, **`glob`**, **`grep`**, **`print_tree`**, **`websearch`**, **`webfetch`**, **`http_request`**, **`question`**, **`load_skill`**, **`coddy_docs_search`**, **`coddy_docs_read`**, **`run_evals_tool`** and MCP tools - no shell, plan, todo or config tools; the prompt directs read-only use, but MCP writes are not technically prevented
+- The allowlist is also enforced at execution time for built-in tools: a tool call outside the set (for example replayed from history) is refused with a read-only notice instead of being executed; approving such a pending call with **allow always** records no grant either
 - A **`@plans/<slug>.plan.md`** mention or **`runPlanSlug`** metadata never starts a plan run in ask mode (the mention is inlined as reading material, the metadata shortcut is refused), and the memory subagent runs recall-only (no memory writes)
 - Suitable for: questions about the codebase, code review and diagnosis, and web research without any mutation surface
 
@@ -25658,7 +25669,7 @@ ReAct loop (internal/agent/react.go)
     │
     ├── FilterToolDefinitions(..., ToolSetForMode(mode))  ← internal/agent/toolsets.go
     │
-    ├── (agent or plan mode, never ask) append MCP tool definitions
+    ├── (all built-in modes) append MCP tool definitions
     │
     ├── narrow to the session's toolset (its /toolset pick, else models[].toolset)  ← internal/agent/toolsets.go
     │
@@ -25849,7 +25860,7 @@ Mode-specific visibility is **not** configured on the `Tool` struct. Instead, `i
 defines a `ToolSet` allowlist:
 
 - **`agent`** mode uses an **empty** `ToolSet`, which means **no filtering** - every tool in the registry is advertised, and MCP tools are appended.
-- **`plan`** mode filters **registry** builtins to a **fixed allowlist** (`read_file`, `list_dir`, `search_files`, `websearch`, `webfetch`, `run_command`). Other builtins (writes, todo tools, scheduler, memory, etc.) stay registered for execution consistency but are **hidden** from the LLM. **MCP** tool definitions from connected servers are **still appended** after that filter, same wiring as agent mode.
+- **`plan`** mode filters **registry** builtins to a **fixed allowlist** (`read`, `glob`, `grep`, `websearch`, `webfetch`, `run_command`, `run_evals_tool`, among others). Other builtins (writes, todo tools, scheduler, memory, etc.) stay registered for execution consistency but are **hidden** from the LLM. **MCP** tool definitions from connected servers are **still appended** after that filter, same wiring as agent and ask modes.
 
 When you add a new built-in that should be plan-safe, append its name to `planToolNames` in `internal/agent/toolsets.go` and extend tests in `internal/agent/toolsets_test.go`.
 
@@ -25862,6 +25873,8 @@ before execution proceeds.
 Use `RequiresPermission: true` for:
 - Tools that execute external processes or shell commands
 - Tools that delete or irreversibly modify data outside clearly read-only flows
+
+Plan and Ask also offer `http_request`, limited to `GET` and `HEAD` without a body, file uploads or `output_file`. The restriction is checked at execution time in addition to the permission gate.
 
 Network tools may still use `RequiresPermission: false` when the implementation enforces its own guardrails (for example SSRF checks and response size limits on `webfetch`). A network tool whose request the model shapes freely, like `http_request`, sets `RequiresPermission: true` and gets its own branch in the gate (`permission.HTTPRequestAllowedWithSession`), which decides on the destination and on what the request carries.
 
@@ -26624,7 +26637,7 @@ Embedded **`plan.md`** keeps the default **registry** surface read-oriented (no 
 Representative builtins exposed to the LLM (registry allowlist):
 
 - `read`, `keep_result`, `glob`, `grep`, `print_tree`
-- `websearch`, `webfetch`
+- `websearch`, `webfetch`, `http_request` (`GET` and `HEAD` only, no body, file uploads or `output_file`)
 - `run_command` with `background_list`, `background_output`, `background_wait`, `background_stop`
 - `plan_write`, `plan_list`, `plan_read`
 
@@ -26634,7 +26647,7 @@ Plus MCP tools (**`serverName__toolName`**). The allowlist is also enforced at e
 
 ### Ask Mode
 
-Embedded **`ask.md`** describes a read-only assistant: it answers from the repository and the web and never mutates anything. The registry allowlist (**`internal/agent.ToolSetForMode("ask")`**) is **`read`**, **`keep_result`**, **`glob`**, **`grep`**, **`print_tree`**, **`websearch`**, **`webfetch`**, **`question`**, **`load_skill`**, **`coddy_docs_search`** and **`coddy_docs_read`**; there is no shell, no plan, todo or config tool, no **`spawn_agent`**, and **MCP** tools are never appended. As in plan mode the allowlist is also enforced at execution time, so a call replayed from history is refused with a read-only notice; ask refuses MCP tool names there, while plan lets them through to the MCP layer. A plan mention or **`runPlanSlug`** metadata never starts a plan run in ask mode. A subagent child never runs in ask mode unless its parent's turn was already in ask mode, which cannot spawn; a memory child spawned while the session is read-only is built recall-only, with the three read-only tools of its six (**`memory.ToolNames(true)`**, [memory.md](../features/memory.md)).
+Embedded **`ask.md`** directs the assistant to answer from the repository and web without making changes. The registry allowlist (**`internal/agent.ToolSetForMode("ask")`**) includes **`read`**, **`keep_result`**, **`glob`**, **`grep`**, **`print_tree`**, **`websearch`**, **`webfetch`**, **`http_request`**, **`question`**, **`load_skill`**, **`coddy_docs_search`**, **`coddy_docs_read`** and **`run_evals_tool`**. `http_request` follows the same method and argument limits as in Plan. There is no shell, plan, todo or config tool and no **`spawn_agent`**. Enabled tools of connected MCP servers are offered directly and to scripts; MCP writes are not technically prevented. The builtin allowlist is enforced at execution time, while MCP names pass to the MCP layer. A plan mention or **`runPlanSlug`** metadata never starts a plan run in ask mode. A subagent child never runs in ask mode unless its parent's turn was already in ask mode, which cannot spawn; a memory child spawned while the session is read-only is built recall-only, with the three read-only tools of its six (**`memory.ToolNames(true)`**, [memory.md](../features/memory.md)).
 
 ## Built-in Tools Specification
 
