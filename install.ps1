@@ -68,7 +68,13 @@ try {
     Copy-Item -Path $bin -Destination $dest -Force
     Write-Info "installed $dest"
 } finally {
-    Remove-Item -Recurse -Force -Path $tmp -ErrorAction SilentlyContinue
+    # TEMP can use an 8.3 alias for a non-ASCII profile. Windows PowerShell
+    # may throw resolving it in Remove-Item, even with SilentlyContinue.
+    try {
+        [System.IO.Directory]::Delete($tmp, $true)
+    } catch {
+        Write-Info "warning: could not remove ${tmp}: $_"
+    }
 }
 
 # Write the example config as Windows text. The file in the repository ends its lines
@@ -91,7 +97,11 @@ if (-not (Test-Path $config)) {
         Invoke-WebRequest -Uri $exampleUrl -OutFile $exampleFile -UseBasicParsing
         Write-WindowsText $config ([System.IO.File]::ReadAllText($exampleFile))
     } finally {
-        Remove-Item -Force -Path $exampleFile -ErrorAction SilentlyContinue
+        try {
+            [System.IO.File]::Delete($exampleFile)
+        } catch {
+            Write-Info "warning: could not remove ${exampleFile}: $_"
+        }
     }
     Write-Info "created $config from release example"
 } else {

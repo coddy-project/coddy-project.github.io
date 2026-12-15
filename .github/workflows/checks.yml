@@ -9,6 +9,17 @@ permissions:
   contents: read
 
 jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install under a Cyrillic profile in Windows PowerShell 5.1
+        shell: powershell
+        run: .\scripts\test_install.ps1
+      - name: Finish installation even when cleanup fails
+        shell: powershell
+        run: .\scripts\test_install.ps1 -LockDownloads
+
   site:
     runs-on: ubuntu-latest
     steps:
