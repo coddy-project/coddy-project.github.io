@@ -173,8 +173,9 @@ class LinuxPackagesTest(unittest.TestCase):
                         self.assertIn("https://repo.coddy.dev/coddy.asc", steps[0])
                         self.assertIn("sha256sum -c - &&", steps[0])
                         self.assertIn("/etc/apt/keyrings/coddy.asc", steps[0])
-                    else:
-                        self.assertIn("615DC82EB0F9199D2D5F3648AD063F6A44F984FA", text)
+                    label = "Установить Coddy" if path.startswith("ru/") else "Install Coddy"
+                    self.assertEqual(steps[-1].splitlines()[0], f"# {label}")
+                    self.assertEqual(len(steps[-1].splitlines()), 2)
 
 
 class LayoutTest(unittest.TestCase):
