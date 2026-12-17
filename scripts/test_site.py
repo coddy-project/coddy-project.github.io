@@ -168,14 +168,17 @@ class LinuxPackagesTest(unittest.TestCase):
                     for step in steps:
                         self.assertTrue(step.startswith("# "))
                     self.assertIn(f"https://repo.coddy.dev/{config}", steps[-2])
-                    self.assertIn(f"sudo {manager} install coddy", steps[-1])
+                    self.assertNotIn("&&", text)
+                    commands = [f"sudo {manager} install coddy"]
                     if fmt == "deb":
-                        self.assertIn("https://repo.coddy.dev/coddy.asc", steps[0])
-                        self.assertIn("sha256sum -c - &&", steps[0])
-                        self.assertIn("/etc/apt/keyrings/coddy.asc", steps[0])
+                        self.assertEqual(steps[0].splitlines()[1:], [
+                            "curl -fsSLO https://repo.coddy.dev/coddy.asc",
+                            "sudo install -Dm644 coddy.asc /etc/apt/keyrings/coddy.asc",
+                        ])
+                        commands.insert(0, "sudo apt update")
                     label = "Установить Coddy" if path.startswith("ru/") else "Install Coddy"
                     self.assertEqual(steps[-1].splitlines()[0], f"# {label}")
-                    self.assertEqual(len(steps[-1].splitlines()), 2)
+                    self.assertEqual(steps[-1].splitlines()[1:], commands)
 
 
 class LayoutTest(unittest.TestCase):

@@ -14,10 +14,10 @@ Copy	Копировать
 Script	Скрипт
 View install script	Посмотреть скрипт
 Repository and signing key	Репозиторий и ключ подписи
-Download and verify the signing key	Скачайте и проверьте ключ подписи
-Add the APT repository	Подключите репозиторий APT
+Install the signing key	Установить ключ подписи
+Add the APT repository	Подключить репозиторий APT
 Debian, Ubuntu (x86-64, ARM64).	Debian, Ubuntu (x86-64, ARM64).
-Add the DNF repository	Подключите репозиторий DNF
+Add the DNF repository	Подключить репозиторий DNF
 Fedora, RHEL (x86-64, ARM64).	Fedora, RHEL (x86-64, ARM64).
 Linux	Linux
 macOS	macOS
