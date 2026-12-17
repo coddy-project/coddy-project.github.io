@@ -34,7 +34,7 @@
   <link rel="icon" href="/assets/favicon.ico?v=2" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2" />
   <link rel="sitemap" type="application/xml" title="Карта сайта" href="/sitemap.xml" />
-  <link rel="stylesheet" href="/styles.css?v=31" />
+  <link rel="stylesheet" href="/styles.css?v=32" />
   <link rel="stylesheet" href="/assets/flight.css?v=15" />
   <script type="application/ld+json">
   {
@@ -131,27 +131,82 @@
                 <pre><code id="cmd-linux"><span class="cmd"><span class="program">curl</span> <span class="option">-fsSL</span> <span class="value">https://coddy.dev/install.sh</span> | <span class="program">bash</span></span></code></pre>
               </div>
               <div class="install-code method" data-method="linux-deb">
-                <pre><code id="cmd-deb"><span class="cmd"><span class="program">curl</span> <span class="option">-fsSLO</span> <span class="value">https://github.com/coddy-project/coddy-agent/releases/latest/download/coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.deb</span></span>
-<span class="cmd"><span class="program">sudo</span> apt-get install ./coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.deb</span></code></pre>
+                <pre class="repo-setup" tabindex="0"><code id="cmd-deb">(
+  set -eu
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  curl -fsSL https://repo.coddy.dev/coddy.asc -o "$work/coddy.asc"
+
+  # Accept exactly one primary key with the expected fingerprint.
+  keys=$(gpg --no-options --homedir "$work" --batch --with-colons --show-keys "$work/coddy.asc")
+  fingerprint=$(printf '%s\n' "$keys" | awk -F: '
+    $1 == "pub" { count++; primary = 1 }
+    $1 == "fpr" &amp;&amp; primary { value = $10; primary = 0 }
+    END { if (count == 1) print value }
+  ')
+  if [ "$fingerprint" != '615DC82EB0F9199D2D5F3648AD063F6A44F984FA' ]; then
+    printf '%s\n' 'Coddy signing key fingerprint mismatch.' &gt;&amp;2
+    exit 1
+  fi
+
+  sudo install -d -m 0755 /etc/apt/keyrings
+  sudo install -m 0644 "$work/coddy.asc" /etc/apt/keyrings/coddy.asc
+  sudo tee /etc/apt/sources.list.d/coddy.list &gt;/dev/null &lt;&lt;'APT'
+deb [signed-by=/etc/apt/keyrings/coddy.asc] https://repo.coddy.dev/apt stable main
+APT
+
+  sudo apt update
+  sudo apt install coddy
+)</code></pre>
               </div>
               <div class="install-code method" data-method="linux-rpm">
-                <pre><code id="cmd-rpm"><span class="cmd"><span class="program">curl</span> <span class="option">-fsSLO</span> <span class="value">https://github.com/coddy-project/coddy-agent/releases/latest/download/coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.rpm</span></span>
-<span class="cmd"><span class="program">sudo</span> dnf install ./coddy_<span class="pkg-version">X.Y.Z</span>_linux_amd64.rpm</span></code></pre>
+                <pre class="repo-setup" tabindex="0"><code id="cmd-rpm">(
+  set -eu
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  curl -fsSL https://repo.coddy.dev/coddy.asc -o "$work/coddy.asc"
+
+  # Accept exactly one primary key with the expected fingerprint.
+  keys=$(gpg --no-options --homedir "$work" --batch --with-colons --show-keys "$work/coddy.asc")
+  fingerprint=$(printf '%s\n' "$keys" | awk -F: '
+    $1 == "pub" { count++; primary = 1 }
+    $1 == "fpr" &amp;&amp; primary { value = $10; primary = 0 }
+    END { if (count == 1) print value }
+  ')
+  if [ "$fingerprint" != '615DC82EB0F9199D2D5F3648AD063F6A44F984FA' ]; then
+    printf '%s\n' 'Coddy signing key fingerprint mismatch.' &gt;&amp;2
+    exit 1
+  fi
+
+  sudo install -d -m 0755 /etc/pki/rpm-gpg
+  sudo install -m 0644 "$work/coddy.asc" /etc/pki/rpm-gpg/RPM-GPG-KEY-coddy
+  sudo tee /etc/yum.repos.d/coddy.repo &gt;/dev/null &lt;&lt;'RPM'
+[coddy]
+name=Coddy
+baseurl=https://repo.coddy.dev/rpm/$basearch
+enabled=1
+repo_gpgcheck=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-coddy
+RPM
+
+  sudo dnf install coddy
+)</code></pre>
               </div>
             </div>
             <div class="install-bar">
               <a class="install-view method active" data-method="linux-script" href="https://github.com/coddy-project/coddy-project.github.io/blob/main/install.sh" target="_blank" rel="noopener noreferrer">Посмотреть скрипт <span aria-hidden="true">&#8599;</span></a>
-              <a class="install-view method" data-method="linux-deb" href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">Файлы релиза <span aria-hidden="true">&#8599;</span></a>
-              <a class="install-view method" data-method="linux-rpm" href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">Файлы релиза <span aria-hidden="true">&#8599;</span></a>
+              <a class="install-view method" data-method="linux-deb" href="https://repo.coddy.dev/#apt" target="_blank" rel="noopener noreferrer">Репозиторий и ключ подписи <span aria-hidden="true">&#8599;</span></a>
+              <a class="install-view method" data-method="linux-rpm" href="https://repo.coddy.dev/#rpm" target="_blank" rel="noopener noreferrer">Репозиторий и ключ подписи <span aria-hidden="true">&#8599;</span></a>
             </div>
             <p class="install-note method active" data-method="linux-script">
               Кладёт бинарник последнего релиза в PATH, ставит справку man и автодополнение команд и создаёт <code>~/.coddy/config.yaml</code> из примера, если его ещё нет. В Termux на Android тот же скрипт скачивает сборку для Android.
             </p>
             <p class="install-note method" data-method="linux-deb">
-              Замените <code>amd64</code> на <code>arm64</code> для 64-битной ARM или выберите файл в <a href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">последнем релизе</a>. Пакет устанавливает <code>/usr/bin/coddy</code>, <code>man coddy</code>, автодополнение команд и пользовательскую службу systemd для <code>coddy serve install</code>, системную службу и системную учётную запись не создаёт, а <code>coddy update</code> передаёт обновление пакетному менеджеру.
+              Debian, Ubuntu (x86-64, ARM64). APT устанавливает Coddy и проверяет обновления в подписанном репозитории. Выполните команды в Bash. Понадобятся curl, gpg и sudo.
             </p>
             <p class="install-note method" data-method="linux-rpm">
-              В openSUSE тот же файл ставится через <code>zypper</code>. Замените <code>amd64</code> на <code>arm64</code> для 64-битной ARM или выберите файл в <a href="https://github.com/coddy-project/coddy-agent/releases/latest" target="_blank" rel="noopener noreferrer">последнем релизе</a>. Пакет устанавливает <code>/usr/bin/coddy</code>, <code>man coddy</code>, автодополнение команд и пользовательскую службу systemd для <code>coddy serve install</code>, системную службу и системную учётную запись не создаёт, а <code>coddy update</code> передаёт обновление пакетному менеджеру.
+              Fedora, RHEL (x86-64, ARM64). DNF устанавливает Coddy и проверяет обновления в подписанном репозитории. Выполните команды в Bash. Понадобятся curl, gpg и sudo.
             </p>
           </div>
 
