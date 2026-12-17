@@ -157,17 +157,24 @@ class RussianBuildTest(unittest.TestCase):
 class LinuxPackagesTest(unittest.TestCase):
     def test_linux_tabs_use_signed_repositories(self) -> None:
         for path in ("index.html", "ru/index.html"):
-            for fmt, manager, source in (("deb", "apt", "apt stable main"), ("rpm", "dnf", "rpm/$basearch")):
+            page = read(path)
+            for fmt, manager, config, count in (("deb", "apt", "coddy.list", 3), ("rpm", "dnf", "coddy.repo", 2)):
                 with self.subTest(page=path, package=fmt):
-                    block = read(path).split(f'<code id="cmd-{fmt}">', 1)[1].split("</code>", 1)[0]
-                    self.assertIn(f"https://repo.coddy.dev/{source}", block)
-                    self.assertIn("615DC82EB0F9199D2D5F3648AD063F6A44F984FA", block)
-                    self.assertIn(f"sudo {manager} install coddy", block)
+                    self.assertIn(f'data-copy-for="cmd-{fmt}"', page)
+                    block = page.split(f'class="repo-setup" id="cmd-{fmt}">', 1)[1].split('</div>', 1)[0]
+                    text = html.unescape(re.sub(r'<[^>]+>', '', block))
+                    steps = text.split("\n\n")
+                    self.assertEqual(len(steps), count)
+                    for step in steps:
+                        self.assertTrue(step.startswith("# "))
+                    self.assertIn(f"https://repo.coddy.dev/{config}", steps[-2])
+                    self.assertIn(f"sudo {manager} install coddy", steps[-1])
                     if fmt == "deb":
-                        self.assertIn("signed-by=/etc/apt/keyrings/coddy.asc", block)
+                        self.assertIn("https://repo.coddy.dev/coddy.asc", steps[0])
+                        self.assertIn("sha256sum -c - &&", steps[0])
+                        self.assertIn("/etc/apt/keyrings/coddy.asc", steps[0])
                     else:
-                        self.assertIn("\ngpgcheck=1", block)
-                        self.assertIn("\nrepo_gpgcheck=1", block)
+                        self.assertIn("615DC82EB0F9199D2D5F3648AD063F6A44F984FA", text)
 
 
 class LayoutTest(unittest.TestCase):
