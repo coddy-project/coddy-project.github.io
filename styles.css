@@ -396,11 +396,14 @@ html[lang="ru"] .install-code {
   overflow-wrap: anywhere;
 }
 
-.install-code pre.repo-setup {
-  max-height: min(18rem, 42vh);
-  overflow-y: auto;
-  scrollbar-color: var(--muted) transparent;
+.repo-setup {
+  padding: 1rem;
+  font: clamp(.76rem, 2.85cqw, .88rem)/1.52 var(--skill-chip-font);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
+
+.repo-setup .repo-comment { color: var(--dawn); }
 
 pre {
   margin: 0;

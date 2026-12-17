@@ -14,8 +14,13 @@ Copy	Копировать
 Script	Скрипт
 View install script	Посмотреть скрипт
 Repository and signing key	Репозиторий и ключ подписи
-Debian, Ubuntu (x86-64, ARM64). APT installs Coddy and checks for updates from the signed repository. Run these commands in Bash with curl, gpg and sudo.	Debian, Ubuntu (x86-64, ARM64). APT устанавливает Coddy и проверяет обновления в подписанном репозитории. Выполните команды в Bash. Понадобятся curl, gpg и sudo.
-Fedora, RHEL (x86-64, ARM64). DNF installs Coddy and checks for updates from the signed repository. Run these commands in Bash with curl, gpg and sudo.	Fedora, RHEL (x86-64, ARM64). DNF устанавливает Coddy и проверяет обновления в подписанном репозитории. Выполните команды в Bash. Понадобятся curl, gpg и sudo.
+Download and verify the signing key	Скачайте и проверьте ключ подписи
+Add the APT repository	Подключите репозиторий APT
+Update the package list and install Coddy	Обновите список пакетов и установите Coddy
+Debian, Ubuntu (x86-64, ARM64).	Debian, Ubuntu (x86-64, ARM64).
+Add the DNF repository	Подключите репозиторий DNF
+Install Coddy and check the key fingerprint when prompted	Установите Coddy. При импорте ключа сверьте отпечаток
+Fedora, RHEL (x86-64, ARM64).	Fedora, RHEL (x86-64, ARM64).
 Linux	Linux
 macOS	macOS
 Windows	Windows
