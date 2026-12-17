@@ -288,22 +288,22 @@
                 <pre><code id="cmd-linux"><span class="cmd"><span class="program">curl</span> <span class="option">-fsSL</span> <span class="value">https://coddy.dev/install.sh</span> | <span class="program">bash</span></span></code></pre>
               </div>
               <div class="install-code method" data-method="linux-deb">
-                <div class="repo-setup" id="cmd-deb"><span class="repo-comment">&#35; Download and verify the signing key</span>
-<code>curl -fsSLO https://repo.coddy.dev/coddy.asc &amp;&amp;
-echo 'fe484d1a83abc87ef4efbbea6d726da7f7726324a6a04c4b5ffdf4c4d251596b  coddy.asc' | sha256sum -c - &amp;&amp;
-sudo install -Dm644 coddy.asc /etc/apt/keyrings/coddy.asc &amp;&amp;</code>
+                <div class="repo-setup" id="cmd-deb"><span class="repo-comment">&#35; Install the signing key</span>
+<code>curl -fsSLO https://repo.coddy.dev/coddy.asc
+sudo install -Dm644 coddy.asc /etc/apt/keyrings/coddy.asc</code>
 
 <span class="repo-comment">&#35; Add the APT repository</span>
-<code>curl -fsSLO https://repo.coddy.dev/coddy.list &amp;&amp;
-sudo install -m644 coddy.list /etc/apt/sources.list.d/ &amp;&amp;</code>
+<code>curl -fsSLO https://repo.coddy.dev/coddy.list
+sudo install -m644 coddy.list /etc/apt/sources.list.d/</code>
 
 <span class="repo-comment">&#35; Install Coddy</span>
-<code>sudo apt update &amp;&amp; sudo apt install coddy</code></div>
+<code>sudo apt update
+sudo apt install coddy</code></div>
               </div>
               <div class="install-code method" data-method="linux-rpm">
                 <div class="repo-setup" id="cmd-rpm"><span class="repo-comment">&#35; Add the DNF repository</span>
-<code>curl -fsSLO https://repo.coddy.dev/coddy.repo &amp;&amp;
-sudo install -m644 coddy.repo /etc/yum.repos.d/ &amp;&amp;</code>
+<code>curl -fsSLO https://repo.coddy.dev/coddy.repo
+sudo install -m644 coddy.repo /etc/yum.repos.d/</code>
 
 <span class="repo-comment">&#35; Install Coddy</span>
 <code>sudo dnf install coddy</code></div>
