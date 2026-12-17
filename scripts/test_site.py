@@ -154,6 +154,22 @@ class RussianBuildTest(unittest.TestCase):
         self.assertEqual(sorted(build_ru.PRESERVE & set(TRANSLATIONS)), [], "a name is both kept and translated")
 
 
+class LinuxPackagesTest(unittest.TestCase):
+    def test_linux_tabs_use_signed_repositories(self) -> None:
+        for path in ("index.html", "ru/index.html"):
+            for fmt, manager, source in (("deb", "apt", "apt stable main"), ("rpm", "dnf", "rpm/$basearch")):
+                with self.subTest(page=path, package=fmt):
+                    block = read(path).split(f'<code id="cmd-{fmt}">', 1)[1].split("</code>", 1)[0]
+                    self.assertIn(f"https://repo.coddy.dev/{source}", block)
+                    self.assertIn("615DC82EB0F9199D2D5F3648AD063F6A44F984FA", block)
+                    self.assertIn(f"sudo {manager} install coddy", block)
+                    if fmt == "deb":
+                        self.assertIn("signed-by=/etc/apt/keyrings/coddy.asc", block)
+                    else:
+                        self.assertIn("\ngpgcheck=1", block)
+                        self.assertIn("\nrepo_gpgcheck=1", block)
+
+
 class LayoutTest(unittest.TestCase):
     def test_copy_button_does_not_cover_the_command(self) -> None:
         # The Copy button sits over the top right corner of each command block,

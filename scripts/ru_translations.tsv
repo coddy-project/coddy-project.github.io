@@ -13,7 +13,9 @@ GitHub, latest release	Последний релиз на GitHub
 Copy	Копировать
 Script	Скрипт
 View install script	Посмотреть скрипт
-Release assets	Файлы релиза
+Repository and signing key	Репозиторий и ключ подписи
+Debian, Ubuntu (x86-64, ARM64). APT installs Coddy and checks for updates from the signed repository. Run these commands in Bash with curl, gpg and sudo.	Debian, Ubuntu (x86-64, ARM64). APT устанавливает Coddy и проверяет обновления в подписанном репозитории. Выполните команды в Bash. Понадобятся curl, gpg и sudo.
+Fedora, RHEL (x86-64, ARM64). DNF installs Coddy and checks for updates from the signed repository. Run these commands in Bash with curl, gpg and sudo.	Fedora, RHEL (x86-64, ARM64). DNF устанавливает Coddy и проверяет обновления в подписанном репозитории. Выполните команды в Bash. Понадобятся curl, gpg и sudo.
 Linux	Linux
 macOS	macOS
 Windows	Windows
@@ -144,14 +146,6 @@ Windows installer	Установщик для Windows
 Coddy is checking that the app opens after installation.	Coddy проверяет, запускается ли приложение после установки.
 Quick install	Быстрая установка
 from the example when it is missing.	из примера, если его ещё нет.
-Swap	Замените
-for	на
-on 64-bit ARM, or pick a file from the	для 64-битной ARM или выберите файл в
-latest release	последнем релизе
-. The package brings	. Пакет устанавливает
-defers to the package manager.	передаёт обновление пакетному менеджеру.
-openSUSE takes the same file with	В openSUSE тот же файл ставится через
-. Swap	. Замените
 About the tap	О тапе Homebrew
 The cask lives in Coddy's own tap, and every release updates it. It adds	Homebrew-пакет лежит в собственном тапе Coddy, и каждый релиз его обновляет. Он добавляет
 hands over to	передаёт обновление команде
@@ -656,9 +650,7 @@ Docker container per user, isolated volume and network	Docker-контейнер
 blocked command patterns, no per-action approval	блокировка команд по шаблонам, без подтверждения каждого действия
 n/a, nothing loads from a checkout	неприменимо, из репозитория ничего не загружается
 , and the web UI switches to one from its composer. On Linux	, а веб-интерфейс переключается на такой сервер из поля ввода. В Linux
-, no system service and no system account, and	, системную службу и системную учётную запись не создаёт, а
 , resumed from any surface. Editing a sent message rewinds the conversation to it, and	и открываются из любого интерфейса. Правка отправленного сообщения откатывает диалог к нему, а
-, the shell completions and a systemd user unit for	, автодополнение команд и пользовательскую службу systemd для
 . A nested	. Вложенный
 A relay lists and reaches many nodes, mounts their sessions into one list and routes across rings. Nodes that can only dial out, Android phones in Termux among them, join through a reverse tunnel.	Ретранслятор видит множество узлов и связывается с ними, собирает их сессии в один список и маршрутизирует запросы между кольцами. Узлы, у которых есть только исходящий доступ, в том числе телефоны на Android с Termux, подключаются через обратный туннель.
 An optional memory subagent runs in the background on every turn, recalls what the notes on disk hold and saves what you ask it to keep.	Необязательный субагент памяти работает в фоне на каждом ходе, поднимает из заметок на диске нужные сведения и сохраняет то, что вы просите запомнить.

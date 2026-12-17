@@ -396,6 +396,12 @@ html[lang="ru"] .install-code {
   overflow-wrap: anywhere;
 }
 
+.install-code pre.repo-setup {
+  max-height: min(18rem, 42vh);
+  overflow-y: auto;
+  scrollbar-color: var(--muted) transparent;
+}
+
 pre {
   margin: 0;
   padding: 14px 16px;
