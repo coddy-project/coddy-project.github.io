@@ -893,8 +893,8 @@ rules:
 #   dirs: []                      # extra folders after ~/.agents/agents, .agents/agents,
 #                                 # ${CODDY_HOME}/agents and .coddy/agents, which are always read
 #   project_trust: ask            # ask (approve project files once per project) | allow | deny
-#   max_concurrent: 4             # subagent runs in flight across the whole process
-#   max_depth: 1                  # 1 = children cannot spawn further; 0 = nobody spawns
+#   max_concurrent: 10            # subagent runs in flight across the whole process
+#   max_depth: 3                  # nesting depth; 0 = nobody spawns
 #   default_timeout_seconds: 1800 # hard limit when the definition and the call give none
 #   max_turns: 0                  # 0 follows agent.max_turns
 
@@ -7208,7 +7208,7 @@ log; the window and the rest keep running. The configuration on disk is not rewr
 | Close a tab | its `×`, a middle click on it, or `Ctrl`+`W` for the one in front |
 | Switch | click a tab, or `Ctrl`+`1` ... `Ctrl`+`9` |
 | Next, previous | `Ctrl`+`Tab` and `Ctrl`+`Shift`+`Tab`, which wrap at both ends |
-| Reorder | drag a tab to its new place in the row |
+| Reorder | drag a tab past its left or right edge to a new position. A small movement within the tab still counts as a click |
 | Reload the active tab | `Ctrl`+`R` or the reload button in the strip, which reloads that tab and leaves the others alone |
 | Copy the active tab address | the link button next to reload copies the live same-origin HTTP(S) URL, preserving its route but omitting `desktop_workspace`, `desktop_workspace_pending` and userinfo, and answers **Link copied** |
 | Walk a long row | the two arrows after the empty part of the strip, which appear once the tabs are wider than the bar |
@@ -7277,7 +7277,7 @@ For a local desktop session, each streaming `POST /v1/responses` or composer-str
 own WebSocket at `/desktop/stream`, leaving the browser's HTTP connections free for other requests.
 The ordinary web interface and remote environments keep their existing transport.
 
-Opening more tabs does not raise the subagent limit. `subagents.max_concurrent` defaults to 4 child
+Opening more tabs does not raise the subagent limit. `subagents.max_concurrent` defaults to 10 child
 runs across the process; if you intend to run 100 children at once, set it explicitly and size the
 host and provider capacity for that workload. The separate per-session background task limit also
 applies. See [Subagents](../features/subagents.md) for both limits.
@@ -10486,7 +10486,7 @@ A `PreToolUse` hook runs before the permission prompt on every matching call, wh
 
 ## Loop guards and caps
 
-`agent.max_turns` bounds the ReAct steps of one user turn at 165 by default; set it to `0` only to explicitly disable the cap. A turn it stops ends with a notice that names it. `agent.loop_guard` (default `true`) cuts a streamed response that degenerates into repeating the same passage (`loop_stream_repeat_cycles`), stops executing a tool called over and over with identical arguments (`loop_tool_repeat_limit`), nudges the model back on track, and ends the turn with a notice after `loop_nudge_max` nudges. Tool results are capped by line under `tools.output_limits`, with a 64 KiB per-call ceiling so one huge line cannot bypass the cap. A `Stop` hook may send the agent back to work at most `hooks.stop_loop_limit` times per turn (5); background tasks are bounded by `tools.background.max_concurrent` (5) and `default_timeout_seconds` (900); subagents by `subagents.max_concurrent`, `max_depth` and `default_timeout_seconds`.
+`agent.max_turns` bounds the ReAct steps of one user turn at 165 by default; set it to `0` only to explicitly disable the cap. A turn it stops ends with a notice that names it. `agent.loop_guard` (default `true`) cuts a streamed response that degenerates into repeating the same passage (`loop_stream_repeat_cycles`), stops executing a tool called over and over with identical arguments (`loop_tool_repeat_limit`), nudges the model back on track, and ends the turn with a notice after `loop_nudge_max` nudges. Tool results are capped by line under `tools.output_limits`, with a 64 KiB per-call ceiling so one huge line cannot bypass the cap. A `Stop` hook may send the agent back to work at most `hooks.stop_loop_limit` times per turn (5); background tasks are bounded by `tools.background.max_concurrent` (20) and `default_timeout_seconds` (900); subagents by `subagents.max_concurrent`, `max_depth` and `default_timeout_seconds`.
 
 ## Before exposing a server
 
@@ -12615,9 +12615,9 @@ Everything a child may do is derived from the parent at spawn time and can only 
 - **Permission mode never widens.** The child runs with the stricter of the parent's effective mode and the definition's request, on the scale `ask` < `accept_edits` < `bypass`. A definition asking for `bypass` under an `ask` parent gets `ask`; an empty request inherits.
 - **Tool set intersection.** The child's effective set is computed once at spawn: the parent's own callable set (its mode set, and its own effective set when the parent is itself a child), intersected with the child mode's set, intersected with the definition's allowlist, minus the definition's denylist, minus the mandatory exclusions. MCP tool names are part of the set and matched by exact name or `prefix*`, so a child sees an MCP server only when the parent had it and the definition admits it. A mode's set holds the MCP tools the mode offers: a child in plan mode keeps those of the parent's MCP tools its definition admits, the same holds for a child in ask mode ([Operating modes](modes.md#plan)).
 - **The model's toolset.** The model the child runs on (the parent's, the definition's `model`, or the one the call names) may name a toolset on its `models[]` row ([Toolsets](../getting-started/configuration.md#toolsets)). It narrows the effective set further while the child runs: its model is offered the intersection, and a call outside it is refused before the permission gate. The parent's own toolset, picked or named by its model, is not part of the intersection above, since it bounds what the parent is shown, not what a child is. A spawn whose model's toolset leaves the child no tool is refused with a message naming the model and the toolset, and a scheduled run is held to the same rule.
-- **Mandatory exclusions.** `question` (a child cannot ask the user; `RequestQuestion` always refuses), `config_set`, `config_changes`, `config_commit`, `config_revert`, `config_rollback` (a child cannot rewrite the agent's own configuration), `plan_exit` (a child cannot leave plan mode on the operator's behalf), `switch_model` (a child runs on the model it was given), `session_goal` (a child cannot change the parent's goal), `worktree_open` and `worktree_exit` (a child stays in the folder it started in), and `spawn_agent` for a child at the depth limit.
+- **Mandatory exclusions.** `question` (a child cannot ask the user; `RequestQuestion` always refuses), `config_set`, `config_changes`, `config_commit`, `config_revert`, `config_rollback` (a child cannot rewrite the agent's own configuration), `plan_exit` (a child cannot leave plan mode on the operator's behalf), `switch_model` (a child runs on the model it was given), `session_goal` (a child cannot change the parent's goal), `worktree_open` and `worktree_exit` (a child stays in the folder it started in), and `spawn_agent` for a child at the depth limit unless its definition declares a `spawns` allowlist.
 - **Enforced twice.** The definitions advertised to the child's model are filtered to the set, and every call is checked again before the permission gate runs, MCP calls included: a hallucinated or replayed `run_command` is answered with `tool run_command is not available to this subagent` and never executed.
-- **Depth.** `subagents.max_depth` bounds nesting. The default `1` lets a session spawn children that cannot spawn further; the tool is withheld from a child at the limit and a spawn past it is refused. An explicit `0` forbids spawning everywhere. One bound exception exists: a definition that declares `spawns` keeps `spawn_agent` at the cap and may delegate exactly one level past it, to exactly the names on the list - a `spawns` allowlist restricts the names at every depth, and a child deeper than the cap never gets the tool, so the exception buys exactly one extra generation (the bundled `crossreview` orchestrator is why this exists).
+- **Depth.** `subagents.max_depth` defaults to `3`. The root session is at depth 0. A subagent at depth 3 normally has no `spawn_agent` tool. Set `1` for direct children only, or `0` to disable spawning. A built-in or user definition with a `spawns` list can delegate one level past the limit, but only to names on that list. The list restricts delegation at every depth. A child beyond the limit cannot delegate again;
 - **Model.** The child inherits the model the parent session is running with unless the definition's `model` names a configured `models[].model` id; an unknown id keeps the parent's model, and the fallback is noted both in the agent log and in the task's output log.
 - **Turns.** The definition's `max_turns`, else `subagents.max_turns`, else `agent.max_turns`.
 - **MCP.** Servers are dialed for the child only when its effective set can contain MCP names. Configured servers are re-resolved for the child's cwd through the workspace trust gate exactly as for a new session, and the parent's ACP client-supplied servers are redialed from the declarations the parent retained. The child owns and closes its own clients; nothing is borrowed from the parent, so a parent reload or forget cannot cut a child mid-run.
@@ -12672,10 +12672,10 @@ How the operator's own settings combine with this. A parent session in `bypass` 
 
 ## Concurrency and timeouts
 
-Two caps apply to a spawn, and each refusal names its own key:
+Two caps apply to a spawn, and each refusal names its own key. Explicitly configured limits remain in effect when defaults change:
 
-- **`subagents.max_concurrent`** (default 4) is **process-wide**: the number of child LLM loops that may run at once, whatever session started them. It is a resizable semaphore that refuses rather than queues, matching the pool's "refused, not queued" contract; the message tells the model to wait with `background_wait` or `background_list` and try again. Lowering the cap under load never stops a running child; new spawns are refused until the count drops under the new limit. The value is re-read on every spawn, so a config commit applies without a restart.
-- **`tools.background.max_concurrent`** is the pool's **per-session** task limit, and a child's task is registered under the **parent's** session, so subagent runs count against the parent's tasks like its background commands do. A spawn refused because this limit is full names `tools.background.max_concurrent`, so the model can tell the two caps apart.
+- **`subagents.max_concurrent`** (default 10) is **process-wide**: the number of child LLM loops that may run at once, whatever session started them. It is a resizable semaphore that refuses rather than queues, matching the pool's "refused, not queued" contract; the message tells the model to wait with `background_wait` or `background_list` and try again. Lowering the cap under load never stops a running child; new spawns are refused until the count drops under the new limit. The value is re-read on every spawn, so a config commit applies without a restart.
+- **`tools.background.max_concurrent`** is the pool's **per-session** task limit (default 20), and a child's task is registered under the **parent's** session, so subagent runs count against the parent's tasks like its background commands do. A spawn refused because this limit is full names `tools.background.max_concurrent`, so the model can tell the two caps apart.
 
 The hard limit for one run is resolved in this order: the call's `timeout_seconds`, then the definition's `timeout_seconds`, then `expected_seconds × 3` floored at 60 s, then `subagents.default_timeout_seconds` (1800). The result is capped by `tools.background.max_timeout_seconds`, exactly like a background command. Hitting it cancels the child and records the task as `timed_out`, which is a failure, not a success.
 
@@ -12834,8 +12834,8 @@ subagents:
   enable: true
   dirs: []                    # extra folders after the four defaults, e.g. "${CWD}/.claude/agents"
   project_trust: ask          # ask | allow | deny
-  max_concurrent: 4           # child runs in flight across the whole process
-  max_depth: 1                # 1: children cannot spawn; 0: nobody spawns
+  max_concurrent: 10          # child runs in flight across the whole process
+  max_depth: 3                # nesting depth; 0: nobody spawns
   default_timeout_seconds: 1800
   max_turns: 0                # 0 follows agent.max_turns
 ```
@@ -17782,7 +17782,7 @@ See `tools.background` in `docs/reference/config.md`:
 tools:
   background:
     enable: true
-    max_concurrent: 5
+    max_concurrent: 20
     default_timeout_seconds: 900
     max_timeout_seconds: 3600
     output_buffer_bytes: 262144
@@ -19700,7 +19700,7 @@ Filesystem and shell policy for built-in tools.
 | `tools.output_limits.default` | integer or null | 1000 | Applies to any tool not named above, including MCP tools. 0 means unlimited. |
 | `tools.background` | object |  | Commands the agent runs detached in the session task pool instead of blocking a turn. The pool dies with the coddy process; each task's metadata and captured output stay in the session bundle, and a task interrupted by a restart is reported as orphaned. |
 | `tools.background.enable` | boolean or null | true | Offer the background option on run_command and expose the background task tools. |
-| `tools.background.max_concurrent` | integer | 5 | How many background tasks one session may run at once. 0 uses the default. |
+| `tools.background.max_concurrent` | integer | 20 | How many background tasks one session may run at once. 0 uses the default. |
 | `tools.background.default_timeout_seconds` | integer | 900 | Hard limit for a task started without an explicit timeout and without a duration estimate. 0 uses the default. |
 | `tools.background.max_timeout_seconds` | integer | 3600 | Ceiling applied to any requested or estimate-derived timeout. 0 uses the default. |
 | `tools.background.output_buffer_bytes` | integer | 262144 | How much of each task's output stays in memory for the status ticker. The full log is still written to the session bundle. 0 uses the default. |
@@ -19744,8 +19744,8 @@ User-defined child agents the model can delegate to with spawn_agent. Definition
 | `subagents.enable` | boolean or null | true | Register the spawn_agent tool and list the subagent catalog in the system prompt. |
 | `subagents.dirs` | list of strings | [] | Extra definition directories, read after the four default folders and stronger than them. The defaults are always read, lowest priority first: ${HOME}/.agents/agents, the project's .agents/agents, ${CODDY_HOME}/agents, the project's .coddy/agents; then these entries in their order. A definition found in several directories is taken from the last one in this order, and a directory named twice is read at its last place. ${CODDY_HOME} expands when the file is loaded, ${HOME} and ~ to your home folder, ${CWD} and a relative path against the session's workspace. Directories inside the workspace are project scope and follow the trust policy. |
 | `subagents.project_trust` | string, one of `ask`, `allow`, `deny` | ask | Trust policy for definitions found inside the workspace, which travel with the checkout: "ask" loads them but refuses to spawn one until the operator approved that exact file for that workspace (the shield in Settings -> Subagents, coddy agents trust on the machine running coddy, or POST /coddy/subagents/{name}/trust with the session workspace as cwd); "allow" treats them like the operator's own files; "deny" never reads them. |
-| `subagents.max_concurrent` | integer | 4 | How many subagent runs the whole process may have in flight at once, whatever session started them. Starting past the limit is refused, not queued. 0 uses the default. |
-| `subagents.max_depth` | integer or null | 1 | How deep spawning may nest: 1 lets a session spawn subagents that cannot spawn further; 0 forbids spawning everywhere. Omit for the default. |
+| `subagents.max_concurrent` | integer | 10 | How many subagent runs the whole process may have in flight at once, whatever session started them. Starting past the limit is refused, not queued. 0 uses the default. |
+| `subagents.max_depth` | integer or null | 3 | How deep spawning may nest: 1 lets a session spawn subagents that cannot spawn further; 0 forbids spawning everywhere. Omit for the default. |
 | `subagents.default_timeout_seconds` | integer | 1800 | Hard limit for one run whose definition and call give no timeout. Capped by tools.background.max_timeout_seconds. 0 uses the default. |
 | `subagents.max_turns` | integer | 0 | ReAct rounds a child may take. 0 follows agent.max_turns. |
 
@@ -20238,7 +20238,7 @@ Bounds for background execution (`config.ToolBackground`). A backgrounded `run_c
 
 ### `subagents`
 
-Subagents (`config.Subagents`, `internal/config/subagents.go`): child agents the model delegates to with the `spawn_agent` tool. A definition is a markdown file with YAML frontmatter (`name`, `description`, `model`, `reasoning`, `mode`, `tools`, `disallowed_tools`, `permission_mode`, `max_turns`, `timeout_seconds`, `background`, `hidden`) whose body is the child's role. Each run is a background task of the parent session with its own child session and transcript, so `background_list` / `background_output` / `background_wait` / `background_stop`, the Tasks panel and `GET /coddy/sessions/{id}/background-tasks` all see it. `0` on `max_concurrent`, `default_timeout_seconds` and `max_turns` means "use the default"; `max_depth` is the exception, omit it for the default `1`, because an explicit `0` forbids spawning everywhere. See `docs/features/subagents.md`.
+Subagents (`config.Subagents`, `internal/config/subagents.go`): child agents the model delegates to with the `spawn_agent` tool. A definition is a markdown file with YAML frontmatter (`name`, `description`, `model`, `reasoning`, `mode`, `tools`, `disallowed_tools`, `permission_mode`, `max_turns`, `timeout_seconds`, `background`, `hidden`) whose body is the child's role. Each run is a background task of the parent session with its own child session and transcript, so `background_list` / `background_output` / `background_wait` / `background_stop`, the Tasks panel and `GET /coddy/sessions/{id}/background-tasks` all see it. `0` on `max_concurrent`, `default_timeout_seconds` and `max_turns` means "use the default"; `max_depth` is the exception, omit it for the default `3`, because an explicit `0` forbids spawning everywhere. See `docs/features/subagents.md`.
 
 Approvals for project-scope definitions are recorded in `~/.coddy/subagents-trust.json`, keyed by the canonical workspace path (a linked git worktree uses its main checkout's), the definition name and a digest of the file, so editing an approved file asks again. `permission_mode`, `tools` and `disallowed_tools` in a definition can only narrow what the parent could do, in every scope.
 
