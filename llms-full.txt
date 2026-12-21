@@ -1395,7 +1395,7 @@ CI publishes one archive per platform on each SemVer tag **`X.Y.Z`**, plus Linux
 
 The Linux, FreeBSD, Android and macOS archives carry the man page and the bash and zsh completions beside the binary; the packages install the same files where the system expects them - see [Install](install.md#linux-packages-deb-rpm). Every release also publishes **`coddy.rb`**, the Homebrew cask for the two macOS archives of that tag, and commits the same file to the tap [coddy-project/homebrew-coddy-agent](https://github.com/coddy-project/homebrew-coddy-agent), which is where **`brew install coddy-project/coddy-agent/coddy`** and **`brew upgrade`** read it.
 
-Each binary is built with the whole tag set - **`http`**, **`ui`**, **`scheduler`**, **`memory`**, **`cli`**, **`gateway`**, **`swarm`**, **`metrics`**, **`browser`** and **`desktop`** - the same as **`make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"`** and the default Docker image. See [Build from source](../contributing/build.md#release-binaries-ci) for the release pipeline.
+Each binary is built with the whole tag set - **`http`**, **`ui`**, **`scheduler`**, **`memory`**, **`cli`**, **`gateway`**, **`swarm`**, **`metrics`**, **`browser`**, **`desktop`** and **`computeruse`** - the same as **`make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"`** and the default Docker image. See [Build from source](../contributing/build.md#release-binaries-ci) for the release pipeline.
 
 ## Which file is replaced
 
@@ -1711,7 +1711,7 @@ The bot and the web UI then share one session manager, so a Telegram conversatio
 
 Notes:
 
-- The **published GHCR image carries the `gateway` tag** (CI [`docker-build-push.yaml`](../../.github/workflows/docker-build-push.yaml) sets **`BUILD_TAGS=http,scheduler,ui,memory,cli,gateway,swarm,metrics,browser,desktop`**), so **`docker-compose.yml`** with **`CODDY_COMMAND=gateway`** runs on the stock image; no custom **`CODDY_IMAGE`** is needed.
+- The **published GHCR image carries the `gateway` tag** (CI [`docker-build-push.yaml`](../../.github/workflows/docker-build-push.yaml) sets **`BUILD_TAGS=http,scheduler,ui,memory,cli,gateway,swarm,metrics,browser,desktop,computeruse`**), so **`docker-compose.yml`** with **`CODDY_COMMAND=gateway`** runs on the stock image; no custom **`CODDY_IMAGE`** is needed.
 - The bot token is read from **`TELEGRAM_BOT_TOKEN`** (passed through by both compose files) or **`$CODDY_HOME/.env`**; keep it out of git.
 - If your **`gateways.telegram.proxy`** points at a host-local proxy (e.g. **`socks5://127.0.0.1:7890`**), it is unreachable from inside the container - use **`host.docker.internal`** or add **`network_mode: host`** in a **`docker-compose.override.yml`**.
 - Gateway mode uses no inbound port (Telegram long-polling); the mapped **`12345`** is simply unused.
@@ -1804,7 +1804,7 @@ For a local **`Dockerfile`** build, use **`docker-compose.dev.yml`** - see [Dock
 
 ## What the image contains by default
 
-**`Dockerfile`** **`ARG BUILD_TAGS`** defaults to **`http,scheduler,ui,memory,gateway,cli,swarm,metrics,browser,desktop`** (comma-separated, same meaning as **`go build -tags=`**), the same set the release binaries carry.
+**`Dockerfile`** **`ARG BUILD_TAGS`** defaults to **`http,scheduler,ui,memory,gateway,cli,swarm,metrics,browser,desktop,computeruse`** (comma-separated, same meaning as **`go build -tags=`**), the same set the release binaries carry.
 
 - **`http`** - **`coddy serve`** and REST gateway (see **[docs/reference/http-api.md](../reference/http-api.md)**).
 - **`ui`** - embedded SPA on **`/`** (needs **`http`**).
@@ -1815,6 +1815,7 @@ For a local **`Dockerfile`** build, use **`docker-compose.dev.yml`** - see [Dock
 - **`swarm`** - the relay that aggregates nodes (**[docs/operate/swarm.md](../operate/swarm.md)**), under **`swarm.enable`**.
 - **`metrics`** - the Prometheus exporter (**[docs/operate/monitoring.md](../operate/monitoring.md)**), off until **`metrics.enable`** is set. It listens on loopback, which a published container port cannot reach: to scrape it from outside the container, set **`metrics.host`** to **`0.0.0.0`** together with **`metrics.token`**, and publish **`metrics.port`** (12347 by default).
 - **`desktop`** - **`coddy desktop`**, the web interface as a window of this machine (**[docs/surfaces/desktop.md](../surfaces/desktop.md)**). Nothing in the image runs it: a container has no display, and the command would find no browser to open. It is built in so that the binary is the same wherever it came from.
+- **`computeruse`** - native computer-use tools, disabled by default under **`computer_use.enable`**. A container needs access to a supported display session to use them; Linux Wayland support depends on the desktop portal.
 - **`browser`** - the endpoint of the [Coddy for Browser](../features/browser.md) extension on the HTTP server and the `browser` tool, off until **`browser.enable`** is set with a **`browser.token`**. The extension connects to the published HTTP port, the address of the web UI; a browser outside the container's machine needs HTTPS in front of it, since the extension uses plain HTTP only for a server on its own machine.
 
 To build an image **without** memory or the embedded UI, override **`BUILD_TAGS`** (for example **`http,scheduler,ui`** or **`http,scheduler`**) via **`docker compose` `args`** or **`docker build --build-arg`**.
@@ -1952,7 +1953,7 @@ make brew-formula VERSION=1.0.13
 version and the SHA-256 of that tag's source archive and writes **`dist/formula/coddy.rb`**. It
 downloads the archive to hash it, so the version has to be a published tag.
 
-The formula builds what the release binaries carry - **`http ui scheduler memory cli gateway swarm metrics browser desktop`** - so a
+The formula builds what the release binaries carry - **`http ui scheduler memory cli gateway swarm metrics browser desktop computeruse`** - so a
 `brew install` and a release archive are the same feature set. That is why **`node`** is a build
 dependency beside **`go`**: the embedded SPA is generated rather than committed, and **`go:embed`**
 needs those files to exist before the binary that carries them is linked. It runs **`npm ci`**, not
@@ -2322,7 +2323,7 @@ A FreeBSD machine builds Coddy the way any other does, with Go and, for the embe
 
 ```sh
 pkg install -y go node npm gmake git
-gmake build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"
+gmake build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"
 ```
 
 **`gmake`** is GNU make, which the **`Makefile`** needs; FreeBSD's own **`make`** will not read it.
@@ -2424,7 +2425,7 @@ For access from other machines bind wider and require a token: `coddy serve -H 0
 **Fix.** Use a release build - the GitHub Release archives, the `.deb` and `.rpm` packages and the Homebrew cask are built with every tag, and the Docker image ships the API, the web UI, the scheduler, the memory subagent, the console and the gateway - or build it yourself:
 
 ```bash
-make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"
+make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"
 ```
 
 `ui` needs Node.js and npm (the Makefile runs `ui-build` first). `coddy serve --dry-run` reports a surface this binary was not built with without starting anything. Tag reference: [Build from source](../contributing/build.md#build-tags-reference).
@@ -2744,7 +2745,7 @@ A build from source that stops at the first `FROM` with `failed to parse platfor
 
   ```bash
   (cd external/ui && npm install && npm run build:go)
-  make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"
+  make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"
   ```
 
 - **Updates from scripts.** `coddy update -y` installs without asking and does not start Coddy, so it fits a CI step with no console.
@@ -7126,7 +7127,7 @@ coddy desktop
 From a checkout, `make desktop` is `make build` with the shipped tag set:
 
 ```bash
-make desktop        # build/coddy with tags: http ui scheduler memory cli gateway swarm metrics browser desktop
+make desktop        # build/coddy with tags: http ui scheduler memory cli gateway swarm metrics browser desktop computeruse
 ./build/coddy desktop
 ```
 
@@ -9023,6 +9024,36 @@ Files referenced by the configuration outside the service home, such as swarm TL
 ```bash
 coddy serve --daemon      # or -d
 ```
+
+In a script, use `coddy serve --hide-terminal`. It implies `--daemon` and
+`coddy serve restart` keeps the setting. On Windows, Coddy hides its own console
+and starts each worker without a window. On Linux and macOS, the dispatcher
+detaches from the terminal just as it does with `--daemon`. Your shell window
+stays open.
+
+Windows can show a console before the standard binary reads its arguments.
+PowerShell can start that binary already hidden, without a special build.
+
+```powershell
+Start-Process -FilePath coddy.exe -ArgumentList 'serve','--hide-terminal' -WindowStyle Hidden
+```
+
+When a shortcut starts Coddy directly, PowerShell is not involved, so the
+console binary can still flash. For this noninteractive `serve` startup alone,
+run `make windows-gui` from the repository root. Copy the resulting
+`build/windows-gui/coddy.exe`, for example to `C:\Coddy`, and set the shortcut
+target to `"C:\Coddy\coddy.exe" serve --hide-terminal`. Do not use this build as
+a general CLI. Interactive shells can print the next prompt before this build
+finishes, so keep it for the noninteractive `serve` shortcut alone. Check the
+installation with the standard binary first.
+
+```bash
+coddy serve --dry-run
+```
+
+`coddy update` installs release binaries, so it can replace this hand-built GUI
+executable with the standard CLI build. After such an update, run
+`make windows-gui` again and copy the result back.
 
 The command detaches and returns. What it leaves behind is a **dispatcher**: a process
 that runs the subsystems in a **worker** process and starts a new worker whenever that
@@ -15461,6 +15492,75 @@ Call a tool with `await tools.call(name, args)`. Pass the argument object itself
 
 *The script consumes nested tool results and returns one JSON value to the model.*
 
+## Computer use
+
+The optional `computer_use` tool controls the desktop of the machine running Coddy. Use a separate graphical login session on the host. A screenshot can include other windows and notifications. It goes to the model provider and can remain in the session history. Check which window has focus before sending keys, especially after answering a permission prompt.
+
+Desktop control is off by default. To enable it, add this top-level section to `config.yaml`:
+
+```yaml
+computer_use:
+  enable: true
+```
+
+The section also carries optional settings, shown with their defaults:
+
+```yaml
+computer_use:
+  enable: false
+  backend: auto        # auto, xorg, wayland or native (native is Windows and macOS)
+  screenshot:
+    resolution: source    # frame size: source, a preset or custom WIDTHxHEIGHT
+    jpeg_quality: 88      # 1-100, scaled frames only
+    settle_timeout_ms: 450 # 0-5000, the repaint wait after input
+  input:
+    allow_mouse: true
+    allow_keyboard: true  # both off means observation only
+  safety:
+    action_timeout_seconds: 60 # 1-300, the deadline of one desktop call
+  scripts:
+    allow_scripts: true   # false keeps direct computer_use calls only
+    max_actions: 10       # 1-10, the upper bound of a script's max_actions
+    default_actions: 1    # 1 up to max_actions
+```
+
+![Computer use settings and screen access notice](../assets/tool-scripts/computer-use-settings-dark-1280.png)
+
+*Open Computer use in Settings. Builds without the `computeruse` tag hide this section.*
+
+The full build includes the `computeruse` build tag. For a web UI build with desktop control, use `make build TAGS="http ui computeruse"`. Use Agent mode and a model with `multimodal: true`. Include both tools in a restricted toolset. Subagents cannot inherit desktop control.
+
+- Windows uses Win32 on the primary display. Hold Escape to stop the next input. Moving the pointer between actions stops the batch;
+- macOS uses CoreGraphics on the primary display. Grant Screen Recording and Accessibility permissions;
+- Linux Xorg requires a local display with XTEST. Printable ASCII goes in as keystrokes resolved against the primary keyboard layout. Text with other characters, and any typing while a non-primary layout group is active, is inserted through AT-SPI at the caret of the focused editable control in the active window. The insertion needs an accessibility-enabled application, refuses to run while the control holds a text selection and fails with an error rather than typing wrong characters, so Unicode input is not guaranteed;
+- Linux Wayland requires RemoteDesktop, ScreenCast and Screenshot portals and one unscaled monitor at origin `(0,0)`. Coddy requests keyboard, pointer and monitor consent for each script before input. The screenshot portal may ask separately for each capture and may leave a screenshot file. Coddy does not fall back to XWayland. The cursor position is unknown (`-1`); after input Coddy takes one snapshot instead of repeated polling. Printable ASCII goes in as keysyms, and how a keysym is interpreted depends on the compositor and the active layout. Ctrl+A, Ctrl+C and Ctrl+V go in as physical key codes, so toolkits match them even when the active layout does not map the Latin letters. Text with other characters is inserted through AT-SPI, and only after Coddy confirms the keyboard permission of the portal session is still active and finds exactly one active window with a focused editable control. The insertion refuses a text selection and fails with an error rather than typing wrong characters, so Unicode input is not guaranteed. Check the typed result on the frame that follows.
+
+Start with a screenshot through `run_evals_tool`.
+
+```json
+{"computer_use":true,"code":"return await computer.screenshot()"}
+```
+
+JavaScript receives metadata. The model sees the last frame with the script result. Use pixels from the top left of that image. `screenshot.resolution` controls the frame size. The default `source` sends the frame as captured, without resizing and as a lossless PNG, so `screenshot.jpeg_quality` does not apply. A custom WIDTHxHEIGHT value is a bounding box the frame is scaled down to fit, keeping the aspect ratio without upscaling, cropping or changing the OS resolution, so a 4:3 desktop in a "1280x720" box comes out as 960x720; a scaled frame is encoded as JPEG at `screenshot.jpeg_quality`. Each side must be between 240 and 4096 pixels and the area no larger than 4096x2160. In Settings the "Screenshot scaling" field is editable and offers presets, "Native size" among them. Pick one and adjust its numbers or type a custom size; clearing the field restores `source`. If a button is at (420, 260), send a new script.
+
+```json
+{"computer_use":true,"max_actions":2,"code":"await computer.move(420,260); return await computer.click()"}
+```
+
+Set `max_actions` to the number of desktop calls needed. Its default comes from `scripts.default_actions` (1 out of the box) and its upper bound from `scripts.max_actions` (10 out of the box, at most 10). With `scripts.allow_scripts: false` desktop scripting is unavailable and only direct `computer_use` calls remain. Await each call in order. The usual permission modes and hooks apply. A nested hook that requires a prompt blocks the call. A failed action stops further desktop input in that script. Check a fresh screenshot before retrying. An earlier action can already have taken effect.
+
+| JavaScript | Effect |
+| --- | --- |
+| `move(x,y)`, `click(x,y)`, `doubleClick(x,y)`, `rightClick(x,y)` | Use the last frame's coordinates. After `move`, a click on the same object can reuse the point. |
+| `drag(x,y,toX,toY)`, `scroll(x,y,steps)` | Drag with the left button or scroll 1 to 20 steps. Negative values scroll down. |
+| `type(text)`, `press("ctrl+a")` | Type up to 256 characters or press a shortcut. Windows supports Unicode. On Linux, printable ASCII goes in as keystrokes and text with other characters is inserted through AT-SPI where the application allows it, failing with an error rather than typing wrong characters. Check the typed result on the frame. |
+| `waitForChange(ms)` | Compare for a new change over 1-5000 ms, default 1500. Except on Wayland, input already waits for a repaint up to `screenshot.settle_timeout_ms` (450 ms by default). Check `changed` and the picture. |
+| `zoom(x,y,width,height)`, `region(x,y,width,height)` | Zoom captures a crop specified in full-frame pixels. Repeat the same rectangle with `computer.region(...).click(x,y)` to use pixels from that crop. |
+
+On Windows, call `return await computer.windows()` to list visible windows. Select an ID from that list or a unique exact title with `const app = computer.window(id)`. Call `await app.focus()` to request focus, then use `app.screenshot()`, `app.click(x,y)` or `app.type(text)`. A window must be in the foreground. Window coordinates include its frame. `app.controls()` lists up to 200 visible Win32 child controls. Use `app.click({ref})` with a current entry. Custom-drawn controls may appear only in the picture. Window targeting checks focus and pointer location but cannot isolate the desktop or prevent a shortcut from switching apps.
+
+The same operations are available through `tools.call("computer_use", args)`. The wrapper parses the JSON string for you. For direct calls, use `action` with `screenshot`, `move`, `click`, `double_click`, `right_click`, `drag`, `scroll`, `type`, `key`, `wait` or, on native Windows, `windows`, `focus` and `controls`.
+
 ## MCP resources
 
 If you know the URI, call `await tools.readResource(server, uri)`. Pass the name of a connected MCP server that advertises `resources`. Coddy sends `resources/read` over the same authenticated connection. Even for `https:` or `file:` URIs, Coddy asks the server for the data without opening the URI itself.
@@ -17091,14 +17191,14 @@ Use it the way you would ask a person to look: check a screenshot the tests just
 A picture is refused, with the reason, when:
 
 - the session's model does not read images - a model switch in the middle of a turn counts, since the check is made when the file is read; this reason comes before any other, so the model is not told how to make a file smaller that it could not see anyway;
-- the file is larger than 3.75 MB, which base64 encoding turns into the 5 MB one Anthropic request takes per image; the size on disk decides, before the file is loaded;
-- a side is longer than 8000 pixels;
+- the file is larger than 32 MiB, the local image-file limit of `read`; the size on disk decides, before the file is loaded;
+- it is a GIF whose canvas is larger than 16 megapixels, since its first frame is decoded before it is sent;
 - the file ends before its image does - a screenshot still being written, a download cut short: a PNG is followed to its `IEND` chunk, a JPEG to its end-of-image marker, a WebP chunk by chunk to its image data, and a WebP whose header states a size other than what follows it is refused too, as libwebp refuses it;
 - the file is all there but holds no image - a PNG with no image data, a JPEG with no scan - or a chunk of a PNG does not match its checksum;
 - it is an animated WebP, which not every provider takes;
 - the content looks like an image but cannot be decoded.
 
-A picture the history kept although a provider refuses it would fail every later request of the session, which is why these are refused up front. The agent can save a scaled-down copy, or a frame, with a command and read that. A GIF is shown as its first frame, as a PNG: every provider takes that, and the rest of an animation is never decoded. Any other binary file - a PDF, an archive - is refused with its type and size, as before.
+These checks keep broken or undecodable data out of the history and bound what `read` loads or decodes. They are not a provider compatibility filter. A valid file that passes them is kept even when a particular provider cannot take it; [What the model is sent](#what-the-model-is-sent) describes what a request does with it. The agent can save a scaled-down copy, or a frame, with a command and read that. A GIF is shown as its first frame, as a PNG: every provider takes that, and the rest of an animation is never decoded. Any other binary file - a PDF, an archive - is refused with its type and size, as before.
 
 ## Pictures an MCP tool returns
 
@@ -17108,13 +17208,13 @@ An MCP server answers a call with content blocks, and an `image` block carries a
 browser-take_screenshot-1.png (from call call_7)
 ```
 
-Coddy checks it the way `read` checks a file. The content tells the type, whatever `mimeType` the server declared, and the same limits hold: a PNG, JPEG, GIF or WebP, at most 3.75 MB and 8000 pixels a side, and all there. A GIF is shown as its first frame. A picture that fails a check is named in the result with the reason, its data kept as a file the agent can open (to save a smaller copy, say), and the text blocks of the result stay:
+Coddy checks the picture's content the way `read` checks a file. The content tells the type, whatever `mimeType` the server declared: it must be a PNG, JPEG, GIF or WebP, whole to its end and decodable. An animated WebP is refused. A GIF is shown as its first frame, and its canvas may not exceed 16 megapixels. The 32 MiB local-file limit of `read` does not apply, since the bytes have already arrived from the server; the MCP client's own per-call bounds do. A picture that passes these checks is kept even when it is larger than a provider's per-image limit. A picture that fails one is named in the result with the reason, its data kept as a file the agent can open (to save a smaller copy, say), and the text blocks of the result stay:
 
 ```text
-[MCP image 2 omitted: a PNG image of 5.1 MB, more than the 3.8 MB one picture may take; the data is kept as /home/me/.coddy/sessions/sess_4d2c9a1e7b3f5a60/assets/browser-take_screenshot-image-2-5b0e1f3c9a7d2e64.png]
+[MCP image 2 omitted: a GIF image of 5000x4000, more than the 16 megapixels a frame is decoded of; the data is kept as /home/me/.coddy/sessions/sess_4d2c9a1e7b3f5a60/assets/browser-take_screenshot-image-2-5b0e1f3c9a7d2e64.gif]
 ```
 
-One call keeps at most 20 pictures and 20 MB of them, as much as one request carries; the pictures after that are named in the result the same way. A result with no text of its own names the pictures it kept, `[MCP image 1: browser-take_screenshot-1.png]`, so the call's row in the console or an editor says what the call returned. A result the server marks as an error (`isError`) is the call's error: the model reads its text, and its pictures go nowhere, as a failed `read` keeps none. An embedded resource of an image type is a picture like an image block; what comes of the other blocks a result carries is in [MCP](mcp.md#mcp-calls-in-the-transcript).
+One call decodes at most 20 pictures and at most 20 other binary files, with at most 20 MiB of decoded picture and file bytes in all. A block past one of those bounds, or one whose data is not valid base64, is named in the result without being decoded or saved. A result with no text of its own names the pictures it kept, `[MCP image 1: browser-take_screenshot-1.png]`, so the call's row in the console or an editor says what the call returned. A result the server marks as an error (`isError`) is the call's error: the model reads its text, and its pictures go nowhere, as a failed `read` keeps none. An embedded resource of an image type is a picture like an image block; what comes of the other blocks a result carries is in [MCP](mcp.md#mcp-calls-in-the-transcript).
 
 A model without `multimodal` is not refused. The tool returned the picture either way, so Coddy keeps it with the session and the surfaces show it, while the model is told only its name; after a switch to a model that reads images the picture goes out like any other.
 
@@ -17130,7 +17230,11 @@ The picture stays with the result of the call that produced it, a `read` or an M
 
 What goes to the provider is built from that transcript on every request. An OpenAI-compatible tool result cannot hold an image, and nothing may come between the results of one step, so the pictures of a step travel in one user message right after the step's tool results, named in the order they were read. The message is rebuilt the same way each time, so the provider's prompt cache keeps working.
 
-A picture costs context like anything else the model reads, and it goes out with every request after the step that read it. A request carries at most 20 pictures and 20 MB of them, the pictures attached to prompts and the pictures of tool results together: a run of the newest, which grows with every new picture. When a new picture would take it past either limit, the oldest leave together, until at most 10 pictures and 10 MB are left, though never a picture of the message that adds it: the pictures of one step reach the model together, and only a step that alone holds more than a request takes loses its oldest. Then the run grows again. Until the next time, every request begins as the one before it did and only adds at its end, so the provider's prompt cache holds, where letting the pictures go one at a time would change a request at every step. A text file attached to a prompt is no picture and takes no place among them. That keeps a session of many screenshots within what a provider takes (the Anthropic API refuses a request over 32 MB, and wants pictures of at most 2000 pixels a side once a request holds more than 20); a picture left out is named where it was, in the note of its step or in its own prompt. When [result eviction](compaction.md#result-eviction) collapses an old `read`, its picture goes too; the result of an MCP call is not collapsed, and its pictures leave a request only to newer ones. Either way the note tells the model to read the file again or repeat the call if it needs the picture. The context estimate counts every picture a request carries as about 1600 tokens, the same pictures the request is built with, so eviction, [automatic compaction](compaction.md) and the context ring see a session of screenshots for what it costs, and a model without `multimodal` is charged for none.
+A picture costs context like anything else the model reads, and it goes out with every request after the step that read it. A request carries at most 20 pictures and 20 MiB of picture data URLs, the pictures attached to prompts and the pictures of tool results together: a run of the newest, which grows with every new picture. When a new picture would take it past either limit, the oldest leave together, until at most 10 pictures and 10 MiB are left, though never a picture of the message that adds it: the pictures of one step reach the model together, and only a step that alone holds more than a request takes loses its oldest. Then the run grows again. Until the next time, every request begins as the one before it did and only adds at its end, so the provider's prompt cache holds, where letting the pictures go one at a time would change a request at every step. A text file attached to a prompt is no picture and takes no place among them. A picture left out is named where it was, in the note of its step or in its own prompt. When [result eviction](compaction.md#result-eviction) collapses an old `read`, its picture goes too; the result of an MCP call is not collapsed, and its pictures leave a request only to newer ones. Either way the note tells the model to read the file again or repeat the call if it needs the picture. The context estimate counts every picture a request carries as about 1600 tokens, the same pictures the request is built with, so eviction, [automatic compaction](compaction.md) and the context ring see a session of screenshots for what it costs, and a model without `multimodal` is charged for none.
+
+The request-wide window is the provider-neutral bound. A provider configured as `type: anthropic` has a further per-image wire projection: before a streaming or blocking request, Coddy checks every inline image chosen for that request. One larger than 3.75 MiB before base64 encoding, or with either side longer than 8000 pixels, is not sent as an image block. The request carries a text marker in its place instead, for example `[Image "wide.png" not sent to Anthropic: it is 8001x4000 pixels; the limit is 8000 pixels per side. Resize or compress the image and attach it again.]`; for the byte limit the reason is `it exceeds 3.75 MiB before base64 encoding`. An image passed as an HTTPS address is left as that address and is not downloaded for the check.
+
+This substitution is request-only. It does not rewrite the transcript, the tool result or the copy kept with the session, so after a switch to another multimodal provider the original picture can go out again under the request-wide window, subject to that path's own limits. It applies only to a configured Anthropic provider, not to Kimi or to the OpenCode Messages compatibility path. Other providers do not apply this Anthropic-specific substitution; their own API limits still apply, and a request carrying too much image data can fail there.
 
 A session switched to a model without `multimodal` sends no picture at all, prompt attachments included, and the model is told which pictures the steps and the prompts came with; a text file attached to a prompt still goes, written out in the message.
 
@@ -19082,7 +19186,7 @@ Commands that only print a one-line usage (`skills`, `mcp`, `rules`, `agents`, `
 ## Help screens
 
 <!-- docsgen:cli:start -->
-Help screens of a binary built with `-tags=http,ui,scheduler,memory,cli,gateway,swarm,metrics,browser,desktop`, the set the release binaries carry.
+Help screens of a binary built with `-tags=http,ui,scheduler,memory,cli,gateway,swarm,metrics,browser,desktop,computeruse`, the set the release binaries carry.
 
 ### coddy
 
@@ -19114,6 +19218,7 @@ Usage:
         the swarm relay, the cron scheduler)
   coddy serve -d | --daemon (the same, in the background under a dispatcher
         that starts it again if it dies)
+  coddy serve --hide-terminal (start the dispatcher without a terminal window)
   coddy serve --add-extension ZIP (install and enable an extension package before
         the server serves; repeat for several. The named file is the operator's
         approval of that exact package, enabled with no prompt; the same id
@@ -19298,6 +19403,8 @@ Usage of serve (runs every subsystem enabled in config.yaml):
     	check config.yaml and probe what it points at - paths, model servers and their credentials, listen addresses, MCP commands, the Telegram and Pachca tokens - then exit without starting anything; prints only problems and a status line (add --test-config for the full report); exit status 1 when a probe fails
   -gateway
     	run the Telegram bot; overrides gateways.telegram.enable (the Pachca bot follows gateways.pachca.enable)
+  -hide-terminal
+    	start the dispatcher in the background without a terminal window (implies --daemon)
   -home string
     	agent state directory (CODDY_HOME, default ~/.coddy)
   -host string
@@ -19981,6 +20088,28 @@ Coddy for Browser: the extension connects to the HTTP server, lets chats work in
 | `browser.token` | string | "" | The extension key, at least 32 characters, independent of the HTTP API's credentials. With it the HTTP server accepts the extension (/browser/v1/connect), and it also signs the extension's side panel into the web UI, so keep it as secret as the API's token. Write-only. Use an environment reference to keep it out of YAML. |
 | `browser.serve_remote` | boolean | false | Let other Coddy processes drive the browsers connected here: a console or an editor on this machine, a node of the swarm. They call /coddy/browser/v1 with this server's API credential, and the extension asks the person before the first action of each such chat. Needs browser.token. |
 | `browser.remotes` | list of strings | [] | Coddy servers whose browsers the chats of this process may use, besides its own: a name of httpserver.remotes, or a server address such as a node mount of a swarm relay (https://relay:8443/swarm/nodes/home), whose token is found like --remote's. That server needs browser.serve_remote. |
+
+### `computer_use`
+
+Model-driven desktop control. It takes effect only in a binary built with the computeruse tag on a supported platform.
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `computer_use.enable` | boolean | false | Send desktop screenshots to the model provider and let the model control keyboard and mouse input on this host. Enable only when you consent to both. |
+| `computer_use.backend` | string, one of `auto`, `xorg`, `wayland`, `native` | auto | Select a desktop backend. Use auto to detect the desktop, xorg or wayland for Linux, or native for Windows and macOS. |
+| `computer_use.screenshot` | object |  | Screenshot size, encoding and capture delay. |
+| `computer_use.screenshot.resolution` | string | source | Use source to capture at native dimensions as lossless PNG, or enter WIDTHxHEIGHT in ASCII with no leading zeros to capture a scaled JPEG. Each custom dimension must be 240-4096 pixels and the area must not exceed 4096 x 2160 pixels. |
+| `computer_use.screenshot.jpeg_quality` | integer | 88 | JPEG quality when the screenshot resolution is an explicit size. Does not apply to PNG screenshots captured in source mode. |
+| `computer_use.screenshot.settle_timeout_ms` | integer | 450 | Wait this long after a desktop action before taking a screenshot. Set 0 to skip the wait. |
+| `computer_use.input` | object |  | Desktop input the model may control. |
+| `computer_use.input.allow_mouse` | boolean | true | Let the model use the mouse. |
+| `computer_use.input.allow_keyboard` | boolean | true | Let the model use the keyboard. |
+| `computer_use.safety` | object |  | Limits for desktop actions. |
+| `computer_use.safety.action_timeout_seconds` | integer | 60 | Time limit in seconds for a desktop action. |
+| `computer_use.scripts` | object |  | Computer use script execution and action limits. |
+| `computer_use.scripts.allow_scripts` | boolean | true | Let the model run computer use scripts. |
+| `computer_use.scripts.max_actions` | integer | 10 | Maximum number of desktop actions per script. |
+| `computer_use.scripts.default_actions` | integer | 1 | Action budget when a script call leaves it unspecified. Cannot exceed scripts.max_actions. |
 
 ### `dashboard`
 
@@ -20861,7 +20990,7 @@ The browser tool is offered in Agent mode when `browser.enable` is true, in a bi
 
 | Tool | Purpose | Arguments (short) | Permission | Modes |
 |---|---|---|---|---|
-| `read` | Read a file as text with an optional 1-based line range, or list a directory; text in another encoding (UTF-16, a legacy code page) is converted to UTF-8. A PNG, JPEG, GIF or WebP file (told by its content) is shown to a model with `models[].multimodal: true` as a picture, up to 3.75 MB and 8000 pixels a side and only a file whole to its end, a GIF as its first frame, and the web UI and a Telegram chat show it too ([Images](../features/images.md)); any other binary file (a PDF, an archive), and a picture for a model without `multimodal`, is refused with its type and size | `path`, `offset`, `limit`, `recursive`, `show_hidden`, `keep` | none | agent, plan, ask |
+| `read` | Read a file as text with an optional 1-based line range, or list a directory; text in another encoding (UTF-16, a legacy code page) is converted to UTF-8. For a model with `models[].multimodal: true`, a PNG, JPEG, GIF or WebP file (told by its content) is accepted as a picture when it is valid and within the 32 MiB local image-file limit, a GIF as its first frame with a canvas of at most 16 megapixels; the request-wide picture window and provider wire projections decide what is sent, and the web UI and a Telegram chat show the kept copy too ([Images](../features/images.md)). Any other binary file (a PDF, an archive), and a picture for a model without `multimodal`, is refused with its type and size | `path`, `offset`, `limit`, `recursive`, `show_hidden`, `keep` | none | agent, plan, ask |
 | `keep_result` | Mark a page already read or a grep result as useful so result eviction keeps it ([Context compaction](../features/compaction.md#result-eviction)) | `path`, `offset`, `limit`, `pattern` | none | agent, plan, ask |
 | `glob` | Find files by glob pattern, newest first, at most 100 paths | `pattern`, `path` | none | agent, plan, ask |
 | `grep` | Regular-expression search over file contents | `pattern`, `path`, `glob`, `case_sensitive`, `max_results`, `keep` | none | agent, plan, ask |
@@ -21018,7 +21147,8 @@ With the `memory` tag and `memory.enable` on, the model delegates to the memory 
 
 | Tool | Purpose | Arguments (short) | Permission | Modes |
 |---|---|---|---|---|
-| `run_evals_tool` | Run JavaScript and return one JSON result. The script can call any tool offered this turn except `run_evals_tool` itself and read MCP resources through the connected server ([MCP resources](../features/tool-scripts.md#mcp-resources)) | `code`, `timeout_seconds` | none; toolset restrictions, permissions and hooks apply. Call the tool directly if it needs approval | agent, plan, ask |
+| `run_evals_tool` | Run JavaScript and return one JSON result. The script can call any tool offered this turn except `run_evals_tool` itself and read [MCP resources](../features/tool-scripts.md#mcp-resources) | `code`, `timeout_seconds`, `computer_use`, `max_actions` | Desktop scripts request permission for 1-10 calls. Toolsets, permissions and hooks apply | agent, plan, ask |
+| `computer_use` | [Capture a frame, inspect windows or use the mouse and keyboard](../features/tool-scripts.md#computer-use) | `action`, `window`, `region`, `ref`, `x`, `y`, `to_x`, `to_y`, `steps`, `key`, `text`, `timeout_ms` | Requires `computer_use.enable: true`, the `computeruse` build tag, a multimodal model and permission | agent |
 
 ## MCP tools
 
@@ -24548,7 +24678,7 @@ This page is for people: the environment, the build, the test runs, the flow of 
 git clone https://github.com/coddy-project/coddy-agent
 cd coddy-agent
 make hooks      # once per clone: git commit runs the gate in .githooks/pre-commit
-make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"
+make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"
 ./build/coddy -v
 ```
 
@@ -24566,7 +24696,7 @@ On Windows the `Makefile` targets need a Unix-like shell: run them from Git Bash
 | `make build TAGS=http` | the HTTP API and `/docs` for `coddy serve`, no npm step |
 | `make build TAGS=cli` | the interactive console, bare `coddy` on a terminal |
 | `make build TAGS="http ui"` | the API plus the embedded SPA; `ui-build` runs first |
-| `make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"` | the full set (`FULL_TAGS` in the `Makefile`): what the releases, the Docker image and the packages ship |
+| `make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"` | the full set (`FULL_TAGS` in the `Makefile`): what the releases, the Docker image and the packages ship |
 
 A subsystem enabled in `config.yaml` but not compiled into the binary is a startup error naming the tag. The tag reference, `make install`, `make print-version` and the distribution packages (`make deb`, `make rpm`, `make brew`) are in [docs/contributing/build.md](docs/contributing/build.md).
 
@@ -24587,7 +24717,7 @@ What ships is still the embedded copy: a change under `external/ui/src` is compl
 ## Running the tests
 
 - **`go test ./...`** - the untagged tree with its stubs; the quick check while iterating. A single package: `go test ./path/to/pkg -run TestName -count=1`.
-- **`make test`** - the express run, before every push: `make test-agent-rules` (Python hooks plus the OpenCode plugin), `ui-build`, the SPA's vitest suite (`make ui-test`), then one `go test -tags=http,ui,scheduler,memory,cli,gateway,swarm,metrics,browser,desktop ./...` over the whole tree with every optional module compiled in. Minutes, not tens of minutes.
+- **`make test`** - the express run, before every push: `make test-agent-rules` (Python hooks plus the OpenCode plugin), `ui-build`, the SPA's vitest suite (`make ui-test`), then one `go test -tags=http,ui,scheduler,memory,cli,gateway,swarm,metrics,browser,desktop,computeruse ./...` over the whole tree with every optional module compiled in. Minutes, not tens of minutes.
 - **`make test-matrix`** - every tag combination in `TEST_TAG_SETS` (`Makefile`), one after another. This is an optional exhaustive local check; CI runs **`make test`** once with the shipped tag set. When a change moves a build-tag boundary (a `_stub.go`, an `Available` const, a `//go:build` line), run the affected combination by hand with `go test -tags=<set> ./...`; CI checks the shipped set once, and `make lint` checks the untagged build.
 - **`make test-race`** - the tree under the Go race detector, with every optional module but `ui` compiled in. CI runs it on every pull request (job **Race detector**). Run it before the push when a change touches goroutines, locks, channels or a test harness that drives a live loop; `GOFLAGS=-count=3 make test-race` repeats every test for a race that shows up rarely. Every package is clean under it, so a race it reports is fixed rather than skipped.
 - **`make test-cache`** - the prompt-cache group on its own: the `features/prompt_cache_*.feature` specs and every test named `TestPromptCache*`, which check what each request sends the provider - the same system message for the whole session, a history that only grows at its end, every rule at most once and nothing no path brought in. It is part of `make test`; run it when a change touches the system prompt, the rules, the history, the send boundary or the prompt-suggestion side call, whose request must stay the turn's own, and name a new test of the kind `TestPromptCache...` so it joins the group.
@@ -24742,7 +24872,7 @@ The writing rules for both languages, the glossary of Russian terms and the comm
 
 Capture the real surface, never a mockup and never a re-used older image that no longer matches.
 
-- **Web UI**: `make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"`, `coddy serve` on a disposable `CODDY_HOME` at a presentable path, Playwright at 1280x800 in the Dark theme as the default, 390 wide when the page discusses the narrow layout, Light when the page discusses themes. Never capture the provider detail pane: it renders `api_key` values in full. The `examples/` harnesses and the paired UI verification rule ([Cursor](../../.cursor/rules/ui-verification.mdc), [Claude Code](../../.claude/rules/ui-verification.md)) describe the stand.
+- **Web UI**: `make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"`, `coddy serve` on a disposable `CODDY_HOME` at a presentable path, Playwright at 1280x800 in the Dark theme as the default, 390 wide when the page discusses the narrow layout, Light when the page discusses themes. Never capture the provider detail pane: it renders `api_key` values in full. The `examples/` harnesses and the paired UI verification rule ([Cursor](../../.cursor/rules/ui-verification.mdc), [Claude Code](../../.claude/rules/ui-verification.md)) describe the stand.
 - **Console**: a real Konsole window running the actual `coddy` process on an isolated Xvfb display, driven with XTEST (`demo-videos/rig/stage_konsole.sh` in the demo-videos repository), cropped to the used rows. Never substitute a mockup, a generated image, a manually composed terminal, a pyte cell-grid rendering or an HTML recreation. Match the Konsole color scheme to the theme being documented.
 - **Naming and placement**: `docs/assets/<page-or-feature>/<state>-<theme>-<width>.png` when a page needs more than a couple of images, otherwise `docs/assets/<feature>-<state>-<theme>-<width>.png` at the top level. Kebab-case, no issue or pull request numbers, under 1 MB.
 - **On the page**: an image line followed by a one-line caption in italics, placed next to the paragraph that explains what the image shows. One image per view and state; a table with two images side by side when the page compares them.
@@ -25179,7 +25309,7 @@ Build with **`memory`** to link long-term memory (`external/memory`). Enable beh
 The **HTTP gateway**, **embedded SPA**, **scheduler**, **memory**, the **messenger gateway** (**`gateway`** — see [`docs/surfaces/gateway.md`](../surfaces/gateway.md)), and the **interactive console** (**`cli`**, bare **`coddy`** on a terminal — see [`docs/surfaces/console.md`](../surfaces/console.md)) are controlled by Go build tags. For a single binary that matches the default **Docker** image and includes every optional feature:
 
 ```bash
-make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"
+make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"
 ```
 
 Output: **`build/coddy`**.
@@ -25196,20 +25326,20 @@ go build -tags=http,ui,scheduler,memory,cli,gateway,swarm,metrics,browser \
   ./cmd/coddy/
 ```
 
-The [**Dockerfile**](../../Dockerfile) uses the same idea: comma-separated tags via **`BUILD_TAGS`** (default **`http,scheduler,ui,memory,gateway,cli,swarm,metrics`**) and strips debug symbols with **`-ldflags "-s -w ..."`** in addition to the version **`X`** flag.
+The [**Dockerfile**](../../Dockerfile) uses the same idea: comma-separated tags via **`BUILD_TAGS`** (default **`http,scheduler,ui,memory,gateway,cli,swarm,metrics,browser,desktop,computeruse`**) and strips debug symbols with **`-ldflags "-s -w ..."`** in addition to the version **`X`** flag.
 
 ## Install on your PATH
 
 **`make install`** copies **`build/coddy`** onto your **`PATH`**:
 
-- If **`build/coddy`** already exists (for example after **`make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"`**), it is installed as-is without rebuilding.
-- If the binary is missing, **`make install`** runs **`make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"`** first.
+- If **`build/coddy`** already exists (for example after **`make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"`**), it is installed as-is without rebuilding.
+- If the binary is missing, **`make install`** runs **`make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"`** first.
 
 - **root** - **`/usr/local/bin/coddy`**, man page in **`/usr/local/share/man/man1`**
 - **non-root** - **`~/.local/bin/coddy`** (ensure that directory is on **`PATH`**), man page in **`~/.local/share/man/man1`**
 
 ```bash
-make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"
+make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"
 make install
 ```
 
@@ -25228,7 +25358,7 @@ Output: **`dist/coddy_<version>_linux_<arch>.deb`** and **`.rpm`**. Knobs:
 | Variable | Default | What |
 |----------|---------|------|
 | **`PKG_ARCHS`** | host **`GOARCH`** | architectures to package, e.g. **`"amd64 arm64"`** |
-| **`PKG_TAGS`** | **`http ui scheduler memory cli gateway swarm metrics browser desktop`** | build tags for the packaged binary |
+| **`PKG_TAGS`** | **`http ui scheduler memory cli gateway swarm metrics browser desktop computeruse`** | build tags for the packaged binary |
 | **`DIST_DIR`** | **`dist`** | where the packages land |
 
 ```bash
@@ -25452,7 +25582,7 @@ replaces the former `coddy-desktop` package so the package manager transfers own
 ## Android (Termux)
 
 ```bash
-make android TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop desktop"   # build/coddy-android-arm64, -amd64
+make android TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"   # build/coddy-android-arm64, -amd64
 make check-android                                              # go vet with GOOS=android, test files included
 ```
 
@@ -25545,7 +25675,7 @@ go build \
 In **`Makefile`**, **`TAGS`** is **space-separated**:
 
 ```bash
-make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"
+make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"
 ```
 
 **`go build`** expects a **comma-separated** list (no spaces):
@@ -25569,9 +25699,10 @@ Order does not matter for these tags.
 | **`gateway`** | All messenger adapters (superset of **`gateway.telegram`**; includes future Discord, Slack adapters) | [`docs/surfaces/gateway.md`](../surfaces/gateway.md) |
 | **`swarm`** | Stateless relay that aggregates nodes, started by **`coddy serve`** under **`swarm.enable`** | [`docs/operate/swarm.md`](../operate/swarm.md) · [`external/swarm/`](../../external/swarm) |
 | **`metrics`** | Prometheus exporter, started by **`coddy serve`** under **`metrics.enable`** (off by default); serves **`/metrics`** on a port of its own | [`docs/operate/monitoring.md`](../operate/monitoring.md) · [`external/metrics/`](../../external/metrics) |
-| **`desktop`** | The desktop window: the **`coddy desktop`** command, the tab shell the HTTP server mounts at `/desktop/` for the process that opened a window, and the browser backend that opens it. Needs **`http`** and **`ui`** beside it; in **`FULL_TAGS`**, and out of the container image | [`docs/surfaces/desktop.md`](../surfaces/desktop.md) · [`external/desktop/`](../../external/desktop) |
+| **`computeruse`** | Native computer-use tools for Windows, macOS and Linux; disabled until **`computer_use.enable`** is set. Linux Wayland support depends on the desktop portal. Builds without Python or new dependencies. | - |
+| **`desktop`** | The desktop window: the **`coddy desktop`** command, the tab shell the HTTP server mounts at `/desktop/` for the process that opened a window, and the browser backend that opens it. Needs **`http`** and **`ui`** beside it; in **`FULL_TAGS`** and the container image | [`docs/surfaces/desktop.md`](../surfaces/desktop.md) · [`external/desktop/`](../../external/desktop) |
 
-**`make test`** is the express run: the whole tree once with every optional module compiled in (**`http,ui,scheduler,memory,cli,gateway,swarm,metrics,browser,desktop`**). CI runs it once in **`Test suite (all tags)`**. **`make test-matrix`** walks every combination in the **`TEST_TAG_SETS`** list in [`Makefile`](../../Makefile) as an optional exhaustive local check; CI does not run it. The separate **`Surface end-to-end tests`** job starts real binaries, drives the console through a pty (`examples/cli/cli_e2e_startup.py`) and checks the browser surfaces. The **Telegram stand (tgfake)** job runs the Telegram bot against the release binary of [tgfake](tgfake.md) (`examples/gateway/tg_e2e_offline.sh`; the binary it runs is built with `gateway metrics`, and the script scrapes the exporter after the chat). The **Docker image** job builds the runtime image for **`linux/amd64`** and **`linux/arm64`**, the platforms a release pushes, and checks that each variant carries a binary of its own platform (**`make check-image`**, see [Checking the platforms of the image](../getting-started/docker.md#checking-the-platforms-of-the-image)). **`make test-race`** runs the whole tree under the Go race detector with every tag but `ui`; CI runs it on every pull request in the **Race detector** job, and `GOFLAGS=-count=3 make test-race` repeats every test locally for a race that shows up rarely. Two groups can be run on their own: **`make test-cache`** is the prompt-cache group (the `features/prompt_cache_*.feature` specs and the `TestPromptCache*` tests, part of `make test`: what every request sends the provider, held byte for byte across a session), and **`make test-perf`** is the performance group (the benchmarks of the `perf_test.go` files, never part of `make test`: timings of the work a turn repeats and the context a session over this repository's own rules costs, as `system-tokens`, `request-tokens` and `duplicate-rules`).
+**`make test`** is the express run: the whole tree once with every optional module compiled in (**`http,ui,scheduler,memory,cli,gateway,swarm,metrics,browser,desktop,computeruse`**). CI runs it once in **`Test suite (all tags)`**. **`make test-matrix`** walks every combination in the **`TEST_TAG_SETS`** list in [`Makefile`](../../Makefile) as an optional exhaustive local check; CI does not run it. The separate **`Surface end-to-end tests`** job starts real binaries, drives the console through a pty (`examples/cli/cli_e2e_startup.py`) and checks the browser surfaces. The **Telegram stand (tgfake)** job runs the Telegram bot against the release binary of [tgfake](tgfake.md) (`examples/gateway/tg_e2e_offline.sh`; the binary it runs is built with `gateway metrics`, and the script scrapes the exporter after the chat). The **Docker image** job builds the runtime image for **`linux/amd64`** and **`linux/arm64`**, the platforms a release pushes, and checks that each variant carries a binary of its own platform (**`make check-image`**, see [Checking the platforms of the image](../getting-started/docker.md#checking-the-platforms-of-the-image)). **`make test-race`** runs the whole tree under the Go race detector with every tag but `ui`; CI runs it on every pull request in the **Race detector** job, and `GOFLAGS=-count=3 make test-race` repeats every test locally for a race that shows up rarely. Two groups can be run on their own: **`make test-cache`** is the prompt-cache group (the `features/prompt_cache_*.feature` specs and the `TestPromptCache*` tests, part of `make test`: what every request sends the provider, held byte for byte across a session), and **`make test-perf`** is the performance group (the benchmarks of the `perf_test.go` files, never part of `make test`: timings of the work a turn repeats and the context a session over this repository's own rules costs, as `system-tokens`, `request-tokens` and `duplicate-rules`).
 
 On Windows, run Make through Git Bash. The build and install targets use Go's
 executable suffix (`coddy.exe`), including the binary that `make docs` runs.
@@ -25661,7 +25792,7 @@ land in **`dist/security/`**. Runner, gate knobs and triage:
 go install github.com/EvilFreelancer/coddy-agent/cmd/coddy@latest
 ```
 
-That compiles whatever the module default is **without** your local **`TAGS`**. For a known set of features (HTTP, UI, scheduler, memory, console, messenger gateway), clone the repo and use **`make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"`** (or **`go build -tags=...`** as above).
+That compiles whatever the module default is **without** your local **`TAGS`**. For a known set of features (HTTP, UI, scheduler, memory, console, messenger gateway), clone the repo and use **`make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"`** (or **`go build -tags=...`** as above).
 
 
 # Contributing / Integration tests with tgfake
@@ -27596,7 +27727,7 @@ Keep this file under 48 KiB (`make docs-check`). Consult the [repository map](sp
 
 ## Builds
 
-**`coddy serve`** is the only long-running command: it starts every subsystem **`config.yaml`** enables (**`httpserver.enable`**, default true; **`gateways.telegram.enable`**; **`gateways.pachca.enable`**; enabled v2 extension channels such as the loopback Telnet driver; **`swarm.enable`**; **`scheduler.enable`**; **`browser.enable`**; **`metrics.enable`**, auxiliary: it serves beside the others and never keeps the process up on its own) over one session manager. A subsystem enabled but not compiled in is a startup error naming the tag. Run **`make build TAGS=http`** for the HTTP surface only (REST and **`/docs`**, no **npm**). Run **`make build TAGS=cli`** for the interactive console (**bare `coddy`** on a terminal; see **`docs/surfaces/console.md`**). Run **`make build TAGS="http ui"`** to link the embedded SPA (**Makefile** runs **ui-build** before **go build**). The shipped set is **`FULL_TAGS`** (**`make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop"`**), and the image matches it (**`Dockerfile`**, **`ARG BUILD_TAGS`**). Default **`make build`** omits HTTPServer, scheduler, and memory to keep dependency surface lean.
+**`coddy serve`** is the only long-running command: it starts every subsystem **`config.yaml`** enables (**`httpserver.enable`**, default true; **`gateways.telegram.enable`**; **`gateways.pachca.enable`**; enabled v2 extension channels such as the loopback Telnet driver; **`swarm.enable`**; **`scheduler.enable`**; **`browser.enable`**; **`metrics.enable`**, auxiliary: it serves beside the others and never keeps the process up on its own) over one session manager. A subsystem enabled but not compiled in is a startup error naming the tag. Run **`make build TAGS=http`** for the HTTP surface only (REST and **`/docs`**, no **npm**). Run **`make build TAGS=cli`** for the interactive console (**bare `coddy`** on a terminal; see **`docs/surfaces/console.md`**). Run **`make build TAGS="http ui"`** to link the embedded SPA (**Makefile** runs **ui-build** before **go build**). The shipped set is **`FULL_TAGS`** (**`make build TAGS="http ui scheduler memory cli gateway swarm metrics browser desktop computeruse"`**), and the image matches it (**`Dockerfile`**, **`ARG BUILD_TAGS`**). Default **`make build`** omits HTTPServer, scheduler, and memory to keep dependency surface lean.
 
 Primary conversational surface for bundled UI lives at **`POST /v1/responses`** with **`stream:true`**. Prefer it over **`POST /v1/chat/completions`** when shipping Coddy-hosted experiences.
 
