@@ -5741,6 +5741,8 @@ chat whose terminal was opened once does not keep a process for the life of the 
 
 ## Canvas
 
+The slash menu in an existing chat offers `/canvas`. Send it on its own to open the current board in Files. With extra words or attachments, the draft goes to the agent as a message.
+
 A `.canvas` file of the workspace opens in the Files window as a board, in its own
 tab: live frames, each a page of the workspace running in a sandbox, the file's cards,
 groups and edges, and a prompt bar under the board, with the permission and question
@@ -18665,6 +18667,14 @@ The agent writes the page with the file tools, in a folder of its own, and calls
 
 *One page at two sizes: each frame runs the page's own files.*
 
+To return to the current board, send `/canvas` on its own in the chat. The command opens the board without asking the agent or adding a frame. If the chat has no board, you get a notice instead of a new board. Extra words or attachments turn the command into a regular message.
+
+`/canvas` shows the board even if you normally view `.canvas` files as JSON. It leaves your saved preview setting unchanged.
+
+![The slash menu offering the canvas command](../assets/canvas/canvas-session-dark-1280.png)
+
+*Select `/canvas` from the suggestions, then press Enter.*
+
 ## Putting a page on the canvas
 
 A frame is an HTML page of the session's workspace (`.html` or `.htm`, outside dot-named folders, at most 10 MB; data inlined past that belongs in files of its folder), and a file node of the `.canvas` file. It is put there two ways:
@@ -21130,6 +21140,7 @@ The built-in commands on each surface and how skills become commands. A slash co
 | `/queue [list\|drop <n>\|mode <n> <steer\|after_turn>\|clear]` | console | Lists waiting messages, changes one mode, takes one back into the input, or clears the queue. Works against a remote server too. | [Message queue](../features/message-queue.md#in-the-console) |
 | `/usage` | console | Forces a fresh read of the active provider's account usage and prints the breakdown; under `--remote` the server's own key is read. | [Console](../surfaces/console.md#commands-and-keys) |
 | `/tasks` | console | Opens the background tasks of the session in the place of the editor: what runs, what finished, a task's output on **enter**, **s** to stop one. Under `--remote` it lists and stops the processes of the server. | [Background tasks](../features/background-tasks.md#in-the-console) |
+| `/canvas` | web UI | Opens the current board in Files without starting a turn. In an existing chat, type `/canv` to see the suggestion. Extra words or attachments make the draft a regular message. | [Canvas](../features/canvas.md) |
 | `/mcp` | console, web UI, Telegram | Console: opens a server list with connection status, tool count, server and tool switches, and project trust controls under `mcp.project_trust: ask`. Web UI: opens Settings → MCP servers, whatever follows the command. Telegram: lists servers and offers enable/disable buttons for trusted entries only; in a group it needs the mention (`/mcp@botname`). | [MCP](../features/mcp.md#management-api-and-ui) |
 | `/docs [words or page]` | console, web UI | Opens Coddy's built-in documentation, the same screen F1 opens: the contents, a search for the words, or a page (`/docs features/mentions#completion`) opened at its section. A page is named by its address or its exact title; any other words are a search. In the web UI the composer runs it in the browser and nothing reaches the agent. `/help` is the same command in the console. | [Built-in documentation](../features/built-in-docs.md#the-console-help) |
 | `/quit`, `/exit` | console | Exits. | [Console](../surfaces/console.md#commands-and-keys) |
@@ -21156,7 +21167,7 @@ Four boundaries follow from the code:
 | Surface | Source of the list | Notes |
 |---|---|---|
 | Console | A fixed client-side list (`resume`, `new`, `theme`, `hotkeys`, `queue`, `usage`, `tasks`, `mcp`, `goal`, `docs`, `quit`) merged with the rows the server advertises through the ACP `available_commands_update` notification, the settings commands among them (`slashCatalog` in `external/cli/app.go`). | Typing `/` opens the suggestion menu; Enter on a suggestion applies it and submits in one stroke. |
-| Web UI | Two groups in the composer: built-ins from `GET /coddy/commands` plus local `/docs` and `/mcp`, and skills from `GET /coddy/slash-commands`, paged and filtered by `prefix`, scoped to the session workspace through `X-Coddy-Session-ID`. A server built-in row carries its `kind` (`setting` or `action`), the argument `hint`, its `aliases`, and for a settings command the `setting` it changes with its `choices` or fixed `value`. | Both server lists are re-read when the server announces a configuration reload (`event: config_reloaded` on `GET /coddy/events`). Picking `/model`, `/reasoning` or `/permissions` opens that selector; `/agent`, `/plan` or `/ask` switches the mode; `/mcp` opens Settings → MCP servers. Other rows insert the plain `/name` token. Once `/compact` or `/goal` is typed, the composer completes their options and the values: `--model` (`-m`) from the configured models, and `--reasoning` (`-r`) from the levels of the model the draft's `--model` names ([Composer command options](../surfaces/web-ui.md#composer-command-options)). |
+| Web UI | Two groups in the composer: built-ins from `GET /coddy/commands` plus local `/docs`, `/mcp` and `/canvas`, and skills from `GET /coddy/slash-commands`, paged and filtered by `prefix`, scoped to the session workspace through `X-Coddy-Session-ID`. A server built-in row carries its `kind` (`setting` or `action`), the argument `hint`, its `aliases`, and for a settings command the `setting` it changes with its `choices` or fixed `value`. | Both server lists are re-read when the server announces a configuration reload (`event: config_reloaded` on `GET /coddy/events`). Picking `/model`, `/reasoning` or `/permissions` opens that selector; `/agent`, `/plan` or `/ask` switches the mode; `/mcp` opens Settings → MCP servers. Other rows insert the plain `/name` token. Once `/compact` or `/goal` is typed, the composer completes their options and the values: `--model` (`-m`) from the configured models, and `--reasoning` (`-r`) from the levels of the model the draft's `--model` names ([Composer command options](../surfaces/web-ui.md#composer-command-options)). |
 | ACP editors | `available_commands_update` after `session/new` and `session/load`: the settings commands, then the other built-ins, then the skills sorted by name; rows carry `name` (without the slash), `description` and, for a settings command, `/compact`, `/goal` and `/worktree`, `input.hint` with its argument and flags. A skill named like a built-in or one of its aliases is left out. | The same function, `session.BuiltinCommandRows` in `internal/session/commands.go`, feeds the HTTP endpoint and the notification, so the two never disagree: `compact` only while compaction is enabled, `goal`, `export`, `plugin` and `worktree` always. |
 | Telegram | `start`, `help`, `model`, `mcp`, `agent`, `plan`, `ask`, `context`, `goal`, `resume` and `clear`, registered with `setMyCommands` at startup. | They appear in the client's command menu; `/reasoning`, `/think` and `/nothink` work when typed but are not in the menu. |
 | Pachca | `start`, `help`, `clear`, `model`, `context`, `goal` and the settings commands but `/permissions`, recognised when typed (`knownCommand` in `external/gateway/pachca/dispatch.go`). | Pachca has no command menu for a bot of this kind; in a group chat a command needs the bot's mention, like any message there. See [Pachca gateway](../surfaces/pachca.md#commands). |
