@@ -4131,7 +4131,7 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/su
 
 # Coddy embedded UI specification
 
-Choose [Project](../features/workspace-groups.md) to work with multiple folders in a new chat. The session keeps its own snapshot with the resolved folder paths.
+Choose [Project](../features/workspace-groups.md) to work with multiple folders in a new chat. After you edit a project, each of its chats picks up the changes before its next prompt.
 
 This page captures the original UI requirements and the intended end state. It is a functional spec and a design contract, with a screenshot of each surface next to the section that specifies it. The visual tokens and component contracts are in [DESIGN.md](../../DESIGN.md).
 
@@ -11327,7 +11327,7 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/fe
 
 # Multi-folder projects
 
-A project brings several folders into one chat. Choose the primary folder and add the others. Coddy records the paths and settings for that session. Editing or deleting the saved project leaves existing chats unchanged.
+A project brings several folders together. All its chats share the same settings. If you rename the project, old and new chats stay under one heading in History.
 
 ![Project editor with catalog-api and handbook folders](../assets/workspace-groups/workspace-groups-editor-dark-1280.png)
 
@@ -11335,11 +11335,21 @@ The primary folder comes first. Open **Advanced settings** for any folder and se
 
 ![Workspace group from saved definition to session and delegated project](../assets/diagrams/workspace-groups.png)
 
-Coddy resolves the paths when you apply the project. When you delegate a task, Coddy checks trust in the target project and enforces the parent session’s limits.
+Each chat picks up changes before its next prompt. A running task keeps the settings it started with. If a saved folder is missing or its path now points elsewhere, Coddy blocks the request. When you delegate a task, Coddy checks trust in the target project and enforces the parent session’s limits.
 
 ## Save and use a project
 
-In a new chat, select the primary folder, open **Project** and add folders. Hover over a button at the bottom left or focus it to see its action. Choose **Save project** to reuse it in other chats. **Load saved project** opens it in the editor. Choose **Use project** to apply the selection before the first message.
+In a new chat, select the primary folder, open **Project** and add folders. The question mark next to **Project** opens this guide in a new tab without closing the editor. Hover over a button at the bottom left or focus it to see its action.
+
+Choose **Apply** to select a project for this chat. Coddy saves a new project automatically when you send the first message. If the folder already has a saved project, Coddy asks before replacing it. Cancel to keep your message as a draft. To save before sending a message, click the floppy disk (**Save project**).
+
+To edit a project, choose **Load saved project**, make your changes and choose **Save project** or **Apply**. Both update the settings for all chats in the project. **Apply** also selects the project for this chat.
+
+![Project editor on a phone with the storage icons and Apply in one row](../assets/workspace-groups/workspace-groups-editor-dark-390.png)
+
+*On a phone, tap the floppy disk to save the project for later or **Apply** to use it in this chat. To close the editor without applying changes, tap the cross or press Escape.*
+
+![Coddy asks before replacing a saved project](../assets/workspace-groups/workspace-groups-replace-dark-1280.png)
 
 The [example definition](../../examples/workspace/group.json) assumes sibling directories `storefront`, `catalog-api` and `handbook`. Adjust the paths and branch to match your machine. From the repository containing the example, run:
 
@@ -11349,11 +11359,11 @@ coddy workspace show --cwd /projects/commerce/storefront
 coddy acp --cwd /projects/commerce/storefront --workspace-group
 ```
 
-Coddy stores one project per primary folder under `${CODDY_HOME}/workspace-groups`. Linked worktrees share that project. Use `--workspace-group` for new local console or ACP sessions. Reopening a session restores its own settings. The editor still supplies ACP `additionalDirectories` separately. Run `coddy workspace forget --cwd /projects/commerce/storefront` to remove the saved project without deleting project files or changing existing sessions.
+Coddy stores one project per primary folder under `${CODDY_HOME}/workspace-groups`. Linked worktrees share that project. Use `--workspace-group` for new local console or ACP sessions. The editor still supplies ACP `additionalDirectories` separately. Run `coddy workspace forget --cwd /projects/commerce/storefront` to remove the saved project without deleting its files. If you forget a project or replace it with a different one, existing chats keep their last applied settings.
 
-In the API, `group` describes the project’s folders. `GET /coddy/workspace/group?path=<cwd>` reads the saved definition, `PUT` saves a Group JSON body and `DELETE` forgets it. An absent definition returns `{"folders":[]}`. Before the first prompt, `POST /coddy/sessions/{id}/workspace` with `{"group": ...}` applies a group to a root session. Send it separately from path and branch changes. `GET /coddy/workspace/context` may include the group of an existing session. See the [HTTP API](../reference/http-api.md).
+The API calls the set of project folders a `group`. `GET /coddy/workspace/group?path=<cwd>` returns the saved project or `{"folders":[]}` if none exists. On `PUT`, pass the last `revision` as `expectedRevision` to keep the project ID and avoid overwriting a newer edit. `DELETE` forgets the project. Before the first prompt, send `POST /coddy/sessions/{id}/workspace` with `{"group": ...}` for a root session, separately from path and branch changes. `GET /coddy/workspace/context` may include the group of an existing session. See the [HTTP API](../reference/http-api.md).
 
-When History is grouped by project, the heading of a saved project carries **+**. The button starts a chat with the project's current saved settings, selected by ID. **No project** and the heading of a deleted project have no button.
+When you group History by project, you can press **+** next to a project name as soon as the heading appears. Coddy looks up the project by ID and starts a chat with its current saved settings. If the project was deleted, the button disappears once the list loads. The heading stays in place. **No project** has no **+** button.
 
 ![History grouped by project](../assets/workspace-groups/workspace-groups-history-dark-1280.png)
 
@@ -21770,7 +21780,9 @@ To start a chat in a [workspace tab](../features/extensions.md#workspace-tabs), 
 
 For [workspace groups](../features/workspace-groups.md), `GET /coddy/workspace/group?path=<cwd>` returns the saved group or `{"folders":[]}`; `PUT` at the same URL saves a Group body and `DELETE` forgets it. Before the first prompt, `POST /coddy/sessions/{id}/workspace` with `{"group": Group}` applies a group to a root session. Send it separately from path and branch changes. `GET /coddy/workspace/context` can include the group of an existing session.
 
-The optional `projectId` query parameter on `GET /coddy/workspace/group` checks that the saved group has a name and its project identity matches the supplied value. On success, the response is `{"projectId":"...","path":"...","group":{...}}`, with the confirmed ID, the primary workspace path and the saved group. For a linked worktree, `path` is the corresponding folder in the main checkout, including any nested subfolder. A missing group, a mismatch, an explicitly empty value or a repeated `projectId` returns `404`. Without the parameter, the existing response is unchanged.
+Saved groups returned by `GET /coddy/workspace/group` include `id` and `revision`. For an older definition, the server derives these fields without changing the saved file. The optional `projectId` query parameter checks the saved group's ID. On success, the response is `{"projectId":"...","path":"...","group":{...}}`, with the confirmed ID, the primary workspace path and the saved group, including its `id` and `revision`. For a linked worktree, `path` is the corresponding folder in the main checkout, including any nested subfolder. A missing group, a mismatch, an explicitly empty value or a repeated `projectId` returns `404`.
+
+To save a shared definition, include `expectedRevision` on `PUT`. Use `expectedRevision=` to create a project only if none is saved for that path. To edit an existing project, pass the revision from the last read or save for that path. A guarded edit keeps the project ID even on rename. Use `replace=true` with the current revision to replace the saved project with a different ID. A successful guarded save returns the normalized group with its ID and a new revision. If the revision does not match, the server writes nothing and returns `409` with `{"error":{"message":"..."},"current":{"id":"...","name":"...","revision":"..."}}`. If no definition exists, `current` is `null`. A `PUT` without `expectedRevision` keeps the legacy save behavior. Values for `id` and `revision` in the request body are ignored.
 
 `GET /coddy/workspace/groups` lists saved projects as `{"groups":[{"id":"…","name":"…"}]}` without folder paths. In `GET /coddy/sessions`, only chats started with a workspace group have `workspaceGroupId` and `workspaceGroupName`. History matches chats by project ID, not by folder path.
 
@@ -27850,6 +27862,7 @@ Read the relevant SPA contract below before changing layout, styles, interaction
 - Show a fact or action once, in the surface that owns it. Keep accessible names where needed.
 - Use shared tokens and component primitives. Put shared sizes, layers and typography in `_tokens.scss`, palettes in `themes/`, and component styles in their surface partial. Keep `styles.scss` as the cascade entry, with simplified mode last.
 - Use theme tokens for accents and foreground contrast. Do not hardcode the dark palette in shared styles.
+- Modal windows use the theme panel background at every width unless the user explicitly requests another background. Keep the scrim separate.
 - Respect the responsive grid. Check browser geometry in a real browser when jsdom cannot measure it.
 - Update every supported locale when changing user-facing copy. External products are references, not the contract.
 
