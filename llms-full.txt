@@ -1373,6 +1373,45 @@ On Windows, Coddy starts a short-lived helper from the system temporary director
 
 Every download is checked against the `SHA256SUMS` asset the release publishes before anything is unpacked or installed, and that list against its signature, `SHA256SUMS.minisig`, by a public key the binary carries, so whoever can upload release assets cannot upload a matching list too. A release from 1.3.68 on that misses either file, whose signature does not verify or that is signed for another tag is refused. An older release without them is reported and installed anyway, and so is a release of a fork named with `--repo`, which has keys of its own. The signature is minisign's, so `minisign -Vm SHA256SUMS -P <public key>` checks it by hand.
 
+## Release checks and update surfaces
+
+Coddy checks GitHub Releases when the console or a server starts and then once every 24 hours. The result is cached in `$CODDY_HOME/update-release.json` for 24 hours, so several surfaces do not repeat the same request. `coddy update --check` remains the manual shell check.
+
+Automatic checks are on by default. To stop them, for example on an air-gapped host, set this in `config.yaml`.
+
+```yaml
+update:
+  check: false
+```
+
+With `check: false` Coddy makes no automatic release requests. Manual checks and installs you start yourself still work. The cache records release information only. Before installing through an interactive surface, Coddy fetches the latest stable release again and checks that its version matches the one you confirmed. Installation requires a valid signature on the checksum list.
+
+Every surface names the installation route before anything is written: archive replacement, the Windows helper, a system package, Homebrew, a container image, a development build or a manual installation. A route Coddy cannot perform shows the command to run instead. Docker and Kubernetes installations are never updated in place, because a replaced binary inside a container is lost when the container is recreated.
+
+![The shared release check, the install step and the separately confirmed restart](../assets/diagrams/update-flow.png)
+
+*The shared release check, the install step and the separately confirmed restart*
+
+### Console
+
+When a newer release is known, the console hints `update X.Y.Z available, /update`. `/update` shows the current and latest versions, the release notes and the installation route, and asks for confirmation before installing. The console does not exit or restart itself. After a local install, exit and start `coddy` again by hand.
+
+In remote mode `/update` updates the local console. `/update server` updates the attached server, including a node reached through a swarm relay. Confirm installation and restart separately. Before restarting, the console shows how many sessions will pause and how many background tasks will stop. Resume each session by hand.
+
+### Web UI and server
+
+The web UI shows **Update available** in the navigation rail and an update control in **Settings** next to the version. The dialog shows the current and latest versions, the installation route and the release notes. **Update** installs the release with progress. After installation on Unix, the dialog offers **Restart now**, with the same warning about paused sessions and stopped background tasks. After the restart the page reconnects, reads the server version and reports either the new version or why it did not change.
+
+For an archive update on Unix, Coddy keeps the previous server executable. Once you confirm restart, the replacement has 45 seconds to verify its version, read the configuration, check the required modules and bind the configured TCP ports without accepting traffic. If validation fails, Coddy tries to restore the previous executable. The replacement then has another 45 seconds after acquiring the runtime lock to report startup readiness. Only then does Coddy discard the backup. On startup error or timeout, Coddy restores the executable and restarts the previous version once shutdown completes. The guard cannot recover from a forced kill, a failure before acquiring the lock or a later outage of an external service. Use the package manager to roll back a system package.
+
+On Windows, exit Coddy and let the helper finish replacing the file before starting Coddy manually. Registered services follow the rules above.
+
+The update actions have the same rights as the web UI itself. On a server without a password, anyone who can open the web UI can update and restart it; on a server with a password, the signed-in user can. There is no separate administrator role for updates.
+
+The built-in `http_request` tool can read update status but refuses a `POST` to `/coddy/update` or `/coddy/update/restart`, including relay mounts and redirects that preserve the method. This restriction does not cover shell commands or other HTTP clients.
+
+Telegram has its own administrator-only `/update` flow, described with the [Telegram gateway](../surfaces/gateway.md).
+
 ## What gets installed
 
 CI publishes one archive per platform on each SemVer tag **`X.Y.Z`**, plus Linux distribution packages:
@@ -3241,7 +3280,7 @@ Slash commands: the settings commands `/model`, `/reasoning` (`/effort`),
 `/think`, `/nothink`, `/toolset`, `/agent`, `/plan`, `/ask` and `/permissions`, each with
 `--once` or `--count=N` for the next turns only
 ([Session settings](../features/session-settings.md)); client-side `/resume`,
-`/new`, `/login`, `/theme`, `/hotkeys`, `/queue`, `/usage`, `/tasks`, `/mcp`, `/docs`, `/quit` (`/exit`), and a bare `/goal`, which opens
+`/new`, `/login`, `/theme`, `/hotkeys`, `/queue`, `/usage`, `/update`, `/tasks`, `/mcp`, `/docs`, `/quit` (`/exit`), and a bare `/goal`, which opens
 the goal menu; server-driven `/compact`, `/goal <objective>` and its `pause`, `resume` and `clear` forms, `/export`,
 `/plugin`, `/worktree`, and every loaded skill (from the ACP available-commands catalog).
 A bare `/model`, `/reasoning`, `/toolset` or `/permissions` opens its picker; with a value
@@ -3285,6 +3324,14 @@ cooldown or a wallet, and a source with nothing to report prints `quota
 unavailable` rather than inventing numbers. Under `--remote` the
 server's own key is read, so a `key rejected` line there is informational
 (sign in on the server).
+
+`/update` checks for a release even when automatic checks are off, shows `current -> latest`, the installation route and the release notes, and asks for confirmation before installing. It prints download, verification and installation progress, then asks you to exit and start Coddy again; the console never restarts itself. When the installation belongs to a package manager, Homebrew or a container, the command prints the reason and the command to run instead of trying `sudo` or replacing the binary. With `update.check` enabled, the header announces a known release as `update X.Y.Z available, /update`.
+
+![Console update confirmation](../assets/console/update-confirmation-dark-1280.png)
+
+*The console shows the release notes and installation route before confirmation.*
+
+Under `--remote`, `/update` still updates the local console binary. `/update server` checks and updates the attached server through `POST /coddy/update`, then asks separately before `POST /coddy/update/restart`. The restart confirmation warns how many active sessions will be paused and how many background tasks will end; every session must be continued by hand. A server reached through a swarm relay mount uses the same command and routes. The header shows `server update X.Y.Z available, /update server` when the attached server knows a newer release.
 
 `/mcp` opens a server list with scope, status and tool count, and `off` beside
 a switched-off server whose status is a trust verdict. Enter opens a server's
@@ -4943,9 +4990,27 @@ Click a card to open the chat or right-click for actions. Hold Ctrl (Cmd on a Ma
 - The list **re-reads after every delete**; nothing is reloaded. If the conversation on screen behind the panel was one of the deleted ones, the chat resets to a new one and Settings stays open on this tab.
 - The table is the one horizontally scrollable element of the tab, so a narrow shell scrolls the columns instead of the page.
 
+## Updating Coddy
+
+In the web UI or desktop app, open **Update available** from the navigation rail. On a phone it is under **More**. On a server with a **System** tab, **Settings → System** also puts the update control next to the version. Open **Coddy updates** there to use **Check for updates** when automatic checks are off.
+
+![Update available in the navigation rail](../assets/web-ui/update-rail-dark-1280.png)
+
+*The arrow in the navigation rail opens the update dialog.*
+
+The dialog shows the running version, the new release, its notes and the installation method. If Coddy cannot install the release in place, the dialog explains why and shows a command when one is available. The command is for you to run on the server. On a server without a password, anyone who can open the web UI can update it. When sign-in is configured, you must sign in first.
+
+![The Coddy update dialog showing the versions, installation method and release notes](../assets/web-ui/update-dialog-dark-1280.png)
+
+*Check the release notes and installation method before installing.*
+
+Choose **Update** to start installation. If the server can restart from the web UI, review the counts of running sessions and background tasks before choosing **Restart now**. The restart pauses running sessions and keeps their partial answers. Continue them by hand once the server is back. Background tasks and preview servers stop. The page reconnects and reads the running version before it reports success.
+
+On Windows or when the server requires a manual restart, the dialog reports that the update is staged. Exit Coddy and start it again manually. The dialog offers neither **Restart now** nor **Check for updates** while the update is staged.
+
 ## System (Settings tab)
 
-**Settings → System** (**`#/settings/status`**, **`SystemSection.tsx`**) is a read-only page about the installation the web UI is talking to: what it is, how it was started, what runs, how much room the sessions disk has and what needs attention. It is a client-side tab in the head group, after **Sessions**, drawn before the schema loads and present in every `http ui` build; a relay's own home has none. It reads **`GET /coddy/status`** ([HTTP API](../reference/http-api.md#system-status)), so a node reached through a relay and a remote environment show that server, not the one that served the page. Nothing on it edits a setting or marks Settings unsaved. It loads as a chunk of its own when the tab first opens.
+**Settings → System** (**`#/settings/status`**, **`SystemSection.tsx`**) shows the state of the installation the web UI is talking to: what it is, how it was started, what runs, how much room the sessions disk has and what needs attention. It is a client-side tab in the head group, after **Sessions**, drawn before the schema loads and present in every `http ui` build; a relay's own home has none. It reads **`GET /coddy/status`** ([HTTP API](../reference/http-api.md#system-status)), so a node reached through a relay and a remote environment show that server, not the one that served the page. The version row opens the [update dialog](#updating-coddy). Update actions do not edit the configuration or mark Settings unsaved. It loads as a chunk of its own when the tab first opens.
 
 ![Settings → System at 1280 px: a band saying 3 need attention, Restart pending, Metrics exporter stopped and Relay unreachable, the note that the saved address applies after Coddy restarts, four charts of the last hour, then the installation, subsystems with a line about the relay, disk, activity and model providers](../assets/web-ui/system-attention-dark-1280.png)
 
@@ -8342,6 +8407,7 @@ When `isolation` is `admin`, the bot additionally ignores everyone who is not in
 | `/reasoning <level>`, `/think [level]`, `/nothink` | all permitted users (admins only in a group) | Set the reasoning level, or turn thinking on or off where the model's provider can. Not in the command menu. |
 | `/context` | all permitted users | Displays the current session's context window usage broken down by category (conversation, system prompt, tool definitions, rules, skills, MCP). |
 | `/goal <objective>`, `/goal`, `/goal pause`, `/goal resume`, `/goal clear` | admins (`admins`) to change, all permitted users to show | Sets a session goal and starts working on it, shows it, pauses, resumes or removes it ([Session goal and supervisor](../features/session-supervisor.md)). Every turn the supervisor starts is announced with a message of its own, after the answer of the previous one. |
+| `/update` | admins (`admins`) | Checks for a release and shows the versions, installation route and release notes. If installation is supported, **Update** installs it; **Restart now** then warns that running sessions must be continued manually and background tasks and preview servers stop. On Windows, the update is staged instead: exit Coddy manually so the helper can replace the executable, then start Coddy again unless it runs as a Windows service. After an automatic restart the bot attempts to report the running version in the same chat; a failed notification is logged and not retried. |
 | `/resume [id or title]` | admins (`admins`) | Continues another session. Alone it opens an inline keyboard over the sessions the server keeps, newest first, eight per page, the chat's own session marked; a tap binds the chat to the one chosen. With words after it, the session whose id they are, or whose id starts with them or whose title contains them (those two case-insensitively), is resumed at once; several matches come back as the keyboard, and no match is answered with a message. The reply names the model and the reasoning level the resumed session runs on, its own. The session left behind stays loaded. |
 | `/app` | admins (`admins`) | Only with `gateways.telegram.mini_app.url` set: answers with **Open in Coddy**, a button that opens the chat's conversation in the web UI - as a Mini App in a private chat, as a link in a group ([Mini App](#mini-app)). |
 | `/clear` | all permitted users (admins only in a group) | Starts a new session for the current user/chat context. The old session is removed from memory (persisted history remains on disk); `/resume` brings it back. |
@@ -9958,6 +10024,12 @@ the rail - on a plain agent it is not there at all.
 
 The Swarm screen shows the topology and a search box that goes to the relay. It opens in a dock as
 wide as the documentation reader's, and the map fills it.
+
+**Updating nodes.** The map shows the version reported by each reachable node. An arrow marks a node with a known update. Choose the node's update button above the map to open the release notes without switching environments. You can install and restart one node at a time through the relay, including nodes that connect by tunnel. The map shows **Reconnecting…** while it waits for the restarted node. Its version comes from the topology when the node registers again. To update the relay itself or check for a release by hand, open **Update available** or **Coddy updates** in its navigation rail.
+
+![Swarm map showing node versions and a node update button](../assets/swarm/swarm-update-map-dark-1280.png)
+
+*The map shows an available update for one node.*
 
 **Choose a layout, then explore the map.** The map starts in **Tree layout**, the rooted view
 that shows hop tiers. The **Graph layout** is a deterministic rooted graph for inspecting rings and
@@ -20618,6 +20690,14 @@ Named presets of tool lists. A models[] row names one with toolset, and a sessio
 | `toolsets[].name` | string |  | Name of the preset: letters, digits, '.', '_' and '-'. default is reserved: a session picks it to be offered every tool the mode offers. |
 | `toolsets[].tools` | list of strings |  | Allowlist: tool names, a bare *, or a prefix* (context7__* admits every tool of that MCP server). Absent or empty admits every tool the mode would. coddy -t warns about an entry that matches no tool. |
 | `toolsets[].disallowed_tools` | list of strings |  | Denylist applied after tools, with the same names and patterns; a name in both lists is removed. coddy -t warns about an entry that matches no tool. |
+
+### `update`
+
+Self-update of the Coddy binary. The background release check asks GitHub Releases for a newer version at start and then periodically. Set update.check to false so the process makes no automatic release requests, which an air-gapped host needs; `coddy update` and `coddy update --check` keep working by hand. See https://coddy.dev/docs/getting-started/update.
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `update.check` | boolean or null | true | Run the background release check: ask GitHub Releases for a newer version at start and then periodically. Set false to stop every automatic release request; manual checks and installs keep working. |
 <!-- docsgen:config:end -->
 
 ## Notes
@@ -21147,6 +21227,7 @@ The built-in commands on each surface and how skills become commands. A slash co
 | `/hotkeys` | console | Prints the key list. | [Keyboard](keyboard.md) |
 | `/queue [list\|drop <n>\|mode <n> <steer\|after_turn>\|clear]` | console | Lists waiting messages, changes one mode, takes one back into the input, or clears the queue. Works against a remote server too. | [Message queue](../features/message-queue.md#in-the-console) |
 | `/usage` | console | Forces a fresh read of the active provider's account usage and prints the breakdown; under `--remote` the server's own key is read. | [Console](../surfaces/console.md#commands-and-keys) |
+| `/update`, `/update server` | console | Checks, confirms and installs a newer release with progress. `/update` always updates the local binary and tells you to restart the console by hand. Under `--remote`, `/update server` updates the attached server, including through a swarm relay mount, then separately confirms its restart with a warning about paused sessions and ended background tasks. A route that cannot be installed in place prints its reason and command. | [Console](../surfaces/console.md#commands-and-keys) |
 | `/tasks` | console | Opens the background tasks of the session in the place of the editor: what runs, what finished, a task's output on **enter**, **s** to stop one. Under `--remote` it lists and stops the processes of the server. | [Background tasks](../features/background-tasks.md#in-the-console) |
 | `/canvas` | web UI | Opens the current board in Files without starting a turn. In an existing chat, type `/canv` to see the suggestion. Extra words or attachments make the draft a regular message. | [Canvas](../features/canvas.md) |
 | `/mcp` | console, web UI, Telegram | Console: opens a server list with connection status, tool count, server and tool switches, and project trust controls under `mcp.project_trust: ask`. Web UI: opens Settings → MCP servers, whatever follows the command. Telegram: lists servers and offers enable/disable buttons for trusted entries only; in a group it needs the mention (`/mcp@botname`). | [MCP](../features/mcp.md#management-api-and-ui) |
@@ -21876,6 +21957,32 @@ Because `EventSource` cannot send an `Authorization` header cross-origin, the tw
 subscription routes - **`GET /coddy/sessions/{id}/composer-stream`** and **`GET /coddy/events`** -
 also accept the token as a `?access_token=` query parameter. No other route does; prefer the
 header where the client can set one, since a query token reaches proxy access logs.
+
+## Server updates
+
+These routes use ordinary Web UI access: anyone on a server without a password, or the signed-in user on a server with one. Every mutation requires `Content-Type: application/json` and an allowed origin. A cross-site `Origin` receives **403** even with `httpserver.auth_token` or `httpserver.allow_insecure`. A relay mount under `/swarm/nodes/<node>` forwards the same routes to the node.
+
+### `GET /coddy/update`
+
+Returns the in-memory state without refreshing the release cache:
+
+```json
+{"current":"1.2.2","latest":"1.2.3","notes":"Release notes","phase":"idle","error":"","available":true,"percent":0,"install":{"route":"archive","can_install":true,"reason":"","command":""},"restart":{"route":"systemd"},"active_sessions":2,"background_tasks":1}
+```
+
+`phase` is `idle`, `checking`, `installing`, `installed`, or `failed`. The install object names the local route, whether Coddy can install it, the refusal reason, and any manual command. `restart.route` is `dispatcher`, `systemd`, `foreground`, or `manual`. The two counts feed the restart warning and cover active sessions plus unfinished background tasks and preview servers. **503** means that no update service is registered.
+
+### `POST /coddy/update/check`
+
+An empty JSON object refreshes the state through the daily cache, including when automatic checks are disabled. It returns **202** after the check. **409** reports a conflicting operation, **502** a failed release check, and **503** an unavailable service.
+
+### `POST /coddy/update`
+
+`{"version":"1.2.3"}` starts installation in a background server job and returns **202** only after the shared update service reserves the install. The required version must equal `latest`. A missing or stale version receives **400**; a route that cannot install or a conflicting operation receives **409**. The job has a 30-minute bound. `GET /coddy/events` carries `update_progress` frames with `current`, `latest`, `phase`, `percent`, and `error`; phases include `downloading`, `verifying`, `installing`, `installed`, and `failed`. On Windows, installation stages the verified binary for process exit. The running server is not restarted automatically.
+
+### `POST /coddy/update/restart`
+
+The same `{"version":"1.2.3"}` confirmation requests a restart after installation and returns **202**. Installation never restarts automatically. A request before installation receives **409**, and a restart callback failure receives **500**. Active turns, background tasks, and preview servers do not survive; interrupted sessions must be continued manually.
 
 ## Embedded web UI (**`-tags=http,ui`**)
 
