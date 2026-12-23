@@ -142,6 +142,19 @@ class PrivacyTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIn(text, page)
 
+    def test_response_report_disclosures(self) -> None:
+        for product in ("mobile", "agent"):
+            with self.subTest(product=product):
+                page = read(f"privacy/{product}/index.html")
+                for text in ("Reports to the Coddy Project",
+                             "https://coddy.dev/api/response-reports",
+                             "2000 characters", "receipt id",
+                             "private GitHub issues",
+                             "There is no automatic deletion schedule."):
+                    self.assertIn(text, page)
+        page = read("privacy/browser/index.html")
+        self.assertIn("The extension itself has no reporting feature", page)
+
 
 class RussianBuildTest(unittest.TestCase):
     def test_committed_pages_match_the_builder(self) -> None:
