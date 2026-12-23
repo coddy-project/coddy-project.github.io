@@ -142,6 +142,29 @@ class PrivacyTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIn(text, page)
 
+    def test_response_report_disclosures(self) -> None:
+        for product, repo, opener in (("mobile", "coddy-mobile", "embedded WebView"),
+                                      ("agent", "coddy-agent", "external browser")):
+            with self.subTest(product=product):
+                page = read(f"privacy/{product}/index.html")
+                for text in ("Reports to the Coddy Project",
+                             "the report will be public",
+                             "not prefilled",
+                             f"https://github.com/coddy-project/{repo}/issues/new",
+                             opener,
+                             "No GitHub content loads",
+                             "requires a GitHub account",
+                             "do not file a public issue about a private matter",
+                             "GitHub General Privacy Statement"):
+                    self.assertIn(text, page)
+                self.assertNotIn("coddy.dev/api/response-reports", page)
+                self.assertNotIn("receipt id", page)
+        page = read("privacy/mobile/index.html")
+        self.assertIn("nonpersistent", page)
+        page = read("privacy/browser/index.html")
+        self.assertIn("The extension itself has no reporting feature", page)
+        self.assertIn("public GitHub issue form", page)
+
 
 class RussianBuildTest(unittest.TestCase):
     def test_committed_pages_match_the_builder(self) -> None:
