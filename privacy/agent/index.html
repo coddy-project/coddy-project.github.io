@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy policy for Coddy Agent</title>
+  <meta name="description" content="How the Coddy host stores sessions and connects to models, tools and services." />
+  <meta name="theme-color" content="#9333ea" />
+  <link rel="canonical" href="https://coddy.dev/privacy/agent/" />
+  <link rel="icon" href="/assets/coddy-favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css?v=29" />
+  <link rel="stylesheet" href="/privacy/privacy.css" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","url":"https://coddy.dev/privacy/agent/","name":"Privacy policy for Coddy Agent","inLanguage":"en"}
+  </script>
+</head>
+<body>
+  <div class="privacy shell-width">
+    <header>
+      <a class="logo" href="/" aria-label="Coddy Agent home"><img class="logo-wordmark" src="/assets/coddy-logo-wordmark.svg?v=2" width="188" height="56" alt="Coddy Agent" /></a>
+      <a href="../">All privacy policies</a>
+    </header>
+    <main>
+      <h1>Privacy policy for Coddy Agent</h1>
+      <p class="updated">Last updated <time datetime="2026-12-23">23 December 2026</time></p>
+      <p>Coddy Agent runs on the computer where you start it. When you use a remote server, its operator controls that computer and can access the sessions and files stored there. The <a href="../mobile/">mobile app</a> has its own storage and provider settings.</p>
+      <h2>What the host stores</h2>
+      <p>Coddy saves prompts, replies, tool calls and results, attached files and session details such as the working directory and model. This lets you reopen and search conversations. By default, sessions live under <code>~/.coddy/sessions/</code> on the host. The operator can change that path.</p>
+      <p>Configuration files, provider credentials, logs, scheduled jobs and saved memories can persist separately. Restrict access to the host, configuration and backups. Someone with access to the server or its storage may be able to read your conversations.</p>
+      <h2>Models and connected services</h2>
+      <p>To generate a response, Coddy sends the selected model conversation context, instructions and tool results. These may contain source code, file paths, personal data and command output. The model may run on the host or at a provider chosen by the operator. Remote providers receive authentication and connection data when Coddy makes requests.</p>
+      <p>Depending on the configuration and permissions, tools can read or change files, run programs, make network requests or access a shared browser. Web searches, messenger gateways, MCP servers and <a href="../extensions/">extensions</a> can pass queries, messages and files to other services. Review the destination and permissions before authorizing a request. Use HTTPS for remote connections.</p>
+      <h2>Retention and deletion</h2>
+      <p>Session data stays on the host until removed. Archiving a chat hides it from the active list but keeps its contents. Delete the conversation from History or ask the host operator to remove it. Deleting a session does not undo workspace changes or erase separate logs, memories, backups or copies held by connected services.</p>
+      <p>Ask the operator about host access and retention. Contact each external service for its own deletion process and revoke credentials at the service that issued them.</p>
+      <h2>Contact</h2>
+      <p>For privacy questions, <a href="https://github.com/coddy-project/coddy-agent/issues">contact the Coddy Agent maintainers on GitHub</a>. Issues are public. Do not post personal details, API keys, code or chat logs. For a private inquiry, ask for a private contact channel without describing the issue in public.</p>
+    </main>
+  </div>
+</body>
+</html>

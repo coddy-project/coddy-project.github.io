@@ -26,7 +26,9 @@ from ru_translations import TRANSLATIONS  # noqa: E402
 
 ROOT = build_ru.ROOT
 RUSSIAN_PAGES = tuple(build_ru.PAGES.values())
-SITE_PAGES = (*build_ru.PAGES, *RUSSIAN_PAGES, "privacy/browser/index.html")
+PRIVACY_PRODUCTS = ("mobile", "agent", "browser", "extensions")
+PRIVACY_PAGES = ("privacy/index.html", *(f"privacy/{name}/index.html" for name in PRIVACY_PRODUCTS))
+SITE_PAGES = (*build_ru.PAGES, *RUSSIAN_PAGES, *PRIVACY_PAGES)
 
 # The site copy uses a hyphen in place of both dashes and straight quotes only.
 FORBIDDEN_CHARACTERS = {
@@ -99,23 +101,42 @@ class FaqParser(HTMLParser):
             self.text.append(data)
 
 
-class BrowserPrivacyTest(unittest.TestCase):
-    def test_homepages_link_visibly_to_browser_privacy(self) -> None:
+class PrivacyTest(unittest.TestCase):
+    def test_homepages_link_to_privacy_index_and_browser_policy(self) -> None:
         for path, label in (("index.html", "Privacy policy"),
                             ("ru/index.html", "Политика конфиденциальности")):
             with self.subTest(page=path):
                 footer = re.search(r"<footer\b[^>]*>(.*?)</footer>", read(path), re.S)
                 self.assertIsNotNone(footer)
-                self.assertRegex(footer.group(1), rf'<a href="/privacy/browser/">{label}</a>')
+                self.assertIn(f'<a href="privacy/">{label}</a>', footer.group(1))
+                self.assertIn(f'<a href="/privacy/browser/">{label}</a>', read(path))
 
-    def test_browser_privacy_is_a_local_document(self) -> None:
-        path = ROOT / "privacy/browser/index.html"
-        self.assertTrue(path.is_file(), "browser privacy policy must be a local HTML document")
-        page = path.read_text(encoding="utf-8")
-        self.assertIn('<link rel="canonical" href="https://coddy.dev/privacy/browser/"', page)
-        self.assertNotRegex(page.lower(), r'<meta[^>]+http-equiv=["\']refresh')
-        self.assertNotRegex(page.lower(), r'window\.location|location\.replace')
-        for text in ("Privacy policy of Coddy for Browser", "27 October 2026",
+    def test_privacy_directory_links_to_standalone_policies(self) -> None:
+        directory = read("privacy/index.html")
+        for product in PRIVACY_PRODUCTS:
+            with self.subTest(product=product):
+                self.assertIn(f'href="{product}/"', directory)
+                page = read(f"privacy/{product}/index.html")
+                self.assertIn('href="../"', page)
+                self.assertIn("Privacy policy", page_title(f"privacy/{product}/index.html"))
+                self.assertIn("<h2>Contact</h2>", page)
+
+    def test_privacy_alias_serves_the_same_english_pages(self) -> None:
+        self.assertEqual((ROOT / "ru/privacy").readlink(), Path("../privacy"))
+        for path in PRIVACY_PAGES:
+            with self.subTest(page=path):
+                self.assertTrue((ROOT / "ru" / path).samefile(ROOT / path))
+                page = read(path)
+                url = "https://coddy.dev/" + path.removesuffix("index.html")
+                self.assertIn('<html lang="en"', page)
+                self.assertIn(f'<link rel="canonical" href="{url}"', page)
+                self.assertEqual(json_ld(path)[0]["url"], url)
+                self.assertNotRegex(page.lower(), r'<meta[^>]+http-equiv=["\']refresh')
+                self.assertNotRegex(page.lower(), r'window\.location|location\.replace')
+
+    def test_browser_privacy_disclosures(self) -> None:
+        page = read("privacy/browser/index.html")
+        for text in ("Privacy policy of Coddy for Browser", "An HTTP connection",
                      "Where data goes", "What stays on your device",
                      "What the extension does not do", "Contact"):
             with self.subTest(text=text):
@@ -239,7 +260,7 @@ class TypographyTest(unittest.TestCase):
                 self.assert_absent(path, text.lower(), FORBIDDEN_RUSSIAN_WORDS)
 
     def test_english_copy(self) -> None:
-        for path in (*build_ru.PAGES, "404.html", "README.md"):
+        for path in (*build_ru.PAGES, *PRIVACY_PAGES, "404.html", "README.md"):
             with self.subTest(path=path):
                 self.assert_absent(path, read(path), FORBIDDEN_CHARACTERS)
 

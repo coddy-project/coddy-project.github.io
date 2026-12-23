@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy policy for Coddy Extensions</title>
+  <meta name="description" content="How extensions for Coddy Agent can access chat, workspace and service data." />
+  <meta name="theme-color" content="#9333ea" />
+  <link rel="canonical" href="https://coddy.dev/privacy/extensions/" />
+  <link rel="icon" href="/assets/coddy-favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css?v=29" />
+  <link rel="stylesheet" href="/privacy/privacy.css" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","url":"https://coddy.dev/privacy/extensions/","name":"Privacy policy for Coddy Extensions","inLanguage":"en"}
+  </script>
+</head>
+<body>
+  <div class="privacy shell-width">
+    <header>
+      <a class="logo" href="/" aria-label="Coddy Agent home"><img class="logo-wordmark" src="/assets/coddy-logo-wordmark.svg?v=2" width="188" height="56" alt="Coddy Agent" /></a>
+      <a href="../">All privacy policies</a>
+    </header>
+    <main>
+      <h1>Privacy policy for Coddy Extensions</h1>
+      <p class="updated">Last updated <time datetime="2026-12-23">23 December 2026</time></p>
+      <p>This policy covers extensions for Coddy Agent published by the Coddy Project. For the extension that connects browser tabs to a chat, see <a href="../browser/">Coddy for Browser</a>. Other publishers are responsible for the data practices of their own packages.</p>
+      <h2>What an extension can access</h2>
+      <p>Access depends on the package you enable. For example, Chat comments includes selected text and annotations in your next prompt. Notes &amp; Tasks reads and writes local Markdown files. A dashboard can read session status to show which chats need attention.</p>
+      <p>Web interface extensions run in the same browser origin as Coddy Agent. Their JavaScript is not isolated from chats and server APIs. Backend tools can use host functions such as reading workspace files, contacting network services or running approved programs when granted those capabilities. Review the source and grants before enabling a package.</p>
+      <h2>Where information goes</h2>
+      <p>Text added to a conversation can reach the model provider configured in <a href="../agent/">Coddy Agent</a>. An integration may also send messages, files, service credentials or requests to the services it connects to. Those services receive connection details and set their own retention rules. Check the package documentation and configure only services you trust.</p>
+      <h2>Storage and removal</h2>
+      <p>Depending on the extension, data may remain in browser storage, the Coddy host's settings, transcripts or workspace files. Disabling an extension does not erase existing data. Remove saved files and conversations separately, clear site data where appropriate and ask the host operator about backups. Revoke connected credentials and request deletion of remote records from the relevant service.</p>
+      <h2>Contact</h2>
+      <p>For privacy questions, <a href="https://github.com/coddy-project/coddy-extentions/issues">contact the Coddy Extensions maintainers on GitHub</a>. Issues are public. Do not post personal details, API keys, code or chat logs. For a private inquiry, ask for a private contact channel without describing the issue in public.</p>
+    </main>
+  </div>
+</body>
+</html>

@@ -83,11 +83,43 @@
     </image:image>
   </url>
   <url>
+    <loc>https://coddy.dev/privacy/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <image:image>
+      <image:loc>https://coddy.dev/assets/og-image.png</image:loc>
+      <image:title>Privacy policies - Coddy</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://coddy.dev/privacy/mobile/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <image:image>
+      <image:loc>https://coddy.dev/assets/og-image.png</image:loc>
+      <image:title>Privacy policy for Coddy Mobile</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://coddy.dev/privacy/agent/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <image:image>
+      <image:loc>https://coddy.dev/assets/og-image.png</image:loc>
+      <image:title>Privacy policy for Coddy Agent</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://coddy.dev/privacy/browser/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <image:image>
       <image:loc>https://coddy.dev/assets/og-image.png</image:loc>
       <image:title>Privacy policy of Coddy for Browser</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://coddy.dev/privacy/extensions/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <image:image>
+      <image:loc>https://coddy.dev/assets/og-image.png</image:loc>
+      <image:title>Privacy policy for Coddy Extensions</image:title>
     </image:image>
   </url>
 </urlset>
