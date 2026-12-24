@@ -22,16 +22,19 @@
     </header>
     <main>
       <h1>Privacy policy for Coddy Mobile</h1>
-      <p class="updated">Last updated <time datetime="2026-12-23">23 December 2026</time></p>
+      <p class="updated">Last updated <time datetime="2026-12-24">24 December 2026</time></p>
       <p>This policy covers Coddy Mobile for Android (<code>dev.coddy.mobile</code>) and iOS from the Coddy Project. You do not need a Coddy account. The agent runs on your device and connects directly to the AI provider you choose.</p>
       <h2>Connecting a provider</h2>
-      <p>You enter an API key for OpenAI, Anthropic, NeuralDeep or OpenCode. Coddy uses the key to authenticate HTTPS requests to that provider and asks for your consent before the first request, whether it lists available models or sends a turn. Looking up available models can send your key before you send your first chat message. The provider also receives your IP address and connection information, such as the time of the request. You can withdraw consent to stop future requests. Withdrawal does not change records the provider already holds, and it does not affect reports you send voluntarily.</p>
+      <p>On Android, you can enter an API key or sign in with a supported provider. Web sign-in opens the provider's page in your browser. Check the server address before connecting, especially if you use a custom endpoint. On iOS, you can enter an API key for OpenAI, Anthropic, NeuralDeep or OpenCode.</p>
+      <p>Coddy asks for your consent before you connect. Signing in or fetching the model list can send credentials to your provider before your first chat message. The provider also receives your IP address and connection information, such as the time of the request. You can withdraw consent in settings. This does not erase data the provider already holds, revoke your credentials or affect reports you send to GitHub.</p>
       <h2>Projects and conversations</h2>
       <p>When you select a ZIP file, Coddy extracts a copy into the app's private storage. Importing the archive does not send it to a model. Each import gets a folder in the same workspace. The agent can read files from more than one import in a conversation.</p>
       <p>To generate replies and propose changes, Coddy sends the provider your prompt, conversation context and tool results. These can include file names, paths, source code, entire files and personal information in those files. A multimodal model can also read images, including images inside an imported ZIP. The provider returns answers and requests for tool actions. File edits affect the local copy.</p>
       <p>Only use files you have permission to share. Keep passwords, private keys and confidential material out of prompts and projects. Your provider and any model services it uses process requests under their own terms.</p>
       <h2>Device storage and notifications</h2>
-      <p>Coddy encrypts provider settings, including API keys, using a key protected by Android Keystore or iOS Keychain. Project files and chat history are ordinary files in app-private storage. They do not have this additional layer of encryption.</p>
+      <p>On Android, Coddy stores settings and account files in the app's private directory. Starting with version 1.5.38, Coddy can save provider API keys in plain text in <code>config.yaml</code>. Anyone who can read that file can use those keys. For testing, use a separate key with a spending limit.</p>
+      <p>If you upgrade from an earlier Android version and do not yet have a <code>config.yaml</code> file, Coddy tries to import your encrypted settings. This can copy your API keys into <code>config.yaml</code> in plain text. The original encrypted file stays in the app's private directory.</p>
+      <p>On iOS, Coddy encrypts provider settings, including API keys, with a key protected by iOS Keychain. On both platforms, Coddy stores project files and chat history in the app's private directory without additional encryption.</p>
       <p>If you enable notifications, the app can tell you when a task finishes or needs input. The status widget displays the last known task state. These notices do not include prompts or replies. Android can run a foreground service to monitor a task you started.</p>
       <p>Coddy Mobile does not sell personal data or use your prompts or files for advertising. Normal model requests go directly to the provider, not through the Coddy Project.</p>
       <h2>Reports to the Coddy Project</h2>
