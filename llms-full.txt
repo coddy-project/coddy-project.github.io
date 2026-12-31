@@ -2891,6 +2891,9 @@ is nothing to continue. The settings changed before that first prompt (the
 model, the mode, the permission mode) are kept in memory and written with it.
 
 
+
+In the interactive console, `/export zip` saves a portable ZIP. `/import` without a project adds its contents to the current chat. [Shell and console archives](../features/session-export.md#shell-and-console-archives).
+
 ## Signing in to a provider (`/login`)
 
 A fresh install has no model provider Coddy can talk to: there is no
@@ -4925,6 +4928,8 @@ On a phone the table scrolls horizontally inside the window. The title and close
 Run `npm run check:git` in `external/ui` after building with `http,ui`. The check uses an isolated repository and no LLM, drives both dialogs on wide and narrow screens in light and dark themes, and checks transcript alignment. Set `CODDY_ENGINE=webkit` to run it in WebKit.
 
 ## Session list
+
+In **History**, choose **Export** from the saved chat row's **⋮** menu to open **Export session**. To import, select **Group by → Folder** and choose **Import session** from **⋮** immediately to the left of **+** in the folder heading. The **Import session** dialog fills in the full folder path and defaults to **No project** in the **Project** field. Selecting a saved project fills in its primary folder from the server. Selecting **No project** restores the original folder. See [Session export](../features/session-export.md#transfer-a-session-archive) for exporting and importing archives, including what to do when History is empty.
 
 ![History grouped by folder, with a plus on the heading](../assets/sessions-history-grouping-dark-1280.png)
 
@@ -6973,6 +6978,10 @@ own client token, and drives a browser through the relay's mount only. It checks
   `GET /coddy/status`, and of a node that stopped: offline with its last-seen time, the
   tab that was open greyed and stale. Every stand runs with its own `HOME` and `TMPDIR`,
   no inherited `CODDY_*` variable and an explicit `--cwd`;
+- **session archives**: through a direct Remote connection and through a Swarm relay, one click
+  downloads the ZIP. Both dialogs show progress until the server responds. Import opens the new
+  session on the intended node with its attachment and model. The Remote scenario also checks
+  that selecting a different saved project updates the destination folder;
 - **at every tier of the grid** (600 to 1920 px), in English and in Russian, the
   window fits the viewport with the tree beside the file, and the view buttons sit
   beside the title in one row, two squares the height of the top bar's buttons.
@@ -11395,6 +11404,9 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/fe
 
 A session is one conversation: the transcript, the working directory it runs in, the mode, model and permission mode it uses, its todo checklist, the files uploaded into it and the tool activity it produced. Every surface - the console, the web UI, an ACP editor, the Telegram gateway, a scheduler run, a subagent - works on the same kind of session, stored the same way, so a conversation started in one place can be continued in another. This page covers the bundle on disk, resuming, history rewind on message edit, the todo checklist, child sessions and the `coddy sessions` command. Writing a transcript to a file is [Session export](session-export.md).
 
+
+Use `coddy sessions export` to save a portable ZIP. `coddy sessions import` restores it as a separate session. [Shell and console archives](../features/session-export.md#shell-and-console-archives).
+
 ## The bundle on disk
 
 Every session is a directory under the sessions root, `$CODDY_HOME/sessions/<id>/` (`~/.coddy/sessions/` by default). The root moves with `sessions.dir` in `config.yaml` or with `--sessions-dir` on `coddy serve`, `coddy acp`, the console and the `coddy sessions` verbs ([config.yaml reference](../reference/config.md#sessions)); the process creates it at start and fails to start when it cannot.
@@ -11447,6 +11459,8 @@ The interactive console also asks for a title and tags in one background request
 **The model files the session too.** A conversation that ran for hours is rarely the one its first message named, and the agent is what notices: the `session_describe` tool reads the current filing and writes the parts a call names - `title` renames the session, `tags` replaces the whole set, `add_tags` and `remove_tags` change it in place and leave the rest alone ([Tools](../reference/tools.md#the-sessions-own-filing)). It writes through the same folding as everything else, so the answer reports the stored spelling rather than the asked one, and an empty `title` drops the pin and gives the session back the phrase its first message derived. Every write is one step of the session's own, merge included, so a label filed from the web UI a moment earlier is not dropped by the tool's `add_tags`, and the `changed` field of the answer comes from those writes rather than from comparing what the session read like before and after.
 
 **Pinning** holds a conversation at the top of every listing, whatever it is sorted by: `PATCH /coddy/sessions/{id}` with `pinned` sets the flag and stamps `pinnedAt`, and a pin that only worked in one order would not be a pin. The pins are one list the operator keeps by hand - `pinnedRank` records the order they were dragged into (`POST /coddy/sessions/pins/reorder`), a new pin goes above the ones already there, and unpinning forgets the placement, so pinning again is a new pin rather than a return to an old seat.
+
+You can [export a full session archive](session-export.md#transfer-a-session-archive) and restore it as a new chat on a Coddy server.
 
 **Archiving** takes a conversation out of the working list without taking it off disk. `PATCH /coddy/sessions/{id}` with `archived` sets the flag and stamps `archivedAt`; the default listing leaves those sessions out, `archived=only` is the archive and `archived=all` is everything. Nothing else changes: an archived session resumes, exports and rewinds exactly as it did. Emptying the archive is one request, `POST /coddy/sessions/bulk-delete` with `{"scope":"archived"}`, and the `all` scope still means the whole history, archive included.
 
@@ -20140,6 +20154,82 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/fe
 
 The built-in `/export` command writes the current conversation to a file inside the session workspace. It runs the way `/compact` and `/plugin` do: deterministically, without a model turn, on every prompt surface (the console TUI, ACP editors, the web UI composer, `POST /v1/responses`). The command follows qwen-code's `/export`; the trimming options follow the export dialog of OpenCode-based tools such as Kilo Code.
 
+## Transfer a session archive
+
+Use a full session archive to resume a chat on another Coddy server or restore a saved copy. `/export` and `coddy sessions export` still write transcripts with the same defaults and options. Coddy cannot restore transcripts or support reports.
+
+1. In **History**, open the saved chat row's **⋮** menu and choose **Export**. If the chat is busy, wait for the turn and background tasks to finish. Check the preview and click **Export** once. The button animates while export is in progress. Coddy starts the download automatically and closes the preview when it hands off the archive. For a large export, the browser may open a file picker so Coddy can write the ZIP to the selected file as it downloads.
+2. On the destination server, open **History** and select **Group by → Folder**. Click **⋮** immediately to the left of **+**, or right-click the destination folder heading, and choose **Import session**. The dialog fills in the full folder path and defaults to **No project**. If you choose a saved project, Coddy fills in its primary folder from the receiving server. If Coddy cannot find the project folder, enter its absolute path for the server to verify. Selecting **No project** again restores the original folder. Check the destination node before selecting the ZIP: selecting the file uploads it to that node for preview.
+3. Check the destination folder and model. Coddy selects the archived model by name if it is available, or the receiving server's default chat model otherwise. You can choose a different model. Destination controls and unavailable-model notices stay visible regardless of **Details**. Click **Import** to create a separate copy with new session IDs. After import, Coddy closes **History** and opens the new chat. Import does not start a model turn or restart tasks. To continue, send a message in the imported chat.
+
+If History is empty or the destination folder has no heading, either start a chat in that folder first or use [the HTTP import endpoint](../reference/http-api.md#portable-session-archives) to send the raw ZIP. The endpoint still accepts an optional project ID.
+
+Both previews show the chat title, any tags, and the date and time of the last update. **Details** starts collapsed and holds the node, original folder, model, file count, size, exclusions, and dependencies. Export **Details** also includes a privacy note.
+
+![Export preview with tags and Details collapsed](../assets/session-export/export-preview-dark-1280.png)
+
+*The export preview opens with Details collapsed.*
+
+![Archive import preview with the destination folder and model](../assets/session-export/import-preview-dark-1280.png)
+
+*Check the destination folder and model before restoring the session.*
+
+The diagram shows the web UI restore flow.
+
+![Session archive transfer from source chat to preview and restore on the destination server](../assets/diagrams/session-archive.png)
+
+### Shell and console archives
+
+In a shell, export a stored session and restore a separate copy. Quote paths and project names containing spaces.
+
+```bash
+coddy sessions export sess_123 --format zip --out "team archive.zip"
+coddy sessions import "team archive.zip" -p "My Project"
+coddy sessions import --project "My Project" "team archive.zip"
+coddy sessions import "team archive.zip" --project ./Orbit
+```
+
+ZIP export requires `--out`. If you omit `--format`, Coddy infers ZIP from a `.zip` output extension. Export does not overwrite existing files. ZIP cannot use `--no-tools` or `--no-thinking`. The command reports the entry count. CLI import creates a separate session without starting a model turn. It reports the destination and entry count, then prints a `coddy cli --session-id ...` command. Coddy selects the archived model if available, then the configured default chat model, then the first available chat model. Without `--project`, the destination is the terminal's current directory. `--sessions-dir` sets the folder for storing session bundles.
+
+In the interactive console, use these commands in the current chat.
+
+```text
+/export zip "team archive.zip"
+/export "team archive.zip"
+/import "team archive.zip"
+/import "team archive.zip" -p "My Project"
+/import --project "My Project" "team archive.zip"
+/import "team archive.zip" --project ./Orbit
+```
+
+`/export zip` without a path writes `coddy-session.zip`. It does not overwrite an existing file. Quote arguments containing spaces. Inside a quoted argument, type the enclosing quote twice to include it in the value. Backslashes are literal. Wait until the session is idle. ZIP operations report the entry count and do not start a model turn. Transcript export is unchanged.
+
+In either interface, you can put `-p` or `--project` with its value before or after the ZIP path. The value names a saved project or an existing folder. A name without a path selects a matching saved project before a same-named folder. Duplicate project names or an unavailable project folder cause an error. For an older project, Coddy also checks saved session history. Use `./Orbit` to select the folder without associating it with a project.
+
+In the CLI, relative ZIP and destination paths start at the terminal's current directory. In a local console, a relative ZIP path starts at the active chat's folder. In a remote or attached console, it starts at the console client's current directory. A relative console destination starts at the active chat's folder on the server. The console sends the archive itself to the server, not a file path.
+
+With an explicit project or folder, console `/import` restores a separate session and reports its ID and entry count. To open the session, run the `/resume <id>` command printed by the console. Without a project, `/import` in the interactive console appends the archive contents to the **current chat**. This merge is distinct from CLI and web UI import, which restore separate sessions. The current model, permissions and active plan remain in place. Imported messages appear in the transcript but are not sent to the model during import. They may be part of the context on the next turn. Tools are not re-executed. The current active todo list remains in place, and the imported active todo list is archived. Coddy keeps the text of imported summaries. These summaries do not hide the target chat history. The merge does not adopt the source rewind history or transplant root spending statistics; assets, plans, calls and tasks receive fresh names to avoid collisions.
+
+![Console archive import into the current chat](../assets/session-export/console-import-dark-1280.png)
+
+*Import the contents of a ZIP into the current console chat.*
+
+### Archive format and scope
+
+An archive uses classic ZIP without ZIP64 or comments. The root `manifest.json` identifies the format as `coddy.session`, version `1`, and lists each portable file by relative path, byte size and SHA-256 digest. Coddy rejects unsupported archive versions. The payload can include the saved transcript, tool calls and results, uploaded files and artifacts, plans and todos, saved background task logs, and nested subagent sessions. It can carry historical session statistics, but Coddy does not backfill them into the destination server's spending statistics. New turns count as local usage.
+
+The archive covers one root chat. It does not copy files from the primary project folder, worktrees or external folders, or copy server configuration. Recreate any workspace dependencies on the destination. Source paths in the preview are for reference. Runtime state, permission grants and overrides, locks and provider handles do not carry over. The manifest lists unrecognized files skipped during export under `excluded`.
+
+Coddy checks the manifest, digests and allowed path layout. It rejects unsafe paths, links, unexpected entries and untrusted system-role messages. SHA-256 verifies integrity, not authorship. Import only archives from sources you trust. The ZIP is not encrypted or scrubbed of sensitive content. Prompts, tool logs and attachments may contain credentials or private data.
+
+### Limits
+
+- 10,000 ZIP entries excluding the manifest and 256 sessions including the root and its nested subagents;
+- 1 GiB unpacked and 512 MiB per file, with 64 MiB limits for messages, the UI log and the rewind tail;
+- 4 MiB for the manifest and other parsed metadata; JSON documents have a limit of 32,768 array elements along with other structural checks.
+
+Without a streaming save picker, the browser falls back to a Blob download capped at 64 MiB. Use the [HTTP API](../reference/http-api.md#portable-session-archives) with `curl` for larger downloads.
+
 ## Usage
 
 ```text
@@ -20244,7 +20334,7 @@ coddy sessions export <session-id> [--format md|html|json|jsonl] [--out <path>] 
 
 ## Limitations
 
-- The file lands on the machine that runs the agent. With `coddy serve` on another host, or the console in `--remote` mode, look for it in the server's workspace; the reply prints the full path.
+- The file lands on the machine that runs the agent. For transcript export with `coddy serve` on another host, or the console in `--remote` mode, look for it in the server's workspace; the reply prints the full path.
 - The Telegram gateway answers only its own commands (`/clear`, `/help`, `/model`, `/context`, `/resume`, `/start`) and the settings commands (`/agent`, `/plan`, `/ask`, `/reasoning`, `/think`, `/nothink`), and drops other slash commands, so `/export` is unavailable there.
 - Subagent sessions never run built-in commands: a child prompt that starts with `/export` is an ordinary task for the child.
 
@@ -20325,7 +20415,8 @@ Usage:
   coddy sessions show <id> [--sessions-dir DIR] [--format text|json]
   coddy sessions update <id> [--title TEXT] [--tags TAGS] [--archived=true|false] [--sessions-dir DIR] [--format text|json]
   coddy sessions delete <id> [--yes] [--sessions-dir DIR] [--format text|json]
-  coddy sessions export <id> [--format md|html|json|jsonl] [--out PATH] [--no-tools] [--no-thinking]
+  coddy sessions export <id> [--format md|html|json|jsonl|zip] [--out PATH] [--no-tools] [--no-thinking] [--sessions-dir DIR]
+  coddy sessions import <archive.zip> [-p|--project NAME_OR_FOLDER] [--sessions-dir DIR]
   coddy workspace set --file FILE [--cwd DIR] [--home DIR] | show | forget
   coddy product install /absolute/path/product.json | run ID serve|desktop [options]
   coddy product rollback ID | export ID | import ID FILE
@@ -20612,15 +20703,15 @@ Updates and deletes require a running local coddy serve or desktop runtime using
 ### coddy sessions export
 
 ```text
-usage: coddy sessions export <session-id> [--format md|html|json|jsonl] [--out <path>] [--no-tools] [--no-thinking] [--sessions-dir <path>]
+usage: coddy sessions export <session-id> [--format md|html|json|jsonl|zip] [--out <path>] [--no-tools] [--no-thinking] [--sessions-dir <path>]
   -format string
-    	export format: md, html, json, jsonl (default: from the --out extension, else md)
+    	export format: md, html, json, jsonl, zip (default: from the --out extension, else md)
   -no-thinking
-    	leave out the model's reasoning
+    	leave out the model's reasoning (transcripts only)
   -no-tools
-    	leave out tool calls and their results
+    	leave out tool calls and their results (transcripts only)
   -out string
-    	output file or directory (default: the current directory)
+    	output file (required for ZIP) or transcript directory (default: the current directory)
   -sessions-dir string
     	sessions root (empty uses config sessions.dir or ~/.coddy/sessions)
 ```
@@ -21816,6 +21907,9 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/re
 
 The built-in commands on each surface and how skills become commands. A slash command is one of six things: a settings command (`/model`, `/reasoning`, `/think`, `/nothink`, `/toolset`, `/agent`, `/plan`, `/ask`, `/permissions`), which the session manager takes off the start of a prompt on every surface and applies before any turn starts; a client-side command of the console or the web composer (`/tasks`, `/docs`, `/mcp` and the like), which opens its screen and never reaches the agent; a deterministic built-in (`/compact`, `/export`, `/plugin`, `/worktree`), which the agent recognises before the prompt becomes a message and runs without a turn of the model; the goal command (`/goal`), which the session manager answers on every surface - showing, pausing and clearing run no turn, while setting a goal and `/goal resume` start one and need agent mode; a Telegram bot command, handled by the adapter; or a skill, whose body the agent writes into the message that invokes it, as an attachment after the typed text. The settings commands, the client-side commands, the built-ins and the bot commands run whatever the session mode is, because they are operator input rather than tool calls.
 
+
+Use `/import <zip> -p <project>` to restore a separate session. Run `/resume <id>` to open it. `--project` is the long form of `-p`. [Shell and console archives](../features/session-export.md#shell-and-console-archives).
+
 ## The commands
 
 | Command | Surfaces | What it does | Details |
@@ -22840,6 +22934,42 @@ After a successful stats write for a session with known usage, `token_usage` als
 Cursor's model routes run `agent models`, preserving any bracketed IDs the CLI lists. The CLI does not list the available values for each model parameter; enter supported overrides as part of the model ID. Personal Cursor CLI usage is unsupported; team spending can be checked separately as described above. Status and logout accept `?proxy=`; login and draft model discovery accept `proxy` in JSON. Omit it to keep a saved row's setting, send an empty value or `inherit` to follow the process proxy, or send `none` to connect directly. Explicit proxy URLs for the CLI must use HTTP or HTTPS. Coddy does not read or copy Cursor credentials.
 
 After **`PUT`** **`/coddy/config`**, the next **`agent`**, **`plan`**, or **`ask`** turn uses the updated **`models`**, **`tools`**, and other fields from the swapped in-memory config. A changed **`mcp.project_trust`** is applied to idle active sessions before the save response completes and to future sessions; a session running a turn is reconnected when that turn ends. A reconnect that runs past the save's deadline leaves that session on the servers it already has and retries on its next turn, so one hanging server cannot strip the others.
+
+### Portable session archives
+
+`GET /coddy/sessions/{id}/export` returns a ZIP (`200`, `application/zip`) for a root chat if neither it nor its child sessions have an active turn or running background tasks. `POST /coddy/sessions/import` takes the raw ZIP body (`Content-Type: application/zip`, not a multipart form) and returns `201` with the restored session's new `id` and archive details. Both routes use the `/coddy` authentication gate and send `Cache-Control: no-store`.
+
+Use `?preview=1` on either route for `200` with JSON archive details instead of downloading or restoring. Omit `preview` to download or restore; no other preview value is supported. Archive details include `id`, `title`, `cwd`, `model`, `files`, root transcript `entries` and uncompressed `bytes`, with `excluded` and `dependencies` when present. Import preview also reports `modelAvailable`. Export preview, import preview, and successful import responses include an optional `tags` array of strings. Older archives may omit tags. The ZIP format version remains `1`.
+
+For import, `cwd` is an existing absolute folder on the destination server and defaults to the server's working folder. `projectId` optionally selects a project available from that folder; `model` optionally selects an available destination model. Preview does not create a session. The source `cwd` in the archive does not select the destination.
+
+`POST /coddy/sessions/{id}/import` is the console transport for explicit archive actions. Send the ZIP bytes with `Content-Type: application/zip`. `action=merge` appends the contents to the root chat identified by `id` and returns `200`. Omit `project` for a merge. `action=restore` requires `project` and returns `201` with a separate session ID. `project` accepts a saved project name or an existing folder; relative destinations use the root chat's working folder. The route does not accept `cwd`, `preview` or a path to the ZIP. Archive details include `entries`, the count of root transcript entries.
+
+Without `fresh`, the route requires an existing root session. The console sends `fresh=1` for a chat the server does not know yet. The ID must be unused. Merge initializes a chat with that ID; restore uses it only to scope the request and creates a separate chat. Fresh requests use the server working folder as their base, or the launch folder for an authenticated local IPC console. Invalid IDs, actions, query parameters or destinations return `400`; missing sessions return `404`. A busy session or an ID already in use with `fresh=1` returns `409`. A non-ZIP media type returns `415`. Archive limits and restore model errors use the statuses below.
+
+Only `action=merge&fresh=1` accepts the optional `mode` and `model` parameters. The server validates the console selection before it creates the chat. The archive cannot grant permissions.
+
+Error statuses:
+
+- `400` for invalid input;
+- `404` for a missing source session;
+- `409` for a busy session;
+- `413` when the archive exceeds limits;
+- `415` for a non-ZIP media type;
+- `422` when restore requires an available model;
+- `507` when disk space runs out.
+
+Set `id` to the source session ID and `base` to the server URL for each request. Supply authentication headers if required. The examples below use the destination server's working folder as the restored session's workspace.
+
+```sh
+base=http://localhost:8080
+curl -fS "$base/coddy/sessions/$id/export?preview=1"
+curl -fS "$base/coddy/sessions/$id/export" -o session.zip
+curl -fS -H 'Content-Type: application/zip' --data-binary @session.zip \
+  "$base/coddy/sessions/import?preview=1"
+curl -fS -H 'Content-Type: application/zip' --data-binary @session.zip \
+  "$base/coddy/sessions/import"
+```
 
 ### Child session attachments
 
