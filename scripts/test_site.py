@@ -142,13 +142,21 @@ class PrivacyTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIn(text, page)
 
+    def test_mobile_credential_disclosures(self) -> None:
+        page = read("privacy/mobile/index.html")
+        for text in ("Android Keystore", "session-only credentials expire", "Forget server",
+                     "Revoke the token on the server", "On iOS"):
+            with self.subTest(text=text):
+                self.assertIn(text, page)
+        self.assertNotIn("store remote server tokens in WebView local storage", page)
+
     def test_response_report_disclosures(self) -> None:
         for product, repo, opener in (("mobile", "coddy-mobile", "embedded WebView"),
                                       ("agent", "coddy-agent", "external browser")):
             with self.subTest(product=product):
                 page = read(f"privacy/{product}/index.html")
                 for text in ("Reports to the Coddy Project",
-                             "the report will be public",
+                             "your report will be public" if product == "mobile" else "the report will be public",
                              "not prefilled",
                              f"https://github.com/coddy-project/{repo}/issues/new",
                              opener,
