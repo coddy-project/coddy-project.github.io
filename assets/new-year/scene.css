@@ -1,0 +1,61 @@
+/* Pin the lights to the sky, not to the sticky mobile navigation. */
+.shell::before, .pad::after, .new-year-snow {
+  position: absolute;
+  pointer-events: none;
+}
+.shell::before {
+  content: '';
+  inset: -25px calc(50% - 50vw) auto;
+  height: 56px;
+  background: url(lights.svg) center top / 320px auto repeat-x;
+  z-index: 2;
+}
+.pad::after {
+  content: '';
+  inset: 0;
+  background: url(firs.svg) center / contain no-repeat;
+}
+
+/* The two snow layers travel exactly one tile per cycle, behind the controls. */
+.new-year-snow {
+  inset: calc(-1 * var(--header)) calc(50% - 50vw) 0;
+  z-index: -1;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, black 16% 82%, transparent),
+    linear-gradient(90deg, #0005 44%, black 65%);
+  mask-composite: intersect;
+}
+.launch .new-year-snow { height: calc(var(--pad-base) + var(--header)); }
+.new-year-snow::before, .new-year-snow::after {
+  --tile: 480px;
+  --drift: 24px;
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--tile)) -28px 0;
+  background: url(snow.svg) center top / auto var(--tile);
+}
+.new-year-snow::before {
+  --tile: 310px;
+  --drift: -16px;
+  background-position: left 120px top 75px;
+  opacity: .6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .new-year-snow::before { animation: snowfall 16s linear infinite; }
+  .new-year-snow::after { animation: snowfall 11s linear infinite; }
+}
+@keyframes snowfall {
+  50% { translate: var(--drift); }
+  to { transform: translateY(var(--tile)); }
+}
+@media (max-width: 720px) {
+  .shell::before { top: -3px; background-size: 198px auto; }
+  .new-year-snow { top: 0; mask-image: linear-gradient(black 80%, transparent); }
+  .atlas .new-year-snow { mask-image: linear-gradient(#0003 40%, black 70%, transparent); }
+  .launch .new-year-snow { height: 48vw; }
+  .new-year-snow::before { --tile: 220px; }
+  .new-year-snow::after { --tile: 340px; }
+}
+@media print {
+  .shell::before, .pad::after, .new-year-snow { display: none; }
+}
