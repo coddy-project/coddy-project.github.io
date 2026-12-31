@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none" stroke="#f3f8ff" stroke-linecap="round">
+  <defs>
+    <path id="axis" d="M0 8V-8M-2-6 0-4 2-6M-2 6 0 4 2 6"/>
+    <g id="flake" stroke-width="1.4">
+      <use href="#axis"/>
+      <use href="#axis" transform="rotate(60)"/>
+      <use href="#axis" transform="rotate(120)"/>
+    </g>
+    <radialGradient id="soft">
+      <stop stop-color="#fff"/>
+      <stop offset=".4" stop-color="#e1eaff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#b9ceff" stop-opacity="0"/>
+    </radialGradient>
+    <circle id="puff" r="5" fill="url(#soft)" stroke="none"/>
+  </defs>
+  <path stroke-width="2.6" opacity=".7" d="M26 50h0M107 13h0M170 112h0M266 52h0M390 70h0M473 114h0M550 35h0M622 141h0M95 183h0M225 232h0M346 168h0M485 210h0M548 184h0M75 310h0M176 283h0M316 326h0M409 263h0M589 360h0M57 432h0M221 382h0M335 445h0M522 420h0M623 464h0"/>
+  <path stroke-width="4" opacity=".85" d="M104 85h0M301 125h0M469 22h0M583 80h0M33 224h0M186 171h0M365 241h0M607 270h0M126 379h0M213 454h0M376 390h0M485 337h0M554 296h0"/>
+  <use href="#puff" x="55" y="113"/>
+  <use href="#puff" x="340" y="27"/>
+  <use href="#puff" x="536" y="136"/>
+  <use href="#puff" x="273" y="272"/>
+  <use href="#puff" x="594" y="396"/>
+  <use href="#puff" x="184" y="363"/>
+  <use href="#puff" x="425" y="458"/>
+  <use href="#flake" transform="translate(197 39) rotate(-14) scale(.8)" opacity=".8"/>
+  <use href="#flake" transform="translate(416 135) rotate(20) scale(.65)" opacity=".65"/>
+  <use href="#flake" transform="translate(135 240) rotate(8)" opacity=".9"/>
+  <use href="#flake" transform="translate(507 261) rotate(-10) scale(.9)" opacity=".85"/>
+  <use href="#flake" transform="translate(22 363) rotate(23) scale(.6)" opacity=".7"/>
+  <use href="#flake" transform="translate(285 403) rotate(12) scale(.72)" opacity=".8"/>
+</svg>

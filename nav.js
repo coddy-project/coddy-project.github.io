@@ -218,3 +218,36 @@
       .catch(function () {});
   }
 })();
+
+// One New Year at the spaceport, through January 10 in the visitor's time zone.
+(function () {
+  var now = Date.now();
+  var end = new Date(2027, 0, 11).getTime();
+  if (now < new Date(2026, 11, 31).getTime() || now >= end) return;
+
+  var sky = document.querySelector(".launch, .atlas");
+  if (!sky) return;
+  var snow = document.createElement("div");
+  snow.className = "new-year-snow";
+  snow.setAttribute("aria-hidden", "true");
+  var style = document.createElement("link");
+  style.rel = "stylesheet";
+  style.href = "/assets/new-year/scene.css";
+  style.onload = function () {
+    if (style.isConnected) sky.prepend(snow);
+  };
+  document.head.appendChild(style);
+
+  // Timers can be suspended while the tab is hidden or in the back-forward cache.
+  function expire() {
+    if (Date.now() < end) return;
+    snow.remove();
+    style.remove();
+    window.clearTimeout(timer);
+    window.removeEventListener("pageshow", expire);
+    document.removeEventListener("visibilitychange", expire);
+  }
+  var timer = window.setTimeout(expire, end - now);
+  window.addEventListener("pageshow", expire);
+  document.addEventListener("visibilitychange", expire);
+})();

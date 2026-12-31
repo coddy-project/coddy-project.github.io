@@ -112,6 +112,12 @@ Open Graph and Twitter cards use `assets/og-flight-{en,ru}.jpg` for the homepage
 `assets/og-compare-2026-12-{en,ru}.jpg` for the latest comparison and `assets/og-compare-{en,ru}.jpg` for September. The Russian social titles and descriptions
 live in `scripts/build_ru.py`, separate from the page titles and search descriptions.
 
+From December 31, 2026 through January 10, 2027, `nav.js` loads the winter scene from
+`assets/new-year/` using the visitor's local date. Keep the regular card URLs in the source HTML.
+During the same dates in Moscow, `coddy-deploy/site.sh` points `og:image` and `twitter:image` at
+the matching JPEGs in `assets/new-year/` so crawlers see them without JavaScript. The scheduled
+January 11 publication restores the regular URLs even if the site commit hasn't changed.
+
 `index.html` carries JSON-LD (`Organization`, `WebSite`, `SoftwareApplication`, `FAQPage`) and a visible FAQ section, `compare/index.html` adds `Article`, `WebPage`, `BreadcrumbList` and `ItemList`; `robots.txt`, `sitemap.xml` and `llms.txt` live in the repo root. Quick checks:
 
 ```bash
