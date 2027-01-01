@@ -4230,7 +4230,7 @@ Automated checks: `features/onboarding_status.feature` with `external/httpserver
 
 ## Session goal
 
-When the session has a goal, a target mark sits on the plate over the composer, left of git's `+A −D` count, in the colour of the goal's status (in work, paused, needs you, done, budget used up); pointing at it shows the status and the objective. It appears only once `/goal` has set a goal, and a chat outside a git repository then gets the plate too, naming the folder. It opens the goal menu: the whole objective, the status and its reason, the supervisor's last check with a **verified** mark when the read-only verifier confirmed it, the requirement checklist, the continuations, checks, active time and tokens, then the model that checks it (**Checked by**) with the reasoning level of the check beside it (**Reasoning**: the level `/goal -r` chose, else the model's default level; no Reasoning for a model without levels), and the actions as icons, named in their tips: **Pause**, **Resume**, **Edit** (sends `/goal <new objective>` with the same checker, which replaces the goal and starts work) and **Clear** (asks first). A bare `/goal` sent from the composer opens the same menu and sends nothing; with no goal it offers a field to set one. The turns the supervisor starts show as one-line goal rows, not as your messages, live and after a reload. **Settings → Session goal** edits the `supervisor` keys. See [Session goal and supervisor](../features/session-supervisor.md).
+When the session has a goal, a target mark sits on the plate over the composer, left of git's `+A −D` count, in the colour of the goal's status (in work, paused, needs you, done, budget used up); pointing at it shows the status and the objective. The folder plate is available even outside a Git repository and without a goal. The mark appears once `/goal` sets a goal. It opens the goal menu: the whole objective, the status and its reason, the supervisor's last check with a **verified** mark when the read-only verifier confirmed it, the requirement checklist, the continuations, checks, active time and tokens, then the model that checks it (**Checked by**) with the reasoning level of the check beside it (**Reasoning**: the level `/goal -r` chose, else the model's default level; no Reasoning for a model without levels), and the actions as icons, named in their tips: **Pause**, **Resume**, **Edit** (sends `/goal <new objective>` with the same checker, which replaces the goal and starts work) and **Clear** (asks first). A bare `/goal` sent from the composer opens the same menu and sends nothing; with no goal it offers a field to set one. The turns the supervisor starts show as one-line goal rows, not as your messages, live and after a reload. **Settings → Session goal** edits the `supervisor` keys. See [Session goal and supervisor](../features/session-supervisor.md).
 
 ## Settings: compaction model
 
@@ -5868,7 +5868,7 @@ A held project hooks file surfaces in the transcript as a **notice-level system 
 
 A chat has four views beside the conversation: **Files**, **Terminal**, **Tasks** and **Edits**. On tablets, desktops and in Telegram, the chat header has Files, Terminal and Tasks buttons. The Tasks button shows the running and total counts when tasks exist. Git's count on the [plate over the composer](#the-plate-over-the-composer) opens Edits.
 
-In the compact phone layout outside Telegram, tap the folder above the composer to browse files, even outside a Git repository. The title row shows a task count only when there are tasks. If the count is absent or the title is hidden, choose **More → Background tasks**. The compact layout has no terminal button.
+In the compact phone layout outside Telegram, the title row shows a task count only when there are tasks. If the count is absent or the title is hidden, choose **More → Background tasks**. The compact layout has no terminal button.
 
 ![A running chat: the view buttons Files and Tasks at the top, and the plate over the composer naming the repository, the branch and git's count](../assets/views-toolbar-dark-1280.png)
 
@@ -5948,7 +5948,7 @@ optional line, `#/s/<id>/files?path=notes/readme.md&line=15`, so a reload opens 
 there. Escape or the close button returns to the chat and gives the focus back to
 what opened the window; whatever the dock showed stays under it, on a phone or a
 tablet too, and a click beside the window closes it the same way. Reopened, the window
-shows the files it had open, each at its line, and the address names the one on show. In a nonempty phone chat outside Telegram, the folder above the composer opens the tree regardless of remembered tabs. Opening a file or canvas directly shows that file.
+shows the files it had open, each at its line, and the address names the one on show. Once a chat starts, click the main folder above the composer to open its Files tree at any width, even outside a Git repository and regardless of remembered tabs. Opening a file or canvas directly shows that file.
 
 A path an answer names opens the same way. Written as inline code (`internal/foo.go:12`), as the target of a link or in the prose (internal/foo.go), it becomes a link once the server says it is a file of the chat's workspace (**`POST /coddy/sessions/{id}/workspace/stat`**). The link opens the file in a tab, on the line when the path names one (`:12`, `#L12`), and its address is the window's own, so a middle click opens the file in a new browser tab. A path in prose needs a folder and an extension, since prose is full of words with a slash; inline code may be a name alone (`README.md`, `Makefile`). A folder, a path outside the workspace, a name the workspace does not have and every path of an answer still arriving keep their original form. Inline code stays ordinary text. Select inline-code text and use the browser's normal copy command to copy it. Paths are asked about only in a chat; the documentation and a canvas card show them as text.
 
@@ -6115,10 +6115,16 @@ folder. There is no worktree-exit button or leave dialog at any width. Return wi
 or ask the agent to use `worktree_exit` ([Git worktrees](../features/worktrees.md)).
 The plate reads where the chat works again as soon as the agent's `worktree_open` or
 `worktree_exit` has finished, while the turn still runs, and after every turn of the chat, so it
-follows those tools and the `/worktree` command without a reload. The plate is git's: a running chat in a folder that is in no git repository has
-no plate, and its composer card keeps its rounded top. The count's right edge is the
+follows those tools and the `/worktree` command without a reload. The count's right edge is the
 improve-prompt wand's under it, and on a phone or a touch screen the count keeps its slim
 look with an invisible 40px hit area laid over it.
+
+In a project chat, the button with the project name has no folder count. It opens
+the current saved settings for that project. To change an additional folder's
+permissions, open its **Advanced settings**. **Save project** saves those and
+other shared settings without changing the chat's project. The editor checks the
+project ID and saved revision, so a chat cannot save to a replaced or deleted
+project. Each chat in the project picks up the changes on its next request.
 
 ### The edits window
 
@@ -11563,13 +11569,13 @@ coddy sessions delete sess_1234
 - Unit tests: `internal/session/filesystem_test.go` (the bundle layout and listing), `internal/session/rewind_test.go` (in-place truncation and artifact cleanup), `internal/session/rewind_undo_test.go` (the kept tail, when the undo ends, the restored UI log and tool call records), `external/cli/continue_test.go` (`-c` resolution), and in the SPA `external/ui/src/ui/messages/userMsgIndices.test.ts` (the user-message index an edit or a rewind names, a wake counting as a turn).
 
 
-# Features / Multi-folder projects
+# Features / Projects and folders
 
 Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/features/workspace-groups.md
 
-# Multi-folder projects
+# Projects and folders
 
-A project brings several folders together. All its chats share the same settings. If you rename the project, old and new chats stay under one heading in History.
+A project needs only a name and a primary folder. All its chats share the same settings. If you rename the project, old and new chats stay under one heading in History.
 
 ![Project editor with catalog-api and handbook folders](../assets/workspace-groups/workspace-groups-editor-dark-1280.png)
 
@@ -11581,11 +11587,23 @@ Each chat picks up changes before its next prompt. A running task keeps the sett
 
 ## Save and use a project
 
-In a new chat, select the primary folder, open **Project** and add folders. The question mark next to **Project** opens this guide in a new tab without closing the editor. Hover over a button at the bottom left or focus it to see its action.
+In a new chat, select the primary folder, open **Project** and enter a **Project name**. You can add other folders later. Removing the last additional folder keeps the project and its chats together in History.
+
+![Project editor with just the primary folder](../assets/workspace-groups/workspace-groups-primary-dark-1280.png)
+
+*Choose **Apply** to use the project in this chat or **Save project** to keep it for later.*
+
+The question mark next to **Project** opens this guide in a new tab without closing the editor. Hover over a button at the bottom left or focus it to see its action.
 
 Choose **Apply** to select a project for this chat. Coddy saves a new project automatically when you send the first message. If the folder already has a saved project, Coddy asks before replacing it. Cancel to keep your message as a draft. To save before sending a message, click the floppy disk (**Save project**).
 
-To edit a project, choose **Load saved project**, make your changes and choose **Save project** or **Apply**. Both update the settings for all chats in the project. **Apply** also selects the project for this chat.
+In a new chat, choose **Load saved project** to edit an existing project. Both **Save project** and **Apply** update its settings. **Apply** also selects the project for this chat.
+
+In an existing chat, click the project name above the composer. To change an additional folder's permissions, open **Advanced settings** for that folder, choose **Folder access** and click **Save project**. If someone else changed the project, reopen the editor to get the latest settings. Clicking the main folder instead opens its file tree.
+
+![Editing folder access from a project chat](../assets/workspace-groups/workspace-groups-access-dark-1280.png)
+
+*The chat editor saves changes to the same project. It cannot switch the chat to a different project.*
 
 ![Project editor on a phone with the storage icons and Apply in one row](../assets/workspace-groups/workspace-groups-editor-dark-390.png)
 
@@ -11593,7 +11611,7 @@ To edit a project, choose **Load saved project**, make your changes and choose *
 
 ![Coddy asks before replacing a saved project](../assets/workspace-groups/workspace-groups-replace-dark-1280.png)
 
-The [example definition](../../examples/workspace/group.json) assumes sibling directories `storefront`, `catalog-api` and `handbook`. Adjust the paths and branch to match your machine. From the repository containing the example, run:
+For a single folder, the JSON file for `coddy workspace set` can contain just `{"name":"Catalog"}`. The [example definition](../../examples/workspace/group.json) assumes sibling directories `storefront`, `catalog-api` and `handbook`. Adjust the paths and branch to match your machine. From the repository containing the example, run:
 
 ```bash
 coddy workspace set --cwd /projects/commerce/storefront --file examples/workspace/group.json
@@ -11613,7 +11631,7 @@ When you group History by project, you can press **+** next to a project name as
 
 ## Folders and instructions
 
-Each folder has a unique `name`, a `path`, and optional `description`, `branch`, `access`, `instructions`, `dependsOn` and `mcpTools`. Paths can be relative to the primary directory and must exist. Folders cannot overlap each other or the primary directory. `main` names the primary project in dependency lists; dependencies must name members and cannot form cycles. They describe relationships, not execution order.
+Each additional folder has a unique `name`, a `path`, and optional `description`, `branch`, `access`, `instructions`, `dependsOn` and `mcpTools`. Paths can be relative to the primary directory and must exist. Folders cannot overlap each other or the primary directory. `main` names the primary project in dependency lists; dependencies must name members and cannot form cycles. They describe relationships, not execution order.
 
 `access` defaults to `instructions`. This adds instructions without granting file permissions. With `workspace`, you can delegate to the project. Its files count as workspace files, so `accept_edits` can approve edits there without asking. `read_only` narrows the entire parent agent session to `read`, `glob`, `grep` and `print_tree`, subject to narrower restrictions; commands, writes and delegation are unavailable. This restriction is not an operating-system sandbox.
 
@@ -22458,6 +22476,8 @@ Source: https://raw.githubusercontent.com/coddy-project/coddy-agent/main/docs/re
 To start a chat in a [workspace tab](../features/extensions.md#workspace-tabs), send `{"path":"/srv/studio","workspaceTab":{"owner":"demo","id":"code","sha256":"…","tools":["read"]}}` to `POST /coddy/sessions/{id}/workspace` with a fresh session ID and an enabled API 4 UI package. A stale digest or invalid tool list returns 400. An existing session or mixed workspace operation returns 409. The workspace context and History rows carry `workspaceTab` as `demo/code`. `GET /coddy/sessions?workspace_tab=demo%2Fcode` filters before pagination and leaves the global activity badge unchanged.
 
 For [workspace groups](../features/workspace-groups.md), `GET /coddy/workspace/group?path=<cwd>` returns the saved group or `{"folders":[]}`; `PUT` at the same URL saves a Group body and `DELETE` forgets it. Before the first prompt, `POST /coddy/sessions/{id}/workspace` with `{"group": Group}` applies a group to a root session. Send it separately from path and branch changes. `GET /coddy/workspace/context` can include the group of an existing session.
+
+The `folders` array lists only additional folders. To use the primary folder alone, give the project a nonblank name. Send `{"group":{"name":"Catalog"}}` or `{"group":{"name":"Catalog","folders":[]}}`. The response can omit `folders` when the list is empty. To clear the selection before the first prompt without deleting the saved project, send `{"group":{}}`.
 
 Saved groups returned by `GET /coddy/workspace/group` include `id` and `revision`. For an older definition, the server derives these fields without changing the saved file. The optional `projectId` query parameter checks the saved group's ID. On success, the response is `{"projectId":"...","path":"...","group":{...}}`, with the confirmed ID, the primary workspace path and the saved group, including its `id` and `revision`. For a linked worktree, `path` is the corresponding folder in the main checkout, including any nested subfolder. A missing group, a mismatch, an explicitly empty value or a repeated `projectId` returns `404`.
 
