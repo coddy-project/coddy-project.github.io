@@ -4939,6 +4939,8 @@ Run `npm run check:git` in `external/ui` after building with `http,ui`. The chec
 
 ## Session list
 
+In **History**, group chats by project or folder and choose **Export project** from the heading's **⋮** menu. If the project has no chats, select it in the filter menu first. The filter menu also offers **Import project**, even when History is empty. A session ZIP opens the existing session import dialog; a project or source ZIP opens the project import preview. The selected node owns the operation. For the project archive options and destination, see [Projects](../features/workspace-groups.md).
+
 In **History**, choose **Export** from the saved chat row's **⋮** menu to open **Export session**. To import, select **Group by → Folder** and choose **Import session** from **⋮** immediately to the left of **+** in the folder heading. The **Import session** dialog fills in the full folder path and defaults to **No project** in the **Project** field. Selecting a saved project fills in its primary folder from the server. Selecting **No project** restores the original folder. See [Session export](../features/session-export.md#transfer-a-session-archive) for exporting and importing archives, including what to do when History is empty.
 
 ![History grouped by folder, with a plus on the heading](../assets/sessions-history-grouping-dark-1280.png)
@@ -11721,6 +11723,32 @@ When you group History by project, you can press **+** next to a project name as
 ![History grouped by project](../assets/workspace-groups/workspace-groups-history-dark-1280.png)
 
 *History grouped by project. A chat started without a project stays under **No project** even if you add its folder to a project later.*
+
+## Transfer a project ZIP
+
+In **History**, choose **Group by → Projects** or **Group by → Folder**, then open **⋮** beside the project or folder name. If the project has no chats, select it under **Projects** in the filter menu to show its heading. For a folder with chats from several projects, Coddy asks which one to export. For a single chat, see [Session export](session-export.md#transfer-a-session-archive).
+
+![Project menu in History](../assets/workspace-groups/project-archive-menu-dark-1280.png)
+
+*The project menu offers **Import session** and **Export project**.*
+
+1. Choose **Export project**. If prompted, select the project and click **Preview archive**. The full project ZIP includes eligible files and saved chats, including archived chats. Choose **Source files only** for a plain source ZIP without chats. In that mode, select **Include hidden files except excluded paths** to include ordinary dotfiles;
+2. Check the roots, file and chat counts, exclusions, warnings and blocked items. Wait for busy chats and resolve blocked roots before exporting. Select **Export** to download the ZIP;
+3. On the destination node, open the **History** filter menu and choose **Import project**. This works even when History is empty. Select the ZIP and preview it. For a project or source ZIP, choose a project name and optionally a destination model. If the name already exists, choose another. Import creates a new project; choose whether to open it or its restored chat. A session ZIP opens the existing session import dialog instead.
+
+![Project archive export and import flow](../assets/diagrams/project-archive.png)
+
+*The receiving node classifies the ZIP before import.*
+
+The full project format uses `manifest.json` with `format: "coddy.project"`, version `1`, and content-addressed `blobs/`. It preserves the portable project structure and exported chats. A source-only ZIP is a plain file tree; multiple source roots are placed under `main/` and `folder-N/` in that ZIP. On import, a plain source ZIP becomes one primary folder, so those entries do not become separate project roots. Session ZIPs use their own format and import route. See [Portable project archives](../reference/http-api.md#portable-project-archives) for HTTP requests.
+
+The receiving server creates a copy under `<home>/project-copies/<generated>/main`, with additional roots alongside it for a full project archive. It assigns new identities; it does not overwrite the original project. Branch selections, MCP tool lists and trust approvals do not transfer. Review the imported project and approve any project-local integrations separately. An instructions-only root contributes its top-level `AGENTS.md` and `DESIGN.md`, when present, rather than its other files.
+
+Full projects include ordinary dotfiles. Source ZIPs include them only when selected. If exclusions leave no files or folders, the preview blocks the source download. Coddy skips symbolic links, `.git`, `.coddy`, private keys and known credential paths such as `.env`, `.npmrc`, `.yarnrc.yml` and `.gitcookies`. Review other files and chats before sharing. ZIPs are not encrypted, and a filename filter cannot find secrets inside files.
+
+Missing or protected roots and additional roots that need a separate branch checkout block export. Repeat the preview if files change. Import rejects encrypted ZIPs, unsafe paths, links and names that collide after case folding or Unicode normalization. Limits are 1 GiB of expanded data, 512 MiB per source file, 10,000 files and a 4 MiB manifest.
+
+On an authenticated direct loopback connection, preview an export of a restored project to see its size and how many chats and other projects have identifiable references to its folders. **Forget saved entry** removes only the saved definition after confirmation. The files remain at the displayed path. The original ZIP and chats stay intact. Delete selected chats separately in History. Check who else uses the folders before removing any files manually.
 
 ## Folders and instructions
 
@@ -20327,7 +20355,7 @@ Use a full session archive to resume a chat on another Coddy server or restore a
 2. On the destination server, open **History** and select **Group by → Folder**. Click **⋮** immediately to the left of **+**, or right-click the destination folder heading, and choose **Import session**. The dialog fills in the full folder path and defaults to **No project**. If you choose a saved project, Coddy fills in its primary folder from the receiving server. If Coddy cannot find the project folder, enter its absolute path for the server to verify. Selecting **No project** again restores the original folder. Check the destination node before selecting the ZIP: selecting the file uploads it to that node for preview.
 3. Check the destination folder and model. Coddy selects the archived model by name if it is available, or the receiving server's default chat model otherwise. You can choose a different model. Destination controls and unavailable-model notices stay visible regardless of **Details**. Click **Import** to create a separate copy with new session IDs. After import, Coddy closes **History** and opens the new chat. Import does not start a model turn or restart tasks. To continue, send a message in the imported chat.
 
-If History is empty or the destination folder has no heading, either start a chat in that folder first or use [the HTTP import endpoint](../reference/http-api.md#portable-session-archives) to send the raw ZIP. The endpoint still accepts an optional project ID.
+To import into a saved project, choose **Import session** from its **⋮** menu. Coddy selects that project and looks up its primary folder. If History is empty or the destination has no heading, open the History filter menu and choose **Import project**. Select the session archive and preview it to open the existing session import dialog. You can also use [the HTTP import endpoint](../reference/http-api.md#portable-session-archives) to send the raw ZIP with an optional project ID. For project and source archives, see [Projects](workspace-groups.md).
 
 Both previews show the chat title, any tags, and the date and time of the last update. **Details** starts collapsed and holds the node, original folder, model, file count, size, exclusions, and dependencies. Export **Details** also includes a privacy note.
 
@@ -23108,6 +23136,27 @@ After a successful stats write for a session with known usage, `token_usage` als
 Cursor's model routes run `agent models`, preserving any bracketed IDs the CLI lists. The CLI does not list the available values for each model parameter; enter supported overrides as part of the model ID. Personal Cursor CLI usage is unsupported; team spending can be checked separately as described above. Status and logout accept `?proxy=`; login and draft model discovery accept `proxy` in JSON. Omit it to keep a saved row's setting, send an empty value or `inherit` to follow the process proxy, or send `none` to connect directly. Explicit proxy URLs for the CLI must use HTTP or HTTPS. Coddy does not read or copy Cursor credentials.
 
 After **`PUT`** **`/coddy/config`**, the next **`agent`**, **`plan`**, or **`ask`** turn uses the updated **`models`**, **`tools`**, and other fields from the swapped in-memory config. A changed **`mcp.project_trust`** is applied to idle active sessions before the save response completes and to future sessions; a session running a turn is reconnected when that turn ends. A reconnect that runs past the save's deadline leaves that session on the servers it already has and retries on its next turn, so one hanging server cannot strip the others.
+
+### Portable project archives
+
+`GET /coddy/projects/{id}/export?preview=1` previews a saved project on the selected server. Optional `path` disambiguates a legacy project record; `source=1` selects source files without chats, and `dotfiles=1` includes eligible hidden files. The response includes a `review` token, counts, exclusions, warnings and any reasons export is blocked. Download with `GET /coddy/projects/{id}/export?review=<token>` and the same options. An unknown project returns `404`. A missing or stale review, blocked root or changed source returns `409`; preview again before retrying. Each download returns a complete ZIP even if the request contains `Range`.
+
+`POST /coddy/projects/import?preview=1` accepts a raw ZIP with `Content-Type: application/zip` and classifies it as `kind: session`, `source` or `project`. Send a session ZIP to the existing `/coddy/sessions/import` route instead. For a source or project ZIP, POST the ZIP again to `/coddy/projects/import`, optionally with `name` and `model` query parameters. Import does not require a review token. A conflicting project name returns `409`; choose another name. Preview returns `200` and a successful import returns `201`. Both project routes use `/coddy` authentication and `Cache-Control: no-store`.
+
+A full project includes sources, ordinary dotfiles and chats. A source ZIP omits chats and excludes ordinary dotfiles unless `dotfiles=1`. Coddy excludes `.env`, `.yarnrc.yml`, `.gitcookies`, `.git`, `.coddy` and other known sensitive paths. The filter does not scan file contents. ZIPs are not encrypted.
+
+`GET /coddy/projects/{id}/copy` requires an authenticated direct loopback connection and a verified restored copy. It returns `revision`, `location`, `roots`, `files`, `bytes`, `chats` and `shared`. `chats` and `shared` count only identifiable references. Older records can lack a path, so zero does not prove that the folders are unused. After confirmation, `DELETE /coddy/projects/{id}/copy?revision=<revision>&confirm=forget` removes only the saved definition and returns `204`. Files, the original ZIP and chats remain. Invalid confirmation returns `400`, a policy denial `403`, an unavailable copy `404` and a stale revision `409`. Remote forwarding is not allowed for these operations.
+
+For example, after setting `base` to the server URL and configuring authentication as needed, preview a source-only export and use its `review` value for the download. Keep the same `source` and `dotfiles` values.
+
+```bash
+curl -fsS "$base/coddy/projects/PROJECT_ID/export?preview=1&source=1&dotfiles=1"
+curl -fsS "$base/coddy/projects/PROJECT_ID/export?source=1&dotfiles=1&review=REVIEW_TOKEN" -o project.zip
+curl -fsS -X POST -H 'Content-Type: application/zip' --data-binary @project.zip "$base/coddy/projects/import?preview=1"
+curl -fsS -X POST -H 'Content-Type: application/zip' --data-binary @project.zip "$base/coddy/projects/import?name=Imported%20project"
+```
+
+A plain source ZIP with multiple exported roots imports as one primary tree. A full `coddy.project` archive restores its portable root structure. See the [project guide](../features/workspace-groups.md#transfer-a-project-zip) for format and limitations.
 
 ### Capabilities of the selected node
 
