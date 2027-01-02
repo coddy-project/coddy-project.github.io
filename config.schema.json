@@ -731,6 +731,12 @@
       "description": "Filesystem and shell policy for built-in tools.",
       "additionalProperties": false,
       "properties": {
+        "git_tool": {
+          "type": "string",
+          "description": "When Coddy offers git_tool to the model. auto offers it only when system Git is not on PATH; always also offers it when Git is available; never hides it. Does not select a Git backend.",
+          "enum": ["auto", "always", "never"],
+          "default": "auto"
+        },
         "command_allowlist": {
           "type": "array",
           "description": "Commands that never require permission. An entry covers its command exactly or with arguments after a space; a line of several commands (&&, ||, ;, &, a pipe, a newline) runs without a prompt only when each of them is covered, and command substitution or a redirection always asks. On PowerShell and cmd.exe an entry covers only a command without operators. \"*\" allows all commands.",

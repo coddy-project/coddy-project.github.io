@@ -12069,12 +12069,21 @@ configured, creation requires `origin` and a successful refresh, even with
 
 Coddy uses the `git` executable when present and falls back to go-git only
 when it is absent. A failed native operation is not retried through go-git.
+This backend choice is independent of `tools.git_tool`
+([Git operations](../reference/tools.md#git-operations)).
+This setting does not affect the worktree tools.
 The built-in backend adds no credentials for remote access. A refusal or a failed fetch leaves the session in its
 original directory. Other errors the tool reports: an invalid branch name,
 `origin/HEAD` that resolves to nothing, the branch being checked out in the
 main checkout, and a worktree path that already exists on disk. Sessions whose
 cwd sits inside a git submodule resolve `repo_root` to nothing and group under
 their own folder in History.
+
+`git_tool` supports `extensions.worktreeConfig` with or without the `git`
+executable. When the extension is enabled, Coddy first reads the shared
+`$GIT_COMMON_DIR/config` file, then `$GIT_DIR/config.worktree` for the current
+worktree if that file exists. For example, `git config --worktree user.email`
+shows the email address set for that worktree alone.
 
 With the `git` executable, Coddy advances the main checkout to the fetched default commit only by a safe
 fast-forward: it must already be an ancestor, and a checked-out default branch
@@ -21382,6 +21391,7 @@ Filesystem and shell policy for built-in tools.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| `tools.git_tool` | string, one of `auto`, `always`, `never` | auto | When Coddy offers git_tool to the model. auto offers it only when system Git is not on PATH; always also offers it when Git is available; never hides it. Does not select a Git backend. |
 | `tools.command_allowlist` | list of strings |  | Commands that never require permission. An entry covers its command exactly or with arguments after a space; a line of several commands (&&, \|\|, ;, &, a pipe, a newline) runs without a prompt only when each of them is covered, and command substitution or a redirection always asks. On PowerShell and cmd.exe an entry covers only a command without operators. "*" allows all commands. |
 | `tools.ssh_connect_timeout` | integer | 30 | TCP dial timeout for SSH connections (ssh_run_command tool), in seconds. |
 | `tools.output_limits` | object |  | Maximum lines each tool result or error may return into the LLM context. Every enabled limit also applies a 64 KiB per-call byte safety ceiling so a huge single line cannot bypass it. 0 disables both limits for that tool. Unset fields fall back to the built-in defaults. |
@@ -22675,7 +22685,7 @@ The `background_*` tools are registered only while `tools.background` is enabled
 | `wallpaper_set` | At the user's request, preview a wallpaper in the active web chat. Pass either a workspace-relative picture path (`path`) or the name of an image generated in this session (`name`). Workspace pictures are copied to the session under the `share_file` limits. Gallery upload and application require confirmation. Unavailable in subagents and `run_evals_tool`. | `path` or `name` | always | agent |
 | `worktree_open` | Move the session into the [worktree](../features/worktrees.md) that holds a branch, or open one for it (new branches start at the fetched default branch of `origin`, or at this checkout's `HEAD` with `base: "head"` or no remotes); with `path` instead, enter an existing worktree, a detached one too, creating and fetching nothing. A `branch` written as `<remote>/<name>` opens the local `<name>` tracking that remote branch. A new worktree gets a copy of the ignored files the main checkout's `.worktreeinclude` names, listed in `included` | `branch` or `path`, `base` | always | agent |
 | `worktree_list` | List the worktrees of the session's repository, the main checkout first, with where each stands: branch, last commit, uncommitted and unpushed changes, ahead and behind the default branch, locked or gone, which one is the session's and which other sessions work in each | none | none | agent, plan, ask |
-| `git_tool` | Run one [Git operation](#git-operations) in the session folder, with or without the `git` executable | `action`, `paths`, `branch`, `revision`, `message`, `url`, `staged`, `limit`, `offset` | always | agent |
+| `git_tool` | Run one [Git operation](#git-operations) in the session folder, with or without the `git` executable; `tools.git_tool` decides when it is offered | `action`, `paths`, `branch`, `revision`, `message`, `url`, `staged`, `limit`, `offset` | always | agent |
 | `git_branch_list` | List local branches in the session repository without changing it | none | none | agent, plan, ask |
 | `git_branch_create` | Create a local branch at the session checkout HEAD without switching or overwriting | `branch` | always | agent |
 | `worktree_exit` | Move the session from its [worktree](../features/worktrees.md) back to the main checkout. `action` `auto` (the default) removes the worktree and its branch when it holds nothing of its own and keeps it otherwise, saying why in `kept`; `keep` keeps it; `remove` removes it or refuses: removal is refused with uncommitted changes unless `discard_changes` (they are kept as a snapshot under `refs/coddy/worktree-snapshots/`, which `git stash apply --index` brings back), and always on commits no branch, remote branch or tag holds, with initialised submodules or a git repository of its own inside it, for a locked worktree, while another session of this process or a background task works in it, and for a worktree Coddy did not open; the branch goes too only when another branch, a remote branch or a tag holds every commit of it | `action`, `discard_changes` | always | agent |
@@ -22696,7 +22706,17 @@ On Bash hosts, `run_command` reads the exported environment from a fresh interac
 
 ## Git operations
 
-`git_tool` runs one action per call in Agent mode. Coddy uses the system `git` when it can find it and go-git otherwise. A failed operation does not switch backends. Use `worktree_open` and `worktree_exit` to move the session between checkouts.
+`tools.git_tool` controls when the model sees `git_tool` in Agent mode. Choose **Git tool** under **Settings → Tools and permissions** or set the value in `config.yaml`:
+
+- `auto` (default): only when `git` is absent from the PATH of the machine running Coddy, as on Android without Git.
+- `always`: whether `git` is installed or not.
+- `never`: the tool stays hidden.
+
+The probe checks the executable alone; whether the session may run shell commands does not affect it. Mode allowlists, toolset presets and subagent narrowing still apply. Each call runs one action, through the system `git` when found and go-git otherwise, with no retry through the other backend. The worktree tools do not follow the setting. Use `worktree_open` and `worktree_exit` to move the session between checkouts.
+
+![The tools.git_tool setting in the Tools section of Settings](../assets/tools/git-tool-settings-dark-1280.png)
+
+*The **Git tool** setting under **Settings → Tools and permissions**.*
 
 - Inspect the checkout with `status`, `diff`, `log`, `show`, `branches`, `refs`, `tags`, `remotes` (names only) or `worktrees`. `log` takes `offset` and `limit` (default 20, maximum 100). `show` accepts `HEAD` or a full commit ID in `revision`.
 - `init` starts a repository on `main` unless you pass another `branch`. `clone` needs an empty session folder and a `url`. `branch_create` creates a local branch at `HEAD` without switching. `switch` selects an existing local branch in a clean checkout. `tag_create` takes a new tag name in `revision` and makes a lightweight tag at `HEAD`.
