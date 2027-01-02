@@ -150,6 +150,17 @@ class PrivacyTest(unittest.TestCase):
                 self.assertIn(text, page)
         self.assertNotIn("store remote server tokens in WebView local storage", page)
 
+    def test_mobile_zip_disclosures(self) -> None:
+        page = read("privacy/mobile/index.html")
+        for text in ("Coddy previews ZIP files on your device",
+                     "Coddy sends the entire archive to that server for preview, before you confirm the import",
+                     "Previewing or importing a ZIP does not by itself send it to an AI model",
+                     "Coddy does not encrypt exported ZIP files",
+                     "the storage provider you choose receives the archive",
+                     "Removing the app does not delete the original ZIP, exported files or copies sent to a remote server or another app"):
+            with self.subTest(text=text):
+                self.assertIn(text, page)
+
     def test_response_report_disclosures(self) -> None:
         for product, repo, opener in (("mobile", "coddy-mobile", "embedded WebView"),
                                       ("agent", "coddy-agent", "external browser")):
