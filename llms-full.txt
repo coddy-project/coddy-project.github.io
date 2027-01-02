@@ -5019,7 +5019,7 @@ In **History**, choose **Export** from the saved chat row's **⋮** menu to open
 - **What can be done to one conversation is behind its ⋮**: **Pin to the top**, **Rename** and **Tags** - the three that change where the row sits or what it says about itself - then below a rule **Archive** and **Delete**, the two that take the conversation out of the list, with delete in the destructive colour. An icon per action cost the title a button's width each and put a delete one mis-click away; inside the menu the actions have room for their words. One menu is open at a time, **Escape** closes it, and it is portaled out of the drawer so it is not cut off at the edge (it flips above the row near the foot of the window).
 - **Pinned conversations are one group at the top**, headed **Pinned** and set apart by a rule, in every grouping mode: they are a single list the operator keeps by hand, not a stripe running through every group - the same conversation at the top *and* inside its folder would raise the question of which one dragging moves.
 - **The pins are reordered by dragging the row itself**: with a mouse, press and move it (a plain click still opens the conversation); with a finger, hold the row for a moment, then drag (a quick swipe still scrolls the list). the drag is driven by **pointer events** (HTML5 drag-and-drop never starts from touch) and the list shows where the drop would land rather than a row following the pointer, which survives a scroll and costs no compositing layer. The dropped order is written with **`POST /coddy/sessions/pins/reorder`**, which takes the **whole** order, and a new pin goes **above** the ones already there. The row does not move on the client - the order is the server's answer - so the list is re-read after the change.
-- **An archived conversation is dimmed in the list and cannot be written to**: its row is muted, and opening it replaces the composer with a notice saying it is archived and one button that takes it back out. Nothing is refused on the server - the archive is a shelf, not a lock - but leaving the composer there would invite a prompt that silently undoes the operator's own *not now*. The composer learns this from **`GET /coddy/sessions/{id}/messages`**, which carries **`archived`**: the session listing skips the archive, so the conversation on screen may be in no page the client holds.
+- **An archived chat** is dimmed in the list. An archive notice and **Unarchive** replace the composer. Descendants show just the notice. The server refuses new messages until the chat is restored. In **`GET /coddy/sessions/{id}/messages`**, **`archived`** marks the archive and **`archivedByParent`** means you must restore an ancestor first.
 - **Archiving** takes a conversation out of the working list without deleting it (**`PATCH`** with **`archived`**). The row leaves the list at once, the request goes behind it, and the list is not read again, so the rows scrolling has loaded and the place in the list stay where they were - the next conversation to archive is right there. A refused request puts the row back where it stood and says so on the row itself (*The conversation was not archived*), because the top of the list, where a list error shows, is usually out of view by then; the note goes when you try again or close History. A listing already on its way when the request settled cannot put the row back, and the next page starts one row earlier for each conversation archived out of the loaded part, so none falls between two pages. An archived row carries the archive **mark** beside its title - the state a conversation is in, not a label among its tags - and the same menu item puts it back. Archiving the conversation that is on screen swaps the composer for the same archived notice at once, and putting it back brings the composer back - the flag follows the **`PATCH`** answer, so it does not wait for the next transcript load. The **Status** filter remembers what it was set to, so a session put aside stays out of the way until the operator asks for it.
 - **Tags** of a row render under its title as small chips (the title keeps the first line to itself). They are proposed by the title generation, edited by hand in the **Tags** editor of the row menu, and written by the model's own `session_describe` tool ([Sessions](../features/sessions.md#tags-and-the-archive)).
 - **A chat being named** - the `POST /coddy/describe` call of a new chat's first message - shows a shimmering bar where its title will be, on its History row and in the chat header, and two short bars where its tags will be, instead of the first message (a `/rpa-init` token) or *New chat*. Both take the name and the tags the moment the call answers; an empty answer, a failure or 30 seconds without one end the placeholder too, and a name that arrives later still lands. The bars stand still under `prefers-reduced-motion`. A first message that runs a command is named by what the command does ([Sessions](../features/sessions.md#tags-and-the-archive)).
@@ -5271,7 +5271,7 @@ On phones and tablets outside the Telegram Mini App, the message field starts at
 
 *A selection in an answer offers Quote; a sent prompt shows the passages it quotes, dark theme at 1280 px*
 
-Select text anywhere in the transcript - an answer, a prompt, a tool card - and a **Quote** button appears by the selection once it rests (`data-testid="transcript-quote"`, **`chat/TranscriptQuoteButton.tsx`**). With a mouse it stands above the selection; on a touch screen below it, since the browser's own selection menu takes the space above. It keeps between the chat header and the composer and leaves when the selection collapses or scrolls out of view. The chat's title, the composer and anything outside the transcript offer nothing, and neither does an archived chat, which has no composer.
+Select text anywhere in the transcript - an answer, a prompt, a tool card - and a **Quote** button appears by the selection once it rests (`data-testid="transcript-quote"`, **`chat/TranscriptQuoteButton.tsx`**). With a mouse it stands above the selection; on a touch screen below it, since the browser's own selection menu takes the space above. It keeps between the chat header and the composer and leaves when the selection collapses or scrolls out of view. The chat's title, the composer and anything outside the transcript offer nothing, and neither do an archived chat or its descendants, which have no composer.
 
 - **What a press does** - the passage goes into the draft as Markdown quote lines (`> `, a bare `>` for a blank line), after what is already written with a blank line on both sides and an empty line under it to write on; the selection is cleared and the caret goes to the end of the draft (the field takes the focus wherever the app may focus it, so not on a phone, where focus opens the keyboard). Quote again and the passages pile up in the order they were taken (issue #342).
 - **The draft is plain text** - a quote is part of the draft, so whatever keeps, queues or brings back a draft keeps its quotes too, and removing one is editing the text. The model reads it as a Markdown quote; the documentation reader's **Ask about the selection** quotes the same way (**`chat/quoteDraft.ts`**).
@@ -5745,8 +5745,8 @@ The inline approval gate is implemented by **PermissionPromptSection** and **Per
 
 - Render the card only for a pending permission request. Read-only tools render their normal timeline row only; there is no informational no-approval card, checkmark, or explanatory sentence.
 - Header: human action question plus one raw tool-id badge. The preview header is reserved for the path, shell, or operation scope so the tool name is not duplicated.
-- Actions use the server-provided labels unchanged (**Allow**, **Allow always**, optional **Always allow `<program>`**, **Reject**). The options list is rendered from the SSE payload, so a fourth button needs no client change beyond layout.
-- While the session asks, the server adds the session switches before **Reject**: **Bypass for this session** (**`allow_session_bypass`**, drawn in red, **`permission-prompt-btn--session-bypass`**) and, for a file write, **Allow edits for this session** (**`allow_session_accept_edits`**, **`permission-prompt-btn--session-edits`**). Either approves the call and switches the session, and the permission chip follows from the settings event ([Session settings](../features/session-settings.md#switching-from-the-permission-dialog)).
+- The web UI translates the options the server sends over SSE: **Allow**, **Allow always**, **Always allow `<program>`** when available, and **Reject**.
+- In **Ask first** mode, the red **Bypass** button (`allow_session_bypass`) comes before **Reject**. Its tooltip and accessible name are **Bypass for this session**. For file writes, the dialog also offers **Allow edits for this session** (`allow_session_accept_edits`). Either button approves the tool call and changes the permission mode for the session. The permission chip updates when the settings event arrives ([Session settings](../features/session-settings.md#switching-from-the-permission-dialog)).
 - The program-wide option only reaches the client for **run_command** on a single plain invocation. Its label already names the exact grant (**`curl`**, **`git status`**), so the card must render it verbatim rather than re-deriving a program name.
 - Match the prompt to its **tool_call** by **toolCallId** and prefer that row’s **argsText**; fall back to **Arguments:** content in the permission payload.
 - A turn the server woke on its own asks here too. Its prompt arrives on the composer relay the tab follows, is persisted as the session's pending prompt (so a reload restores it like any other), and the first answer from any client - this tab, another one, a console following the turn - settles it.
@@ -5834,7 +5834,7 @@ Automated checks:
 - **external/ui/src/ui/tasks/taskStatus.test.ts** (timing, progress, overdue, poll cadence, start-time ordering, grouping, agent task helpers)
 - **external/ui/src/ui/tasks/BackgroundTasksPanel.test.tsx** (one card shape for every task, the tag and the title, the card as one control with Stop apart, expanding in place with the command, copy, output and foot, several cards open at once, a card the shell points at, output re-read while a task runs, the finished counter, Clear, Show transcript on the folded card and said once, empty and error states)
 - **external/ui/src/ui/tasks/api.test.ts** (paths, headers, offline degradation)
-- **external/ui/src/ui/chat/ChatHeader.test.tsx** (the Files and Tasks buttons, task counts excluding system tasks, tooltips and `aria-pressed`), **external/ui/src/ui/changes/workingCopy.test.tsx** (one read of git's report per chat, read again on the server's word, a finished tool call and the page's focus) and **ChatScreen.test.tsx** (the toggle, the count on the plate only while git reports changes, nothing under the transcript)
+- **external/ui/src/ui/chat/ChatHeader.test.tsx** (the Tasks button, task counts excluding system tasks, tooltips and `aria-pressed`), **external/ui/src/ui/changes/workingCopy.test.tsx** (one read of git's report per chat, read again on the server's word, a finished tool call and the page's focus) and **ChatScreen.test.tsx** (the toggle, the count on the plate only while git reports changes, nothing under the transcript)
 - **external/ui/src/ui/tasks/backgroundTaskCss.test.ts** (panel docking, the tag, the stretched click surface with Stop above it, the hover tint, the bounded output box, the header control, the live line on a phone, reduced motion)
 - **external/ui/src/ui/messages/ToolCallMessage.test.tsx** (the background row: its label, the task clock in the duration slot, and that no outcome leaks onto the row)
 
@@ -5885,7 +5885,7 @@ A held project hooks file surfaces in the transcript as a **notice-level system 
 
 ## Views of a chat
 
-A chat has four views beside the conversation: **Files**, **Terminal**, **Tasks** and **Edits**. On desktop and in Telegram, the chat header has Terminal and Tasks buttons. At any width, select the folder above the composer to open Files. If there is no folder button, as in archived and child chats, use **Files** in the header. The Tasks button shows the running and total counts when tasks exist. Git's count on the [plate over the composer](#the-plate-over-the-composer) opens Edits.
+A chat has four views beside the conversation: **Files**, **Terminal**, **Tasks** and **Edits**. On desktop and in Telegram, the chat header has Terminal and Tasks buttons. At any width, select the folder above the composer to open Files. You can also press **Ctrl+Shift+F** (**Cmd+Shift+F** on macOS), even in an archived chat. The Tasks button shows the running and total counts when tasks exist. Git's count on the [plate over the composer](#the-plate-over-the-composer) opens Edits.
 
 In the compact mobile layout outside Telegram, the title row shows a task count only when there are tasks. If the count is absent or the title is hidden, choose **More → Background tasks**. In an existing chat, **More → Terminal** stays visible even when the title is hidden. If the selected node lacks a shell, the menu explains why the terminal is unavailable. If the selected agent has no `git` executable, it uses its built-in Git backend for the graph, worktrees and Edits.
 
@@ -5965,7 +5965,7 @@ under a moving board is drawn again on every frame. The guide is
 
 The **Files** window shows the session's workspace over the chat, the way the
 documentation reader does: the tree on the left, the files opened from it as tabs on
-the right. Click the folder above the composer or, if there is none, **Files** in the chat header.
+the right. Click the folder above the composer or press **Ctrl+Shift+F** (**Cmd+Shift+F** on macOS).
 You can also press `Ctrl+Shift+F` or click a workspace mention in a sent message, a file tool's path, the card of a shared file or a path an answer names. Its address keeps the file and an
 optional line, `#/s/<id>/files?path=notes/readme.md&line=15`, so a reload opens it
 there. Escape or the close button returns to the chat and gives the focus back to
@@ -6265,7 +6265,15 @@ Automated checks:
 
 ### Subagent transcripts
 
-A child transcript opens from the Tasks panel or by URL and stays out of History. Attach files in the child composer and send them with text or on their own. The request uses `POST /coddy/sessions/{childID}/subagent-message`. Attach up to four nonempty files, 4 MiB each and 8 MiB total. Safe names such as `отчёт.pdf` and `report (final).pdf` are kept. Raster images require a multimodal child model. SVG is sent as a document and does not require vision. A live child in this server receives steering in its own run, at any nesting depth. For Cursor CLI and ACP, the message waits for the current provider prompt to finish and goes into the next prompt of the same run, without interrupting the provider. A finished native child can resume in the same transcript only through its original, promptable parent. `subagent.directMessage` in the messages response tells the UI whether to offer a composer. Scheduler and system runs, and live runs owned by another process, stay read-only. Once their runs end, nested children and children using ACP or Cursor CLI have read-only transcripts. A stopped run or one that reaches its step limit can discard unread steering. Generic `POST /v1/responses`, ACP `session/prompt`, console prompts, run-plan requests and background wakes remain refused for children. The header pill shows only the agent name, for example **general**, without an icon or a Subagent prefix. The short task label, such as **Check Linux builds**, appears to its right. An eligible child uses the shared composer layout; unsupported controls remain visible but disabled. Above the message box, the back-to-parent control is on the left and expand on the right. Ineligible children retain a read-only notice. When the child's effective model is a configured backend model, both the child composer and the read-only notice offer the context ring. The ring measures the child session's own breakdown against its own model's window: `contextWindow` from that session's stats when the stats identify this model, otherwise the model's `maxContextTokens`. Click, Enter or Space opens the same breakdown popover with the cumulative token rows; **Compact now** stays unavailable, and opening the ring only refreshes stats. If the model is not a configured backend, the notice keeps the model line and navigation link without a ring. See [Subagents](../features/subagents.md#child-sessions).
+Open a child chat from **Tasks** or follow its link. Children stay out of History. You can send messages and attachments to any child, including a scheduled run. Archiving a chat also locks its descendants until you restore it.
+
+During a local run, the child reads your message at the next step. Cursor CLI and ACP read it at the next provider prompt. Stopping the run or reaching its step limit can discard an unread message. After the run, an ordinary subagent resumes under its parent's checks and tool limits. In a finished scheduler run, you can ask about the result without repeating the job or reusing its permissions.
+
+All chats use the same composer. The web UI sends child messages through `POST /coddy/sessions/{childID}/subagent-message` and messages to the job itself through `POST /v1/responses`. Child chats cannot run plans or rewind. See [Subagents](../features/subagents.md#child-sessions).
+
+![Scheduler run transcript with composer](../assets/web-ui/scheduler-run-composer-dark-1280.png)
+
+*Ask about the report in the scheduler run chat.*
 
 ![Child session context breakdown](../assets/subagent-context-open-dark-1280.png)
 
@@ -6273,12 +6281,10 @@ A child transcript opens from the Tasks panel or by URL and stays out of History
 
 Automated checks:
 
-- **external/ui/src/ui/chat/subagentTranscript.test.ts** (marker parsing, bare `readOnly`)
-- **external/ui/src/ui/chat/SubagentReadOnlyNotice.test.tsx** (copy with and without a name, parent link href, same-tab open vs modifier click, child context ring and popover)
-- **external/ui/src/ui/chat/ChatScreen.test.tsx** (eligible children get the message box; other children retain the notice)
-- **external/ui/src/ui/chat/subagentReadOnlyCss.test.ts** (notice and link use theme tokens)
+- **external/ui/src/ui/chat/subagentTranscript.test.ts** (child and scheduler metadata parsing)
+- **external/ui/src/ui/chat/ChatScreen.test.tsx** (child chats use the same composer unless archived)
 - **external/ui/src/ui/chat/PlanDocumentSection.test.tsx** (a card without action handlers has no footer, a read-only editor and no autosave)
-- **external/ui/src/ui/messages/MessageList.test.tsx** (plan card on a read-only transcript renders without Run plan and Discard)
+- **external/ui/src/ui/messages/MessageList.test.tsx** (plan card in a child chat renders without Run plan and Discard)
 - **external/ui/src/ui/i18n/messagesParity.test.ts** (new keys exist in every dictionary)
 - **external/ui/src/ui/settings/settingsSections.test.ts** (translated label and blurb for the `subagents` config tab, which is a hybrid tab keeping its schema key)
 
@@ -6653,11 +6659,11 @@ Guide: `docs/operate/swarm.md`. Visual contract: `DESIGN.md` (**Swarm screen**).
 
 - The **Swarm** rail entry appears only where `GET /swarm/info` answers, so a plain
   agent never shows it. It sits at the foot of the rail, above **Docs** and **Settings**.
-- On a relay the swarm map **is** the home screen: no composer, no `ChatScreen`,
-  no History entry and no Scheduler entry, because a relay holds no sessions of
-  its own. The environment menu stays at the foot of the rail there too, in the
-  map's empty and error states as well, so an unavailable relay does not remove
-  the way to change environments.
+- On a relay that reports `agent: true` for the current credential, the host's
+  chat and History are available, and you can close the swarm map to return to the
+  chat. For a swarm-only connection, the map is the home screen and the rail hides
+  History and Scheduler. The environment menu stays at the foot of the rail even
+  when the map is empty or the relay is unavailable.
 - **Clicking a node on the map switches to it** and leaves the map open over
   it, the node now ringed; what to do there is the next click. There is no list
   of nodes under the map and no filter chips: from a node, every ordinary screen
@@ -9970,10 +9976,9 @@ https://github.com/user-attachments/assets/2a26f40a-97dd-46ef-b554-80e53602ed44
 
 *A three-minute recording on 1.3.0: two relays and three nodes in the console, then the relay as a remote of a laptop's web UI, the map in Graph layout, a permission answered across two relays, and the Files and edits windows of a node behind both relays. The file is in the repository as [swarm.mp4](../assets/video/swarm.mp4).*
 
-A **swarm** is a set of coddy nodes reached through one or more **relays**. A relay is a
-stateless meeting point: nodes register into it, it carries requests to them, and it merges
-their session lists into one. It stores nothing of its own, so what it reports is only ever a
-live view of what the nodes told it.
+A **swarm** is a set of Coddy nodes reached through one or more **relays**. A relay accepts
+node registrations, forwards requests and merges node session lists into a live view. A
+process that also runs an agent keeps its own sessions separately from the swarm registry.
 
 Built with `-tags swarm`, which is part of the shipped set (`FULL_TAGS` in the **Makefile**), so
 the release binaries, the Docker image, the Linux packages and the Homebrew formula all carry the
@@ -10026,11 +10031,31 @@ swarm:
 coddy serve --swarm-auth-token "$CLIENT_TOKEN" --swarm-pairing-token "$PAIRING_TOKEN"
 ```
 
-A relay that should do nothing else adds `--http=false`. One that is also an ordinary agent leaves
-the API on, and then serves both: its own sessions on `httpserver.port`, the fleet on `swarm.port`.
-Such a process registers into each relay of `swarm.join` once, as a relay: the relay speaks for the
-process, so its parents reach the nodes behind it, and its own sessions stay on `httpserver.port`.
-Give its join entries the relay's address, the one on `swarm.port`, as `advertise_url`.
+Use `--http=false` to run a standalone relay. With HTTP enabled (the default), the same
+process can serve as both relay and agent on `swarm.port`. Send a bearer token explicitly
+accepted by **both** the relay and the host HTTP server. The local agent API on `swarm.port`
+then uses the same chats, history, workspaces and models as `httpserver.port`. For that
+request `GET /swarm/info` includes `"agent": true`. With HTTP disabled or without a token
+accepted by both policies, clients that can use the relay still get the map and limited
+relay settings. An open HTTP policy does not count as explicit token acceptance.
+
+A valid signed workspace media or canvas capability link needs no bearer for a `GET` of
+that resource. Creating the link requires full authentication. The link grants no other access.
+
+To opt in, set `CODDY_RELAY_AGENT_TOKEN` in the service environment and reference it in both
+sections of `config.yaml`. Use a separate pairing token for node registration.
+
+```yaml
+httpserver:
+  auth_token: "${CODDY_RELAY_AGENT_TOKEN}"
+swarm:
+  enable: true
+  auth_token: "${CODDY_RELAY_AGENT_TOKEN}"
+```
+
+A dual-role process still registers once with each relay in `swarm.join`. Use its relay address
+on `swarm.port` as `advertise_url` so its parents can reach the nodes behind it. Going through
+a parent relay's mount does not grant access to the child relay's local agent API.
 
 A node joins by listing the relay in its own configuration:
 
@@ -10047,10 +10072,16 @@ swarm:
 `swarm.join` is honoured by every `coddy serve` process, whether or not it runs a relay of its
 own. That symmetry is how relays chain.
 
-Set `swarm.join[].token` explicitly when possible; a credential dedicated to the parent relay is
-recommended, and an explicit value always wins. When a relay omits that token, it falls back to its
-configured `swarm.auth_token` so the parent can enter the child relay through its mount. Agents do
-not receive this fallback: an agent with no join token registers with no node credential.
+For a relay joining a parent, set `swarm.join[].token` to a separate token that this relay accepts
+and the host HTTP API does not. Without an explicit join token, a relay sends its configured
+`swarm.auth_token`. Ordinary agents without a relay keep their existing join behavior and have
+no such fallback. Relay startup refuses any explicit or fallback join token that the enabled
+host HTTP server accepts, including tokens supplied through flags, even if the relay does not
+accept that token. Reserved parent tokens cannot authenticate to the host API on either port.
+If the host has only reserved bearer tokens, it does not fall back to unauthenticated access.
+Token fingerprints survive hot reloads, even after removal of a join entry. A full restart
+forgets them. Rotate any tokens previously shared with a parent before restarting to enable
+dual-role access, and use a separate dual-role token.
 
 Names are optional. A join entry without `name` claims the host name of the machine it runs on
 (dots become dashes, since the name is a path segment), and a relay without `swarm.name` goes by
@@ -10186,6 +10217,157 @@ warrant one is a node the relay still knows but cannot reach - including a lease
 stale, which would otherwise vanish silently and make "this machine is down" look exactly
 like "this machine has no work".
 
+## Delegating work across the swarm
+
+![Diagram of a relay delegating work and nodes exchanging messages](../assets/diagrams/swarm-dispatch.png)
+
+*The agent on the relay dispatches work and returns results to the originating chat. Peer messages do not start a turn.*
+
+In a build with the `swarm` tag, an agent in Agent mode can use `swarm_nodes` to discover
+node routes and `swarm_dispatch` to send work to them. On the machine running the relay,
+omit `relay` to use its mounts directly. The tools do not read the relay's authentication
+flags. To use a remote relay from any agent, configure its `name` and `url` under
+`httpserver.remotes`, with a `token` or a stored client credential (`token_ref`). The URL
+must use HTTPS or HTTP with a literal loopback address. Set `relay` to the configured name,
+not the URL. A `swarm.join` entry alone gives the agent no client access.
+
+For example, `swarm_nodes({relay: "fleet"})` reads the named relay's topology. A request to
+`swarm_dispatch` can send a task along a route that topology lists:
+
+```json
+{"relay":"fleet","tasks":[{"node":"inner/west","prompt":"Summarize the test status in this workspace."}]}
+```
+
+`swarm_dispatch` requires permission and is unavailable to subagents or in confined workspaces.
+It runs 1-8 agent turns concurrently, with a 10-minute
+limit for the call. Each destination uses its own workspace and permissions. Send only work
+and context the user wants shared with that destination. Results follow
+input order and include per-task failures. Use a returned `session_id` with the same destination
+for a follow-up. Omit `node` only to ask a named remote relay's own agent to coordinate. That
+requires dual-role access for the remote client credential.
+
+To keep working while the destination agents run, pass `background: true`. Coddy uses
+the existing background task system to track each dispatched turn separately and returns
+the task IDs. `notify_on_finish` defaults to `true` on surfaces that can wake the agent.
+Without a wake notification, use `background_wait` to wait or `background_output` to read
+the result. Use `background_stop` to stop a task by ID.
+
+For example, ask the controller to "Check the build status on `east` and `inner/west` in
+parallel and wait for both reports." For a longer run, ask it to "Start the two checks in
+the background and resume work on your own when you get the results."
+
+Coddy limits delegation to two levels of agent turns. A remote coordinator can delegate once
+more, but its workers cannot dispatch again. `X-Coddy-Swarm-Depth` records this depth on
+delegated `POST /v1/responses` requests. It tracks delegated turns, not transport hops, and grants no permissions.
+
+### Dispatch on a schedule
+
+Enable `scheduler.enable` and `swarm.enable` in the relay configuration. Create a
+[scheduler job](scheduler.md) in `checks.md`. It will run daily at 03:00 UTC.
+
+```markdown
+---
+description: Check build and lint
+schedule: "0 3 * * *"
+mode: agent
+permission_mode: bypass
+---
+
+Use swarm_nodes to check availability. Use swarm_dispatch to ask east for the result of the
+latest build and west for the result of the latest linter run, if each node is available. Wait
+for the responses in this run and report unavailable nodes and errors.
+```
+
+If `permission_mode` is unset, the scheduler defaults to `bypass`. In this mode,
+`swarm_dispatch` does not require separate approval in scheduled or manual runs. With `ask`
+and `accept_edits`, the scheduler denies a call if nobody can approve it. Hooks still apply.
+If a hook requires approval, `bypass` does not replace it.
+
+Allow the job only the tools it needs. Each node has its own workspace, tools and permissions.
+Grant each node only the access its task needs.
+
+Background task completion does not resume a scheduled run. Call `swarm_dispatch` without
+`background: true`, or wait for responses with `background_wait` in the same run.
+
+### Read-only scripts on other nodes
+
+On each target HTTP agent, opt in through YAML. The default is `false`, and Web UI JSON
+settings saves cannot turn it on.
+
+```yaml
+swarm:
+  allow_remote_evals: true
+```
+
+Configure a separate HTTP bearer for each destination. For a registered agent, set that
+same bearer as `swarm.join[].token` on the relevant join, whether direct or tunneled.
+Do not use a lease secret or pairing token as the HTTP bearer.
+Keep credentials and sensitive file contents out of scripts, transcripts and examples.
+
+To read `status.txt` through the local relay, pass these arguments to `swarm_dispatch`:
+
+```json
+{"tasks":[{"node":"lower/leaf","code":"return await tools.call(\"read\",{path:\"status.txt\"})","timeout_seconds":10}]}
+```
+
+![Permission request for a script on lower/leaf](../assets/swarm/remote-eval-approval-dark-1280.png)
+
+*Check the destination, script and timeout before approving the request.*
+
+Add `"relay":"fleet"` at the top level to use a named remote relay instead. Discover relay
+routes with `swarm_nodes`. To use only the live registration at a parent, use `"join":"join:1"`
+with the actual `join:N` or unambiguous parent label from `swarm_peers`, instead of `relay`.
+Discover paths such as `lower/leaf` with `swarm_peers` on that join. Peer dispatch requires an
+explicit join and accepts `code`, not `prompt` or `session_id`.
+
+A live agent registration sees direct siblings and routes down through sibling relays to
+child tiers. It does not automatically see back up the hierarchy. A relay registration is
+transit only, not a peer caller or inbox. Messages go only to direct sibling agents. The swarm
+hop cap is four. These rules apply to the selected parent join. Separately configured admin
+remotes or reciprocal connections can grant other routes, so this is not an isolation boundary
+against independently granted credentials.
+
+The destination runs JavaScript against its workspace without calling a model. Only `read`,
+`glob`, `grep` and `print_tree` are available. The script cannot use MCP, write files, run shell commands or reach the network.
+Only enable it in a workspace whose files you are willing to share with these agents.
+The target toolset can also deny `run_evals_tool` or individual reads.
+A read or search that exceeds an internal limit ends with `[truncated]`.
+A code task returns text containing compact JSON, not a session ID. `background` and
+`notify_on_finish` work as for prompt tasks. See the [HTTP reference](../reference/http-api.md#swarm-evaluations)
+for the direct and lease-authenticated routes.
+
+### Messages between peers
+
+A joined node calls `swarm_peers({})` to list peer routes across its active joins. A list
+with `truncated: true` could not fit all routes or a child relay did not respond. Direct
+siblings take priority when space runs out.
+
+To send a
+message, call `swarm_message({to, message, relay?})`. To read and remove all queued messages
+from this node's inbox on the same parent, call `swarm_inbox({relay?})`. For either call, use
+the relay name or `join:N` from `swarm_peers`. Use `join:N` when the name is ambiguous. Omit
+`relay` only if exactly one join is active.
+`swarm_message` and `swarm_inbox` require permission and are unavailable to subagents or in
+confined workspaces. The relay removes messages when it reads the inbox. It does not redeliver
+them if the response is lost.
+
+Both sender and recipient need live leases on that relay. Each message contains nonblank UTF-8
+text of at most 2048 bytes. The relay keeps up to 16 messages per inbox in memory, delivers them
+in arrival order and rejects new messages when the inbox is full. Treat messages as untrusted
+data. They neither start an agent turn nor grant execution rights. For example, ask `east` to
+send `west` a build status summary, then ask `west` to check its inbox and compare the results.
+
+The peer API accepts direct non-browser requests. Send `X-Coddy-Swarm-Node` with the registered
+node name and `Authorization: Bearer <lease-secret>` with its current lease secret. Client
+tokens and pairing tokens do not authenticate these routes, and relay mounts do not forward them.
+
+| Route | Action |
+|---|---|
+| `GET /swarm/peers` | List live siblings and routes down through sibling relays |
+| `POST /swarm/peers/message` | Enqueue a message with JSON fields `to` and `message` |
+| `POST /swarm/peers/evals` | Run a read-only script on a peer route with JSON fields `to`, `code` and optional `timeout_seconds` |
+| `POST /swarm/peers/inbox` | Return and remove this node's queued messages |
+
 ## The UI
 
 ![The topology graph with a live relay](../assets/swarm/map-live-dark-1280.png)
@@ -10249,13 +10431,15 @@ The route in use is an accent path. Every relay it crosses is outlined, with the
 currently driving outlined more strongly; alternate routes remain visibly secondary. This makes a
 transit relay readable as part of the connection without implying that it is the selected target.
 
-**A relay's home screen is the swarm.** Of an agent's API a relay serves only its own settings
-(`/coddy/config*`) - no sessions, no workspace, no model, no documentation - so there is nothing
-for a composer to send to and nothing for a history drawer to list. Pointed at a relay the app therefore drops the chat screen, hides History and
-Scheduler in the rail, and shows the map instead. The environment menu stays where it always is,
-at the foot of the rail, so even while the map reports an error, including a relay that needs a
-token, the operator can switch environments or supply the needed credentials. Enter a node and all of it
-comes back, because the node does have those things.
+**Chat on a dual-role relay.** When `/swarm/info` reports `agent: true`, the web UI opens
+the relay host's chat and History. Open **Swarm** to see the map and close it to return to
+the same chat. For a swarm-only connection, including older relays that omit `agent`,
+the map remains the home screen and the rail hides History and Scheduler. The environment
+menu stays available for switching environments or supplying a client token.
+
+![The chat screen on a dual-role relay](../assets/swarm/relay-chat-dark-1280.png)
+
+*The relay host's chat on the swarm port, with the swarm map available from the rail.*
 
 **Working on a node.** Click a node on the map and the app points at that node's mount, with the
 map left open over it until you choose what to do there. From there every screen that already
@@ -10309,14 +10493,15 @@ opened from any node and pointed at the relay.
 | Pages served elsewhere that may call the relay | `swarm.cors` (`enable`, `allow_loopback` for a laptop's web UI on any loopback port, `allowed_origins`) |
 | Credentials out of the file | `CODDY_SWARM_TOKEN`, `CODDY_SWARM_PAIRING_TOKEN`, `--swarm-auth-token`, `--swarm-pairing-token` |
 
-**The relay's own Settings.** Opened on the relay (its map is the page's home), the Settings
-drawer edits the relay's deployment and its log: the **Swarm relay** tab (name, listen address,
-client and pairing tokens, CORS, TLS, lease and fan-out timeouts, upstreams, joins) and **Logger**.
-There is no Sessions tab, because a relay holds no sessions. The routes are the agent's own -
+**Swarm-only Settings.** The Settings drawer has two tabs, **Swarm relay** and **Logger**.
+The relay tab covers its name, listen address, client and pairing tokens, CORS, TLS, lease
+duration, upstreams and joins. The fan-out timeout controls how long the combined session list
+and topology wait for a node to respond.
+There is no Sessions tab in this mode. The routes use the same paths as the agent API:
 `GET /coddy/config/schema`, `GET /coddy/config`, `POST /coddy/config/validate`, `PUT
 /coddy/config` - served by the relay behind its client token, and they carry only those two
-sections: the rest of the host's configuration - a model provider's key, the HTTP server - is
-neither shown nor written through the relay, and a save naming another section is refused.
+sections. The relay refuses saves to other sections in this mode. A connection with dual-role
+access uses the host agent's normal Settings and its rules for returning credentials.
 
 ![The Settings drawer on a relay](../assets/swarm/relay-settings-dark-1280.png)
 
@@ -10415,9 +10600,11 @@ either.
 Credentials are preserved across a config save by **destination**, not by label: renaming an
 entry keeps its token, pointing it at a new address does not.
 
-The relay's own Settings (above) edit it with the client token, which already controls every node
-it reaches; they add no power the token did not have, and they cannot be reached through a parent
-relay's mount.
+The swarm-only Settings described above use the relay client token. The relay refuses edits to
+its own settings through a parent relay's mount. A dual-role token that both policies accept
+and that is not reserved for a parent also grants access to the host agent on the swarm port.
+Share it only with clients you trust with
+both the host and the nodes the relay reaches. Pairing alone grants neither kind of client access.
 
 ## Encryption and proxies
 
@@ -10443,9 +10630,9 @@ relay, wrap in TLS, upgrade, invert roles. The HTTP/2 layer above is unaware of 
 
 ## What is deliberately absent
 
-- **No persistence.** The registry is memory; nodes make it true again by checking in. After a
-  restart `/swarm/info` reports `registry_warming` so a client can tell "just started" from
-  "nothing here".
+- **In-memory leases and inboxes.** Nodes rebuild the live registry by checking in. Queued
+  messages do not survive a relay restart. While the registry warms up, `/swarm/info` reports
+  `registry_warming`.
 - **No cross-node pagination.** Each node returns a first page and the merge truncates; deep
   history for one node uses that node's own pagination through its mount.
 - **One tunnel is one connection.** A reconnect ends the streams that were running on the
@@ -10612,7 +10799,7 @@ The run's system prompt says it is a scheduled job started unattended (with the 
 
 ## Runs
 
-Every job owns one ordinary session, the **job session**, minted on the first run and recorded in the sidecar. It never runs a turn of its own: a prompt against it is refused (**409** over HTTP, naming the job), it stays out of History and every default listing (**`GET /coddy/sessions?include_scheduler=true`** lists it), and it exists so the job's runs have a parent. A run is a child of that session, stored where a `spawn_agent` child is stored:
+Every job owns one ordinary session, the **job session**, minted on the first run and recorded in the sidecar. It accepts ordinary prompts when not archived. It stays out of History and every default listing (**`GET /coddy/sessions?include_scheduler=true`** lists it), and it exists so the job's runs have a parent. A run is a child of that session, stored where a `spawn_agent` child is stored:
 
 ```
 <sessions root>/<job session>/
@@ -10621,7 +10808,7 @@ Every job owns one ordinary session, the **job session**, minted on the first ru
   subagents/<run session>/     the run's transcript (subagentRun, schedulerJobId, schedulerTrigger)
 ```
 
-A run's task row carries **`kind: "agent"`**, the label **`<job_id> · cron 2026-09-18 10:00 UTC`** (or **`· manual …`**), and **`agent: {"name": <job_id or its definition>, "session_id": <run session>}`**. Its progress log is what the Tasks panel shows for any subagent run (`→ tool`, `✓ tool`, `[assistant]` lines, the closing `=== subagent report ===` block); its transcript is the run session, read-only, with a notice that names the job and links back to the job's runs. Statuses are the pool's: **`running`**, **`succeeded`**, **`failed`** (the turn ended with an error), **`timed_out`** (**`scheduler.timeout`** hit), **`stopped`** (cancelled), **`orphaned`** (the process died with the run in flight).
+A run's task row carries **`kind: "agent"`**, the label **`<job_id> · cron 2026-09-18 10:00 UTC`** (or **`· manual …`**), and **`agent: {"name": <job_id or its definition>, "session_id": <run session>}`**. Its progress log is what the Tasks panel shows for any subagent run (`→ tool`, `✓ tool`, `[assistant]` lines, the closing `=== subagent report ===` block); its transcript is the run session, with the usual chat composer. Statuses are the pool's: **`running`**, **`succeeded`**, **`failed`** (the turn ended with an error), **`timed_out`** (**`scheduler.timeout`** hit), **`stopped`** (cancelled), **`orphaned`** (the process died with the run in flight).
 
 - **One run at a time per job.** The daemon reserves the job before anything starts, so a cron tick and a manual run cannot both start it; a due slot that lands while a run is in flight is skipped and logged.
 - **`scheduler.max_queue`** caps how many runs are in flight across all jobs. A tick past the cap skips the job for that slot with a warning; a manual run past it answers **409**.
@@ -10652,9 +10839,9 @@ Jobs are grouped by scope (see Project jobs and trust). Every job row shows its 
 
 *A finished run opened: its progress log and the report*
 
-![The run's transcript, read-only, with the link back to the job's runs](../assets/scheduler/run-transcript-readonly-dark-1280.png)
+![Ask about the report in the finished run's chat without starting the job again.](../assets/web-ui/scheduler-run-composer-dark-1280.png)
 
-*The run's transcript, read-only, with the link back to the job's runs*
+*Ask about the report in the finished run's chat without starting the job again.*
 
 ## Job folders and chat handoffs
 
@@ -11127,9 +11314,9 @@ The toolset is offered only while the configuration has a preset: the snapshot o
 
 While the session asks (`ask`), a permission prompt that belongs to the session itself carries one more choice: **Bypass for this session** (`allow_session_bypass`), and for a file write also **Allow edits for this session** (`allow_session_accept_edits`). The choice approves the call and switches the session, so the rest of the same turn runs without prompts; like any switch of a session, it also becomes the mode new sessions start in. A prompt relayed from a subagent, a prompt a hook forced, and a `config_commit` or `config_rollback` do not offer them: a commit can rewrite the permission policy itself, so its prompt does not switch the session. Those two ask under `ask` and `accept_edits` alike; a session in `bypass`, however it got there, runs them without a prompt like every other call.
 
-![A run_command prompt in the web UI with Allow, Allow always, Always allow echo, a red Bypass for this session and Reject](../assets/session-settings/session-settings-permission-dialog-dark-1280.png)
+![A run_command prompt in the web UI with Allow, Allow always, Always allow echo, a red Bypass button and Reject](../assets/session-settings/session-settings-permission-dialog-dark-1280.png)
 
-*The permission prompt of a session in `ask`: the session switch sits in red before Reject.*
+*In the Web UI, hover over the red **Bypass** button to see **Bypass for this session**. Screen readers announce the full label.*
 
 ## Changing the model on request
 
@@ -11634,7 +11821,7 @@ Design plans written in plan mode are separate files, `plans/<slug>.plan.md`, an
 
 ## Child sessions and run bundles
 
-A subagent run is a child session: a real bundle under `<parent>/subagents/<child>/` whose `session.json` carries `subagentRun`, `parentSessionId`, `subagentName`, `subagentTaskId` and `subagentDepth`. Children stay out of every default listing - History, `GET /coddy/sessions`, `coddy sessions list`, `coddy -c`, ACP `session/list` - and reject ordinary prompts and rewind. The web UI sends text and attachments through a dedicated route, and permission prompts are relayed through the parent ([Subagents](subagents.md#child-sessions)). A scheduler job owns a **job session** (`schedulerRun` and `schedulerJobId` in `session.json`, hidden from the composer list and read-only itself), and every run of the job is a child of it - a child bundle whose `session.json` also carries `schedulerJobId`, `schedulerTrigger` and `schedulerFireSlot`. `scheduler.retain_sessions` keeps the newest finished runs per job and deleting the job deletes its session tree ([Scheduler](../operate/scheduler.md)).
+A subagent run is a child session: a real bundle under `<parent>/subagents/<child>/` whose `session.json` carries `subagentRun`, `parentSessionId`, `subagentName`, `subagentTaskId` and `subagentDepth`. Children stay out of every default listing - History, `GET /coddy/sessions`, `coddy sessions list`, `coddy -c`, ACP `session/list` - and reject ordinary prompts and rewind. The web UI sends text and attachments through a dedicated route, and permission prompts are relayed through the parent ([Subagents](subagents.md#child-sessions)). A scheduler job owns a **job session** (`schedulerRun` and `schedulerJobId` in `session.json`, hidden from the composer list but writable through the ordinary composer when not archived), and every run of the job is a child of it - a child bundle whose `session.json` also carries `schedulerJobId`, `schedulerTrigger` and `schedulerFireSlot`. `scheduler.retain_sessions` keeps the newest finished runs per job and deleting the job deletes its session tree ([Scheduler](../operate/scheduler.md)).
 
 ## Deleting a session
 
@@ -13239,7 +13426,7 @@ How the operator's own settings combine with this. A parent session in `bypass` 
 
 - **`coddy serve` offers the prompt to every surface at once.** The runner of the shared session manager hands every turn the runtime as its broker, and each surface offers itself as it comes up (`serve.Runtime.AddDetachedPermissionApprover`): the HTTP server, and a Telegram or Pachca bot for the sessions that are its chats. The first answer settles the prompt and every other copy is withdrawn: the web card leaves the chat, a remote console's modal closes, the Telegram message reads *No longer waiting*. A surface that cannot show a prompt stays out of it; when none can, the child is refused with its reason.
 - **A prompt still on the parent's screen when the turn ends moves the same way.** A background child usually starts asking while the parent is still writing its reply, and the answer may not come before that reply ends; the stream that carried the prompt is gone with the turn, so the relay withdraws the copy the parent's client showed - the console takes its modal down, the HTTP bridge stops waiting, the Telegram message reads *No longer waiting* - and raises the prompt through the broker, where it is answered once, as a detached prompt. Only where no broker exists is the child refused, with the reason above. In the web UI the inline card of the finished turn is retired with its stream, and the card at the end of the chat is the one that answers.
-- **The web UI** reads the prompt from the background task row of the run that is blocked (`pending_permission` on `GET /coddy/sessions/{id}/background-tasks`) and re-reads the rows on `event: subagent_permission` of `GET /coddy/events` (phases `asked` and `settled`), the task poll being the fallback. The answer goes to `POST /coddy/sessions/{child}/permission`. The permission hub is keyed by `(session id, tool call id)` rather than by a live turn, and the handler consults it before the guard that keeps a child transcript read-only. A console attached over `--remote` reads the same events (the connect-time snapshot repeats the prompts still waiting) and posts to the same route.
+- **The web UI** reads the prompt from the background task row of the run that is blocked (`pending_permission` on `GET /coddy/sessions/{id}/background-tasks`) and re-reads the rows on `event: subagent_permission` of `GET /coddy/events` (phases `asked` and `settled`), the task poll being the fallback. The answer goes to `POST /coddy/sessions/{child}/permission`. The permission hub is keyed by `(session id, tool call id)` rather than by a live turn, and the handler consults it before the guard against ordinary child prompts. A console attached over `--remote` reads the same events (the connect-time snapshot repeats the prompts still waiting) and posts to the same route.
 - **Telegram** allows what a chat's own agent asks without a question, but asks about a subagent's request - during the turn and after it - with inline buttons. Only the person whose session asked may answer: in a group with individual sessions another member's tap is ignored.
 - The prompt does **not** take the parent's arbiter slot. That slot exists because the parent holds a single pending record, while a detached prompt is keyed by its own child session and can wait for minutes; a sibling's live prompt must not queue behind it. The "always" answers are withheld here too.
 - Nothing is persisted. The waiter is a goroutine, so a prompt cannot outlive the process that raised it; after a restart the run is gone and the drawer shows its task as orphaned.
@@ -13319,7 +13506,7 @@ The root model does not see either tool. A child needs the tools in its effectiv
 A spawn creates a child session with an ordinary session id, generated before the pool is involved so the very first task snapshot already carries it; a resumed run reopens the child session of the run it continues ([Resuming a run](#resuming-a-run)). Nothing about the id says the session was delegated - it is the same **`sess_<24 hex>`** a chat gets - and what marks it is where the bundle sits and what its metadata says. The child is a real session bundle **inside the parent's**, at **`<sessions root>/<parent>/subagents/<child>/`**, built the same way `session/new` builds one (skills, rules catalog, persistence), with its title pinned to the task label and its `session.json` carrying `subagentRun: true`, `parentSessionId`, `subagentName`, `subagentTaskId` and `subagentDepth`. A child that spawns a child of its own nests one level deeper. While the child runs it is registered as a live session, so a transcript read is served from the one live state; after it finishes the bundle serves the transcript like any closed session.
 
 - **Hidden from History.** Child sessions stay out of every listing: the web UI History, `GET /coddy/sessions`, `coddy sessions list`, `coddy -c`, and ACP `session/list`. The HTTP route returns root conversations only and does not enumerate `subagents/` directories. Open a child transcript through its parent's task row.
-- **Child conversations.** The web UI sends text, attachments, or both through `POST /coddy/sessions/{childID}/subagent-message`. Text is limited to 32768 bytes and attachments to four files, 4 MiB each and 8 MiB in total. See the [HTTP reference](../reference/http-api.md#child-session-attachments) for the upload format, filename rules and supported images. A live child in this server receives steering in its own run, at any nesting depth. For Cursor CLI and ACP, the message waits for the current provider prompt to finish and goes into the next prompt of the same run, without interrupting the provider. A finished native child can resume in the same transcript only through its original, promptable parent. A stopped turn can discard unread steering. `subagent.directMessage` in the messages response tells the UI whether to offer a composer. Scheduler and system runs, and live runs owned by another process, stay read-only. Once their runs end, nested children and children using ACP or Cursor CLI have read-only transcripts. A stopped run or one that reaches its step limit can discard unread steering. Generic `POST /v1/responses`, ACP `session/prompt`, console prompts, run-plan requests and background wakes remain refused for children. The parent can also resume a finished child using `spawn_agent` ([Resuming a run](#resuming-a-run)).
+- **Child conversations.** The web UI sends text, attachments, or both through `POST /coddy/sessions/{childID}/subagent-message`. Text is limited to 32768 bytes and attachments to four files, 4 MiB each and 8 MiB total. See the [HTTP reference](../reference/http-api.md#child-session-attachments) for the upload format, filename rules and supported images. A locally active child, including a scheduler or system run and a child at any nesting depth, can receive operator steering in its current run. Cursor CLI and ACP read it in their next provider prompt; a stop or step limit can discard unread steering. A finished ordinary delegated child resumes through its original promptable parent under its checks and tool limits. Finished scheduler, system, nested, ACP and other children can instead continue with a restricted turn in the same transcript; this creates no scheduler run or unattended grants, and offers no tools when the original delegation cannot safely be recreated. Admission can still fail for an archived, busy, foreign-owned or deleted session, or for permissions. Generic `POST /v1/responses`, ACP `session/prompt`, console prompts, run-plan requests and background wakes remain refused for children. The parent can also resume a finished child using `spawn_agent` ([Resuming a run](#resuming-a-run)).
 - **From the Tasks panel.** The card of an agent task carries the agent's name as its tag and the description of the run as its title, and its meta line names the model the child runs on and the tokens its calls have spent so far - input and output together, the call in flight estimated until the provider reports it - so a run that burns through a large context shows it while it runs. The row of `GET /coddy/sessions/{id}/background-tasks` carries the same figures as `agent.model`, `agent.input_tokens` and `agent.output_tokens`, and the task's record keeps the final ones. Folded or open, it shows **Show transcript**, which routes to `#/s/<child id>`; the card of the `spawn_agent` call in the chat does not repeat it. The live progress log in the card's output box is the report while it runs; the transcript shows the child's tool calls and its final answer.
 - **Deletion cascades.** `DELETE /coddy/sessions/{id}` removes the whole tree through one path: the requested session plus every descendant, found by walking the `subagents/` folders of its bundle, root to leaf. Every node's representing task is stopped and awaited first (a child's task lives under its parent, so this reaches a running child and a running descendant alike), then any remaining tasks of every node, and only then are the bundles removed deepest first, the requested session last. Before any of that, an active turn of any node is cancelled and awaited and a turn arriving during the deletion is refused; a turn that ignores its cancellation past the settle timeout (15 s) aborts the deletion with nothing removed (HTTP `409`). The tree is rescanned after it is marked until no new descendant appears, so a child created while the deletion starts is removed with it rather than orphaned. Nothing writes into a removed bundle afterwards.
 
@@ -13341,7 +13528,7 @@ The files are untrusted data, saved read-only under the recipient's `assets/peer
 
 ## Scheduled runs
 
-A run the scheduler starts ([Scheduler](../operate/scheduler.md)) is a child of this same kind: a task of kind `agent` under the job's session, a child session with its transcript, the same progress log, the same retirement, but no direct-message composer. What differs is the parent - a job session that never runs a turn, not a chat - and what the child is told: its role block says it is a scheduled job started unattended, its `session.json` carries `schedulerJobId` and `schedulerTrigger`, and the transcript's notice links back to the job's runs instead of a parent chat. A job may name a definition (`agent:` in its frontmatter) to run under its role, tools, model, reasoning level and permission narrowing, with the same trust rule as a spawn and the same rule for the level (applied when the run's model offers it); without one the run has the full tool set of its mode. It sits at depth 0, so within `subagents.max_depth` it may spawn children of its own, which count against `subagents.max_concurrent` like any spawn.
+Each [scheduler run](../operate/scheduler.md) is an `agent` task under the job's session. Its child chat has the same composer as any other chat. The role tells the agent that the scheduler started it unattended. Coddy records `schedulerJobId` and `schedulerTrigger` in `session.json`. A job may name a definition (`agent:` in its frontmatter) to run under its role, tools, model, reasoning level and permission narrowing, with the same trust rule as a spawn and the same rule for the level (applied when the run's model offers it); without one the run has the full tool set of its mode. It sits at depth 0, so within `subagents.max_depth` it may spawn children of its own, which count against `subagents.max_concurrent` like any spawn.
 
 ## Lifecycle rules
 
@@ -13447,9 +13634,9 @@ The Subagents tab is shown under [Scopes and project trust](#scopes-and-project-
 
 *The card of a finished run opened in place: Show transcript on its summary, the progress log and the report under it*
 
-![The child session opened from the task row](../assets/subagents/child-transcript-readonly-dark.png)
+![A scheduler run uses the same composer as other child chats](../assets/web-ui/scheduler-run-composer-dark-1280.png)
 
-*The child session opened from the task row*
+*A scheduler run uses the same composer as other child chats*
 
 
 # Features / Hooks
@@ -19684,7 +19871,7 @@ Nothing to compact: there is no earlier conversation to summarize yet, or nothin
 Compaction is disabled in the configuration (compaction.enable: false).
 ```
 
-Over HTTP the same action is `POST /coddy/sessions/{id}/compact` with an optional body `{"instructions": "...", "model": "...", "reasoning": "..."}` (`model` is the command's `--model`, `reasoning` its `--reasoning`); it answers with the summary, the message counts and the `model` that wrote it, `400` when compaction is disabled, `model` names no single configured model or `reasoning` is a level the summariser does not offer, `409` while a turn holds the session, while it is being deleted and for a read-only child session ([HTTP API](../reference/http-api.md)). It runs as a turn of the session, so `GET /coddy/events` announces its start and end and a browser tab viewing the session reloads what changed.
+Over HTTP the same action is `POST /coddy/sessions/{id}/compact` with an optional body `{"instructions": "...", "model": "...", "reasoning": "..."}` (`model` is the command's `--model`, `reasoning` its `--reasoning`); it answers with the summary, the message counts and the `model` that wrote it, `400` when compaction is disabled, `model` names no single configured model or `reasoning` is a level the summariser does not offer, `409` while a turn holds the session, while it is being deleted and for a child session ([HTTP API](../reference/http-api.md)). It runs as a turn of the session, so `GET /coddy/events` announces its start and end and a browser tab viewing the session reloads what changed.
 
 ## Agent-side compaction
 
@@ -21391,6 +21578,7 @@ Stateless relay that nodes register into and that chains into other relays. The 
 | `swarm.auth_token` | string | "" | Bearer credential clients present to this relay. A relay reaches every node with that node's own credential, so an unauthenticated relay bound off loopback is a fleet-wide open door and the server refuses to start unless allow_insecure is set. Never echoed back. |
 | `swarm.pairing_tokens` | list of strings | [] | Credentials a node must present to register. Empty closes registration unless insecure_open_registration is set. Never echoed back. |
 | `swarm.allow_insecure` | boolean | false | Permit binding off loopback without a client token. |
+| `swarm.allow_remote_evals` | boolean | false | Opt this HTTP agent into authenticated restricted swarm evaluations through POST /coddy/swarm/evals. Disabled by default and configurable only in YAML; web settings saves preserve it. The evaluation can run JavaScript and confined workspace read, glob, grep and print_tree calls, but not shell, writes, network, desktop, MCP or extensions. |
 | `swarm.insecure_open_registration` | boolean | false | Let any caller register a node without a pairing token. Development only. |
 | `swarm.allow_private_upstreams` | list of strings | [] | Hosts a node may advertise even though they resolve into loopback or private ranges, which are otherwise refused so a registration cannot turn the relay into a probe of its own network. |
 | `swarm.cors` | object |  | Cross-origin access for the relay API. The SPA reaches a relay from another origin by construction, so this usually has to be on. Allow-Headers includes Last-Event-ID so an SSE stream can be resumed through the relay. |
@@ -22623,6 +22811,20 @@ Compiled in with the `scheduler` tag and registered only while the scheduler is 
 | `coddy_scheduler_job_run` | Start one run now, as a background agent task under the job session; answers with the task and the run session | `scope`, `job_id` | always | agent |
 | `coddy_scheduler_job_cancel` | Stop the run of a job that is in flight | `scope`, `job_id` | always | agent |
 
+## Swarm
+
+In builds with the `swarm` tag, Agent mode can discover nodes and dispatch work through a running local relay or a named remote relay with a client credential. The peer tools use the joined node's live leases instead. See [Delegating work across the swarm](../operate/swarm.md#delegating-work-across-the-swarm) for setup and limits.
+
+| Tool | Purpose | Arguments (short) | Permission | Modes |
+|---|---|---|---|---|
+| `swarm_nodes` | Read the relay's topology and list the reachable node routes | optional `relay` | none | agent |
+| `swarm_dispatch` | Run 1-8 tasks in parallel; return results in task order or background task IDs | `tasks[]` with `prompt`, optional `node` and `session_id`, or with `code`, `node` and optional `timeout_seconds`; optional `relay` or `join`, `background`, `notify_on_finish` | always | agent; unavailable to subagents and in confined workspaces |
+| `swarm_peers` | List direct siblings and routes down to child tiers across active joins | none (`{}`) | none | agent |
+| `swarm_message` | Send a message to a sibling without starting a turn | `to`, `message`; optional `relay` | always | agent; unavailable to subagents and in confined workspaces |
+| `swarm_inbox` | Return and remove all queued messages for this node on the selected relay | optional `relay` | always | agent; unavailable to subagents and in confined workspaces |
+
+Code tasks use the local or named `relay`, or an explicit `join` selected from `swarm_peers`. `join` does not accept `prompt` or `session_id`. Scripts run without a model and return compact JSON text rather than a session ID.
+
 ## Memory subagent
 
 With the `memory` tag and `memory.enable` on, the model delegates to the memory subagent on demand through `spawn_agent` with `agent: "memory"`, an ordinary child agent run in the background task pool, and these are its tools: they are registered into that child's registry only (`internal/agent/memory_hooks.go`, `external/memory/tools`), so the main model never sees them. A recall-only child (an ask-mode turn) gets the first three, every other child all six. Paths are `scope:relative/path.md` ([Long-term memory](../features/memory.md#the-tools)).
@@ -22679,6 +22881,10 @@ To save a shared definition, include `expectedRevision` on `PUT`. Use `expectedR
 The HTTP surface ships only when the binary is built with **`go build -tags=http`** (`make build TAGS=http`). It exposes OpenAI-shaped routes plus **`/coddy/*`** helpers, backed by the same session manager and ReAct agent as **`coddy acp`**.
 
 It is not a command of its own. **`coddy serve`** runs it whenever **`httpserver.enable`** is true, which it is unless the file says otherwise, alongside every other subsystem the configuration enables - the Telegram gateway, the swarm relay, the cron scheduler. They share one session manager, so a conversation a bot started is a session this API lists, streams and can continue.
+
+When HTTP is enabled, a [swarm relay](../operate/swarm.md) serves the host HTTP API on `swarm.port` to requests with a bearer that both token policies explicitly accept. Bearers reserved for a parent relay cannot authenticate to the host API on either port. The host does not fall back to unauthenticated access if its only bearer tokens are reserved. Both ports use the same local sessions, workspace and models. For such a caller, `GET /swarm/info` includes `"agent": true`; when the field is absent, clients should treat the relay root as swarm-only. The pairing credential cannot grant client access.
+
+A valid signed workspace media or canvas capability link allows a `GET` without a bearer for that resource only. Creating the link requires full authentication.
 
 The bundled SPA is included only when you also set the **`ui`** tag (for example **`make build TAGS="http ui"`** or **`go build -tags=http,ui`**). With **http** only, **`GET /`** returns **404** with a plain-text hint.
 
@@ -23120,8 +23326,8 @@ After a successful stats write for a session with known usage, `token_usage` als
 | PATCH | **`/coddy/sessions/{id}/goal`** | Exactly one of **`{"status":"paused"}`** (stops the automatic continuations, keeps the goal; no goal answers **`409 no_goal`**, any other status **`400 invalid_request`**) or **`{"objective":"..."}`** (replaces the goal with a fresh active one without starting a turn, its follow-up file and its place in a chain dropped with the rest; empty or over 4000 characters is **`400`**). Answers like **GET**. |
 | DELETE | **`/coddy/sessions/{id}/goal`** | Clears the goal; a turn working on it finishes its step and gets no continuation. Answers like **GET** with **`goal: null`**. |
 | GET | **`/coddy/sessions/{id}/queue`** | Waiting rows carry **`id`**, **`text`**, **`mode`** (`steer` or `after_turn`), optional **`imageParts`** (each image's **`name`**, **`mimeType`** and **`sizeBytes`**, never its bytes), and **`createdAt`**, plus the queue **`version`**. After full cancellation, retained after-turn rows and unread batches already reserved by an accepted continuation remain visible while the session is idle. See [Message queue](../features/message-queue.md). |
-| POST | **`/coddy/sessions/{id}/subagent-message`** | Example body: `{"text":"Summarize this note.","attachments":[{"name":"notes.txt","mimeType":"text/plain","data":"SGVsbG8K"}]}`. Supply nonblank text (up to 32768 bytes), at least one attachment, or both. **`202`** returns `status` (`steered` for the current run or `resumed` for a new run in the same session), `session_id` and `task_id`. **`400`** for an invalid ID, body, attachments or an image-incompatible child model; **`404`** for an unknown session; **`409`** if admission or queueing fails. See [Child session attachments](#child-session-attachments). |
-| POST | **`/coddy/sessions/{id}/queue`** | Queue **`{"text":"...","mode":"steer","inline_files":[{"name":"image.png","data_url":"data:image/png;base64,..."}]}`**. Mode defaults to `steer`; `after_turn` runs after the current answer. Text may be empty when an image is supplied. Each **`data_url`** must be a base64 **`data:image/...`** URI, or the answer is **`400 invalid_request`**; for a session model without **`multimodal: true`** a non-empty **`inline_files`** is refused with **`400`** and **`error.code: "images_not_supported"`**; **`POST /v1/responses`** instead returns **`error.param: "inline_files"`** with **`error.code: null`**. **`201`** returns the stored message and queue. No active turn answers **`409 no_active_turn`**, a full queue **`409 queue_full`**, and a child session **`409 subagent_read_only`**. Settings commands at the start apply immediately and remain applied if the image check refuses the message; a command-only request without images returns **`200`**, and one with images follows the same capability check and queues them only for a multimodal model. Turn-scoped commands followed by a prompt answer **`409 turn_scoped_follow_up`**. Default full cancellation drops unread steer rows and retains after-turn rows without starting them. The web UI opts into the existing cancel route's **`continue_queue`** behavior described below. |
+| POST | **`/coddy/sessions/{id}/subagent-message`** | Example body: `{"text":"Summarize this note.","attachments":[{"name":"notes.txt","mimeType":"text/plain","data":"SGVsbG8K"}]}`. Supply nonblank text (up to 32768 bytes), at least one attachment, or both. **`202`** returns `status` (`steered` for the current run, `resumed` for a new delegated run in the same session, or `continued` for a restricted turn in the same transcript with the original task ID), `session_id` and `task_id`. **`400`** for an invalid ID, body, attachments or an image-incompatible child model; **`404`** for an unknown session; **`409`** if admission or queueing fails. See [Child session attachments](#child-session-attachments). |
+| POST | **`/coddy/sessions/{id}/queue`** | Queue **`{"text":"...","mode":"steer","inline_files":[{"name":"image.png","data_url":"data:image/png;base64,..."}]}`**. Mode defaults to `steer`; `after_turn` runs after the current answer. Text may be empty when an image is supplied. Each **`data_url`** must be a base64 **`data:image/...`** URI, or the answer is **`400 invalid_request`**; for a session model without **`multimodal: true`** a non-empty **`inline_files`** is refused with **`400`** and **`error.code: "images_not_supported"`**; **`POST /v1/responses`** instead returns **`error.param: "inline_files"`** with **`error.code: null`**. **`201`** returns the stored message and queue. No active turn answers **`409 no_active_turn`**, a full queue **`409 queue_full`**, and a child session **`409 subagent_read_only`**. Settings commands at the start apply immediately and remain applied if the image check refuses the message; a command-only request without images returns **`200`**, and one with images follows the same capability check and queues them only for a multimodal model. Turn-scoped commands followed by a prompt answer **`409 turn_scoped_follow_up`**. Default full cancellation drops unread steer rows and retains after-turn rows without starting them. The web UI opts into the existing cancel route's **`continue_queue`** behavior described below. An archived session returns **409** before applying settings. |
 | PATCH | **`/coddy/sessions/{id}/queue/{message_id}`** | Change a waiting row's mode with **`{"mode":"steer"}`** or **`{"mode":"after_turn"}`** and answer with the queue. **`400 invalid_request`** for another mode, **`404 not_found`** if the agent already read it. |
 | DELETE | **`/coddy/sessions/{id}/queue/{message_id}`** | Takes one queued message back and answers with the rest, plus **`message`**: the message taken back, with its images in full under **`inline_files`** (**`[{name, data_url}]`**, the shape POST takes) so a client can put it back into its draft. **`404`** with code **`not_found`** when the agent read it first - losing that race is ordinary, and the message is already in the conversation. |
 | DELETE | **`/coddy/sessions/{id}/queue`** | Drops everything waiting and answers with the empty list. |
@@ -23131,7 +23337,7 @@ After a successful stats write for a session with known usage, `token_usage` als
 | POST | **`/coddy/sessions/{id}/background-tasks/{task_id}/stop`** | Terminates the task and the whole process group it started, then returns the final row and its output. Stopping an already finished task changes nothing and still returns **`200`**. An unknown id is a **`404`**; a task that exists but could not be terminated is a **`500`**, so "not found" never masks a process that is still alive. |
 | GET / POST / DELETE | **`/coddy/sessions/{id}/terminal`** | The terminal window of a chat. **GET** starts the shell or snapshots it: **`{"object":"coddy.terminal","shell","output","running","exit_error"}`**, where **`output`** is the last **512 KiB** it printed, decoded from the console code page where the host has one and stripped of terminal control sequences. **POST** writes one line, **`{"input":"..."}`**; a command of several lines is a **`409`**, since the lines after the first would run unseen, and a shell that has ended is replaced by a fresh one rather than refusing the command. **DELETE** stops the shell and forgets it, so the next read starts a clean one. A read leaves a shell that ended alone, so what it last printed and why it stopped stay readable. The shell starts in the session workspace and keeps **`cd`**, exports and output between commands. It is a pipe, not a terminal device, so a program that draws a screen has nothing to draw on. Shells stop with the HTTP surface, and one nobody has read or written for **30 minutes** is stopped by a sweep of the server, whether or not another terminal is asked for. |
 | GET | **`/coddy/sessions/{id}/stats`** | Session stats: completed model-call token totals (and optional per-turn list) plus the current **`contextBreakdown`**. Compaction rewrites the conversation category and estimated total immediately while preserving provider counters. **`contextBreakdown.windowUsage`** is the projected window usage for the effective model; category values and **`estimatedTotal`** remain raw estimates. The envelope also carries **`contextWindow`** **`{"model","tokens","source"}`** - the window this session measures against, resolved as **`GET /v1/models`** resolves it (**`source`**: **`config`** / **`provider`** / **`default`**), named with the model it belongs to. A provider listing can answer after the model list was served, and a client that was viewing another session missed the **`usage_update`** carrying the correction; reading it here is how that client catches up without waiting for the next turn. |
-| GET | **`/coddy/sessions/{id}/messages`** | OpenAI-shaped **`messages`**, **`uiLog`**, the session's **`settings`** snapshot (**`{sessionId, version, model, reasoning, reasoningChoices, mode, permissionMode, configuredPermissionMode, overrides}`**, [Session settings](../features/session-settings.md#http)), and **`messagesRev`** - the revision of the history the list was read at, which a client attaching to a running turn passes to **`composer-stream`** as **`?since_rev=`**. An **archived** session carries **`archived: true`** here, which is where a client learns it - the session listing skips the archive, so the conversation on screen may be in no page it holds. For a child session spawned by **`spawn_agent`** the payload also carries **`readOnly: true`** and **`subagent`** **`{parentSessionId, name, taskId, directMessage}`**: the transcript is served from the live child while it runs and from its bundle afterwards, and `directMessage: true` offers the dedicated `subagent-message` route for steering a locally running child at any depth or resuming a finished native child with a promptable immediate parent, subject to admission. User rows with uploaded files include **`files: [{name, mime_type, preview_url?, url?}]`**, and a tool row carries the same **`files`** for the pictures its call returned (**`read`** on an image file, an MCP tool's image blocks), which the bundled UI previews on the call's row. An assistant row carries the model's **`reasoning`** and **`reasoning_duration_ms`** when it reasoned, and **`reasoning_tokens`** when the provider reported what the reasoning cost - a row whose reasoning text the provider kept to itself included. An assistant row whose text stops partway because the model's output limit cut it off (or a provider failure cut off a part of an answer the model was continuing after that) carries **`truncated: true`**: the assistant row after it goes on from its last character, **`content`** is stored as streamed with the whitespace at the join, and the bundled UI draws the two as one text, as the stream did. A user row nobody typed - the first message of a turn finished background tasks started - carries **`background_wake`** **`{tasks: [{id, kind, label, agent, status, exit_code, duration_ms, error}]}`**; its **`content`** is the instruction the model read, and the bundled UI shows nothing for the row: the turn reads as the agent carrying on. An assistant row a model of type **`acp`** wrote carries **`agent_tools`** **`[{id, title, kind, status, input, output, output_lines}]`**, the tool calls the agent behind it ran on its own side, in the order it announced them: **`output`** holds the first lines of a call's output and **`output_lines`** how many it had when there were more, the whole of it is **`GET /coddy/sessions/{id}/tool-calls/{toolCallId}`** with the row's **`id`**, and the tool-calls list carries them as rows too; the bundled UI draws them as tool rows before the row's text ([ACP agent as a model](../features/acp-provider.md#a-session-on-an-agent)). They are never tool calls of Coddy's. A read or grep tool row may carry **`file_observation_paths`**, and a built-in filesystem tool row **`file_mutation_paths`**. These read-only arrays record lexical and resolved paths used to decide whether a later mutation makes an earlier result stale. An empty array records execution with no matching paths; an omitted field means a legacy row or a call without such evidence. Neither array is sent to the model as prompt content. A persisted decodable image receives a session-scoped **`preview_url`** (the bounded thumbnail) and, while the asset is still in the bundle, a **`url`** for the original bytes a preview card opens enlarged; original data URLs and absolute asset paths are not returned. **`uiLog`** holds the rows a transcript shows besides the history: errors, the notice a turn stopped short ends with, hook messages, and the notice of a settings change the agent made itself (**`switch_model`**, a skill's frontmatter). A change the user made leaves no row, and the notices of such changes that a session saved by an earlier version holds are not returned. After **`POST .../cancel`**, the last assistant row may appear on disk one persistence step later than the in-flight stream; clients that already showed partial text should merge with local state (bundled UI uses **`mergeTranscriptPreferLocalSuffix`** in **`external/ui/src/ui/chat/transcriptServerSnapshot.ts`**). **Paged reads**: without **`limit`**, **`before`** or **`from`** the whole history comes back. **`?limit=N`** is a page of about **N** messages (1..1000) ending at **`before`** (default: the end), **`?limit=N&before=K`** the page before a window starting at message **K**, **`?from=K`** a window from **K** to **`before`** or the end (not with **`limit`**; **`before`** alone is refused, since it would read the whole prefix). A page never splits a tool step or an answer the model continued after its output limit (a **`truncated`** row and the assistant rows that go on from it) and, with **`limit`**, starts at the prompt of its turn when one lies within half a page, so pages join without a gap or an overlap; positions past the history are clamped and any other bad value is **`400`**. Every read carries **`window`** **`{offset, total, turnsBefore, userRowsBefore}`**: the index of the first returned message, the length of the history, the prompts before the page that are not compaction summaries (a prompt's **`userMessageIndex`** for **`POST .../rewind`** is **`turnsBefore`** plus its position among the page's prompts) and every user-role message before it (the numbering of **`uiLog`** **`userTurnIndex`**). **`uiLog`** holds only the page's rows; a row on the boundary of two pages opens the newer one, so the newest page still shows what ended the turn before it. The bundled UI reads a session this way ([Web UI](../surfaces/web-ui.md#long-sessions)). **`rewindUndo`** **`{userMessageIndex}`** is present while the last rewind can be taken back with **`POST .../rewind/undo`**; the index names the prompt that was edited. **`todoPlan`** **`[{content, status, priority}]`** is the session's todo checklist in its order, the list **`GET .../plan`** returns, present only while the session has one; the bundled UI shows it under the newest message ([Web UI](../surfaces/web-ui.md#todo-checklist-under-the-transcript)). Summary rows carry **`compaction_summary: true`**. New blocks and merges also carry **`compaction_block: true`**. A merge has **`compaction_parents`** (at least 2), the number of immediately preceding active summaries it replaces, and is inserted after its last child in the raw transcript. Its **`compaction_depth`** is one greater than its deepest child; ordinary blocks have depth 0 and omit both fields. Merges may be disjoint or nested, preserving the first active summary and the newest unmerged summary. Older merges use **`compaction_keep_first: true`**; a legacy summary without either marker resets the chain. |
+| GET | **`/coddy/sessions/{id}/messages`** | OpenAI-shaped **`messages`**, **`uiLog`**, the session's **`settings`** snapshot (**`{sessionId, version, model, reasoning, reasoningChoices, mode, permissionMode, configuredPermissionMode, overrides}`**, [Session settings](../features/session-settings.md#http)), and **`messagesRev`** - the revision of the history the list was read at, which a client attaching to a running turn passes to **`composer-stream`** as **`?since_rev=`**. **`archived: true`** marks an archived session and every descendant of an archived parent. If **`archivedByParent: true`** is also present, restore the archived ancestor first. Any child, including scheduler and system runs, carries **`subagent`** with **`parentSessionId`**, **`name`** and **`taskId`**; a scheduler job session carries **`schedulerJob`** without **`subagent`**. Neither **`readOnly`** nor **`directMessage`** is returned. User rows with uploaded files include **`files: [{name, mime_type, preview_url?, url?}]`**, and a tool row carries the same **`files`** for the pictures its call returned (**`read`** on an image file, an MCP tool's image blocks), which the bundled UI previews on the call's row. An assistant row carries the model's **`reasoning`** and **`reasoning_duration_ms`** when it reasoned, and **`reasoning_tokens`** when the provider reported what the reasoning cost - a row whose reasoning text the provider kept to itself included. An assistant row whose text stops partway because the model's output limit cut it off (or a provider failure cut off a part of an answer the model was continuing after that) carries **`truncated: true`**: the assistant row after it goes on from its last character, **`content`** is stored as streamed with the whitespace at the join, and the bundled UI draws the two as one text, as the stream did. A user row nobody typed - the first message of a turn finished background tasks started - carries **`background_wake`** **`{tasks: [{id, kind, label, agent, status, exit_code, duration_ms, error}]}`**; its **`content`** is the instruction the model read, and the bundled UI shows nothing for the row: the turn reads as the agent carrying on. An assistant row a model of type **`acp`** wrote carries **`agent_tools`** **`[{id, title, kind, status, input, output, output_lines}]`**, the tool calls the agent behind it ran on its own side, in the order it announced them: **`output`** holds the first lines of a call's output and **`output_lines`** how many it had when there were more, the whole of it is **`GET /coddy/sessions/{id}/tool-calls/{toolCallId}`** with the row's **`id`**, and the tool-calls list carries them as rows too; the bundled UI draws them as tool rows before the row's text ([ACP agent as a model](../features/acp-provider.md#a-session-on-an-agent)). They are never tool calls of Coddy's. A read or grep tool row may carry **`file_observation_paths`**, and a built-in filesystem tool row **`file_mutation_paths`**. These read-only arrays record lexical and resolved paths used to decide whether a later mutation makes an earlier result stale. An empty array records execution with no matching paths; an omitted field means a legacy row or a call without such evidence. Neither array is sent to the model as prompt content. A persisted decodable image receives a session-scoped **`preview_url`** (the bounded thumbnail) and, while the asset is still in the bundle, a **`url`** for the original bytes a preview card opens enlarged; original data URLs and absolute asset paths are not returned. **`uiLog`** holds the rows a transcript shows besides the history: errors, the notice a turn stopped short ends with, hook messages, and the notice of a settings change the agent made itself (**`switch_model`**, a skill's frontmatter). A change the user made leaves no row, and the notices of such changes that a session saved by an earlier version holds are not returned. After **`POST .../cancel`**, the last assistant row may appear on disk one persistence step later than the in-flight stream; clients that already showed partial text should merge with local state (bundled UI uses **`mergeTranscriptPreferLocalSuffix`** in **`external/ui/src/ui/chat/transcriptServerSnapshot.ts`**). **Paged reads**: without **`limit`**, **`before`** or **`from`** the whole history comes back. **`?limit=N`** is a page of about **N** messages (1..1000) ending at **`before`** (default: the end), **`?limit=N&before=K`** the page before a window starting at message **K**, **`?from=K`** a window from **K** to **`before`** or the end (not with **`limit`**; **`before`** alone is refused, since it would read the whole prefix). A page never splits a tool step or an answer the model continued after its output limit (a **`truncated`** row and the assistant rows that go on from it) and, with **`limit`**, starts at the prompt of its turn when one lies within half a page, so pages join without a gap or an overlap; positions past the history are clamped and any other bad value is **`400`**. Every read carries **`window`** **`{offset, total, turnsBefore, userRowsBefore}`**: the index of the first returned message, the length of the history, the prompts before the page that are not compaction summaries (a prompt's **`userMessageIndex`** for **`POST .../rewind`** is **`turnsBefore`** plus its position among the page's prompts) and every user-role message before it (the numbering of **`uiLog`** **`userTurnIndex`**). **`uiLog`** holds only the page's rows; a row on the boundary of two pages opens the newer one, so the newest page still shows what ended the turn before it. The bundled UI reads a session this way ([Web UI](../surfaces/web-ui.md#long-sessions)). **`rewindUndo`** **`{userMessageIndex}`** is present while the last rewind can be taken back with **`POST .../rewind/undo`**; the index names the prompt that was edited. **`todoPlan`** **`[{content, status, priority}]`** is the session's todo checklist in its order, the list **`GET .../plan`** returns, present only while the session has one; the bundled UI shows it under the newest message ([Web UI](../surfaces/web-ui.md#todo-checklist-under-the-transcript)). Summary rows carry **`compaction_summary: true`**. New blocks and merges also carry **`compaction_block: true`**. A merge has **`compaction_parents`** (at least 2), the number of immediately preceding active summaries it replaces, and is inserted after its last child in the raw transcript. Its **`compaction_depth`** is one greater than its deepest child; ordinary blocks have depth 0 and omit both fields. Merges may be disjoint or nested, preserving the first active summary and the newest unmerged summary. Older merges use **`compaction_keep_first: true`**; a legacy summary without either marker resets the chain. |
 | GET | **`/coddy/sessions/{id}/messages?prompts=1`** | Returns only **`{"prompts":[{"turn":0,"text":"Review the API"}]}`**, with one preview per human prompt in chronological order. **`turn`** is the zero-based rewind index. The optional **`created_at_utc`** is the message's stored RFC3339 UTC timestamp, including fractional seconds when present; it is omitted when unavailable in older conversations. Background wakes, goal turns, interruption markers and Stop hook follow-ups leave gaps; compaction summaries do not take an index. A preview is the first nonempty line after removing internal context and attachment annotations, including legacy asset notes. Literal Markdown and HTML stay as typed. The limit is 160 Unicode characters, including the ellipsis when truncated. An attachment-only prompt has an empty **`text`**. This read does not open a stored session or activate MCP. It ignores **`limit`** (send **`limit=1`** to keep the response small on older servers). Combining **`prompts=1`** with **`before`**, **`from`** or **`activate_mcp`** returns **`400`**. |
 | GET | **`/coddy/sessions/{id}/assets/{name}`** | The uploaded asset at its original size - what a preview card opens enlarged, the thumbnail beside it being bounded to a 512px edge. The URL is supplied by **`messages[].files[].url`**, present only while the asset is still in the session bundle. **Only images leave the bundle, and the file name never decides that**: the first 512 bytes are sniffed, and anything that is not an **`image/*`** media type is **`404`**, so a text file called `photo.png` is not served. Answers with the sniffed **`Content-Type`**, **`Cache-Control: private, max-age=31536000, immutable`** and **`X-Content-Type-Options: nosniff`**. |
 | GET | **`/coddy/sessions/{id}/assets/{name}/thumbnail`** | Bounded PNG preview persisted for an uploaded session image or a picture a tool call returned. The URL is supplied by **`messages[].files[].preview_url`**. |
@@ -23145,12 +23351,12 @@ After a successful stats write for a session with known usage, `token_usage` als
 | PATCH | **`/coddy/sessions/{id}`** | **`{"title"}`** pins **`session.json.titlePinned`**. **`{"tags":[...]}`** replaces the session's labels **wholesale** rather than merging into them, so an empty array clears them and omitting the field leaves them alone; values are normalized (lower case, inner whitespace as a hyphen, duplicates dropped, at most 8 of at most 32 characters) and the answer carries what was stored. **`{"archived":true}`** puts the session in the archive and stamps **`archivedAt`**; **`false`** takes it back out and drops the stamp. **`{"pinned":true}`** holds the session at the top of every listing and stamps **`pinnedAt`**; **`false`** lets it back into the order. Setting either to the value it already has changes nothing and writes nothing, so the stamp keeps saying when it actually happened. **`{"markActivityRead":true}`** advances **`readActivitySeq`** to the current **`activitySeq`** (clears the unread-completion marker and acknowledges a matching **`lastErrorSeq`**) **without** changing **`session.json.updatedAt`**, so the session does not jump in the history list. It does not change **`lastErrorSeq`**; the PATCH response includes all three counters. The settings: **`selectedModelId`** (a configured model; **`""`** goes back to **`agent.model`**), **`selectedReasoning`** (a level the model offers, **`off`** only when that logical model sets **`allow_reasoning_off: true`**, **`""`** or **`default`** for the model's own), **`mode`** (**`agent`**, **`plan`**, **`ask`**) and **`permissionMode`** (**`ask`**, **`accept_edits`**, **`bypass`**; persisted as **`session.json.sessionPermissionMode`**, so it survives a restart; a change for the session also becomes the mode new sessions start in), with **`turns`** (1 to 50) to change them for that many turns instead of for the session; they go through the session manager's setter, which validates them (**`400`** naming the offered values, **`409`** for a child session), announces **`event: session_settings`** and answers with the whole **`settings`** snapshot. At least one field is required. |
 | POST | **`/coddy/sessions/{id}/workspace`** | Switches the session workspace. **`{"path":dir}`** moves the session **cwd** to an existing folder — validated before the session exists, so a fresh session is created straight in the target workspace — and re-derives everything the workspace decides: skills, project rules, slash commands, **SessionStart hooks** (re-fired with source **`workspace`**, so the stored hook context follows the new folder), and the **configured MCP servers**, which are re-dialed for the new cwd through the trust gate (the new workspace's **`.coddy/mcp.json`** is merged and gated fresh, a project declaration staying cold under **`mcp.project_trust: ask`** until approved) while the previous workspace's configured clients are closed; ACP client-supplied servers are preserved. A failed dial warns and continues rather than failing the switch. The new cwd persists in **`session.json`**. **`{"branch":b}`** checks the branch out in place and runs the same workspace-scoped reload (a checkout can change **`.coddy/mcp.json`**, skills, rules or hooks under the same cwd); if the branch is already checked out in another worktree (including the main one) the session cwd jumps there instead. A **`b`** that exists only on a remote (an entry of **`remote_branches`**) creates the local branch tracking the remote one - **`origin`**'s when **`origin`** has it, else that of the first remote by name. A **`b`** written as a remote-tracking branch (**`<remote>/<branch>`**) with no local branch of that name means the local **`<branch>`** tracking that remote: created when it does not exist, the existing one when it already tracks that remote branch, and **`409`** when an unrelated local branch of that name is in the way. The in-place and worktree rules then apply to that local branch. **`{"branch":b,"worktree":true}`** ensures a feature worktree (created under **`<repo>/.coddy/worktrees/<branch>/`**, below a folder that carries its own **`.gitignore`**, so the worktrees never show up as untracked in the main checkout) and moves the session cwd into it. With remotes configured, creation requires a successful `origin` refresh and a new local branch starts from the fresh default branch. Without remotes, a new branch starts from `HEAD`. With either Git backend, a branch that exists only on `origin` is checked out from `origin/<branch>` with tracking, an existing local branch is reused at its own tip, and a worktree already holding the branch is reused. Reuse works offline. The default branch itself, a local branch tracking it, and a branch checked out in the main checkout (so **`worktree:true`** on the current branch) are all refused with **`409`**. Session is created on demand (draft flow). The workspace is chosen **once per session**: as soon as the conversation has messages, or a turn is in flight, any switch yields **`409`**. Responds with the fresh workspace context (same shape as **`GET /coddy/workspace/context`** plus **`id`**). **`400`** for a missing folder or branch switch outside git; **`409`** on git checkout/worktree failures or a locked workspace. **`409`** also for a subagent child session, whose transcript is read-only and whose workspace belongs to its parent's turn. |
 | POST | **`/coddy/sessions/{id}/cancel`** | Best-effort cancel of an in-flight ReAct turn or streamed direct completion. Optional JSON body **`{"continue_queue":true}`** requests a queue continuation. An empty body (EOF), **`null`**, **`{}`** or **`{"continue_queue":false}`** keeps full cancellation (**ACP `session/cancel`**): unread steer messages are dropped and after-turn messages stay idle. Invalid JSON or a non-boolean **`continue_queue`** returns **`400`**. The response boolean **`queueContinued`** is **`true`** only when the server accepts a continuation for an eligible in-process ordinary profile prompt run with a waiting queue; see [Message queue](../features/message-queue.md#turn-boundaries-and-stop). Otherwise the request falls back to full cancellation. Success acknowledges the request, not completion; **`turn_ended`** or a fresh **`GET /coddy/sessions/{id}/activity`** reporting idle confirms release after full cancellation. For persisted bundles, also writes a cross-process cancel marker so another **`coddy`** process holding the turn can stop cooperatively. When the LLM had already streamed assistant tokens, the agent **persists** that partial **`assistant`** row before ending the turn (**`StopReasonCancelled`**). Optional **`X-Coddy-Session-ID`** must match **`{id}`** when present. **`404`** when no live or persisted bundle exists under that **`id`** (session store required for cold loads). |
-| POST | **`/coddy/sessions/{id}/compact`** | Compacts new history since the last summary and inserts one summary row immediately after the messages it covers; later LLM prompts replay the chain of summary rows plus the kept tail (above 33% of the window, Coddy looks for at least two adjacent summaries of equal depth between the first and newest active summaries and leaves both ends untouched), while **`GET .../messages`** keeps every original row. This is a **manual** trigger, so it **forces** compaction: it folds whatever exists even when the conversation is shorter than the keep-recent boundary (**`compaction.keep_recent_turns`**, default **2** user turns), reducing the kept tail as needed. Equivalent to the built-in **`/compact`** prompt command (which additionally accepts trailing summarizer instructions, e.g. **`/compact focus on file paths`**). Optional body **`{"instructions":"...","model":"...","reasoning":"..."}`**: **`model`** is the command's **`--model`**, the summarizer for this one compaction - a **`models[].model`** in any letter case, its name without the provider, or a part of one that matches exactly one configured model; the configured chain stays behind it as the fallback. **`reasoning`** is the command's **`--reasoning`**, the level the summary is written at: one the summarizer offers (the model **`model`** names, else **`compaction.model`**, else the session's), or **`default`** for its own; fallback models that do not offer it run at their own. It runs as a turn of the session: **`GET /coddy/events`** carries **`turn_started`** / **`turn_ended`** for it, so another client viewing the session reloads its transcript and the smaller context stats. A history larger than the summarizer's own context window is folded in several passes instead of being refused, each pass carrying the summary so far, and the progress reaches every client of the session as a **`compact_context`** tool-call row. **`200`** **`{"compacted":true,"summary","compacted_messages","kept_messages","model","steps"}`** (**`steps`** is the number of summarization calls: **1** while the history fits one request); **`200`** **`{"compacted":false,"reason":"nothing_to_compact"}`** only when there is no prior conversation to fold, or nothing since the last summary row; **`400`** when **`compaction.enable`** is **false**, the body is malformed, **`model`** names no configured model or more than one, or **`reasoning`** is a level the summarizer does not offer (checked before the session is admitted, so nothing is compacted and no turn starts); **`404`** unknown session; **`409`** while another agent turn holds the composer lock or the session is being deleted, and **`409`** for a child session spawned by **`spawn_agent`** (read-only transcript). |
+| POST | **`/coddy/sessions/{id}/compact`** | Compacts new history since the last summary and inserts one summary row immediately after the messages it covers; later LLM prompts replay the chain of summary rows plus the kept tail (above 33% of the window, Coddy looks for at least two adjacent summaries of equal depth between the first and newest active summaries and leaves both ends untouched), while **`GET .../messages`** keeps every original row. This is a **manual** trigger, so it **forces** compaction: it folds whatever exists even when the conversation is shorter than the keep-recent boundary (**`compaction.keep_recent_turns`**, default **2** user turns), reducing the kept tail as needed. Equivalent to the built-in **`/compact`** prompt command (which additionally accepts trailing summarizer instructions, e.g. **`/compact focus on file paths`**). Optional body **`{"instructions":"...","model":"...","reasoning":"..."}`**: **`model`** is the command's **`--model`**, the summarizer for this one compaction - a **`models[].model`** in any letter case, its name without the provider, or a part of one that matches exactly one configured model; the configured chain stays behind it as the fallback. **`reasoning`** is the command's **`--reasoning`**, the level the summary is written at: one the summarizer offers (the model **`model`** names, else **`compaction.model`**, else the session's), or **`default`** for its own; fallback models that do not offer it run at their own. It runs as a turn of the session: **`GET /coddy/events`** carries **`turn_started`** / **`turn_ended`** for it, so another client viewing the session reloads its transcript and the smaller context stats. A history larger than the summarizer's own context window is folded in several passes instead of being refused, each pass carrying the summary so far, and the progress reaches every client of the session as a **`compact_context`** tool-call row. **`200`** **`{"compacted":true,"summary","compacted_messages","kept_messages","model","steps"}`** (**`steps`** is the number of summarization calls: **1** while the history fits one request); **`200`** **`{"compacted":false,"reason":"nothing_to_compact"}`** only when there is no prior conversation to fold, or nothing since the last summary row; **`400`** when **`compaction.enable`** is **false**, the body is malformed, **`model`** names no configured model or more than one, or **`reasoning`** is a level the summarizer does not offer (checked before the session is admitted, so nothing is compacted and no turn starts); **`404`** unknown session; **`409`** while another agent turn holds the composer lock or the session is being deleted, and **`409`** for a child or archived chat. |
 | DELETE | **`/coddy/sessions/{id}`** | Removes the session tree: the session plus every child session spawned by **`spawn_agent`** (found by **`parentSessionId`**, nested descendants included). The task representing each child run is stopped and awaited first, root to leaf, then every remaining background task of every node. The bundles are removed deepest first, with the requested session last. The server holds prompt locks where supported and refuses detected foreign active process tasks, but cannot exclude arbitrary writers. Each bundle goes entirely (including `tool_calls/`, `stats.json`, and task logs) together with its in-memory MCP clients. Deleting a child session directly removes that child and its own descendants and stops its task in the parent's tasks drawer. An active turn of any node in this process is cancelled and awaited before anything is removed, and a local turn that arrives during the deletion is refused. **`200`** **`{"object":"coddy.session_deleted","id"}`**, also for an id with no bundle on disk; **`400`** for a malformed id, **`409`** when a cancelled turn or stopped task does not settle, the tree keeps growing, another process holds a prompt lock, or a foreign active process task is detected. The response identifies the affected session for unsettled tasks and foreign work; no bundles are removed on these conflicts. **`500`** for an unexpected failure. A failure during removal may leave files or descendant bundles partially deleted; a preflight failure removes no bundles. |
 | POST | **`/coddy/sessions/pins/reorder`** | **`{"ids":[...]}`**, the pinned sessions top first, rewrites **`pinnedRank`** so the listing reads in that order. The **whole** order travels rather than the id that moved: a list rewritten from what the client was looking at cannot interleave with a concurrent change into an order nobody asked for. Every id is checked before anything is written - valid, stored, **pinned**, listed once - so a **`400`** leaves every pin where it was. A session pinned afterwards goes **above** them all, and unpinning forgets the placement, so pinning again is a new pin rather than a return to an old seat. |
 | POST | **`/coddy/sessions/bulk-delete`** | Removes several session trees in one request, each with the semantics of **`DELETE /coddy/sessions/{id}`** (background tasks and subagent children stopped, bundles removed deepest first). Body is either **`{"ids":[...]}`** (scope **`ids`**, the default), **`{"scope":"all"}`** or **`{"scope":"archived"}`**, either scope with an optional **`"except":[...]`** list of ids to keep. Both scopes are resolved **server side** against the session listing (scheduler runs excluded, subagent children going with their parents), so they mean the whole stored history rather than the page the client has loaded - which is what makes "delete everything but the conversation I am in" expressible at all. **`all`** reaches into the archive as well, since a scope that left sessions behind because they were put aside would not be the whole history; **`archived`** empties the archive and touches nothing else. An **`except`** entry is a promise that the session survives, so it is checked **before anything is removed**: a malformed id, or one with no bundle on disk, is a **`400`** and nothing is deleted - a misspelt exception would otherwise turn *keep this one* into *delete everything*. Sparing a session spares its **ancestors** too, because the delete takes a whole tree: excepting a child keeps the parent it hangs from (the listing names the parent, not the child). One id that cannot be removed does not abandon the rest: **`200`** **`{"object":"coddy.sessions_bulk_deleted","requested","deleted":[...],"failed":[{"id","error"}]}`** lists both, so a table drops the rows that went and keeps the others with their reason; a **`failed`** entry carries a safe description of a retryable conflict and a generic **`delete failed`** for anything else, which is logged rather than returned. A failure during removal can leave that tree partially deleted; a preflight failure removes none of its bundles. A duplicate id is deleted once (**`requested`** counts what was attempted), and an id with no bundle on disk counts as deleted, as the single-session route also answers **`200`** for it. **`400`** for a malformed body, an empty **`ids`** list, an unknown **`scope`**, an invalid session id, **`ids`** sent together with a scope, **`except`** sent beside an **`ids`** list, or an **`except`** entry that names no stored session. The bundled UI sends **`ids`** for the rows an operator ticked - the conversation on screen is never one of them - and **`scope: "archived"`** with that conversation in **`except`** for its *empty the archive* action, so the protection of the open chat holds for a scope the server resolves; **`scope: "all"`** is there for a client that wants the whole stored history without paging through it. |
-| POST | **`/coddy/sessions/{id}/rewind`** | Truncates the session's history at one user message, in place. Body **`{"userMessageIndex":N}`** (0-based over **`user`** rows): the messages after that user message and their **`ui_log`** rows leave the history, their **`tool_calls/`** records move into the bundle's undo snapshot, and a pending permission prompt of a removed call is dropped, **`messagesRev`** bumps, and a **`session_rewound`** event is published to **`GET /coddy/events`** so every surface holding the session reloads the kept prefix. **`200`** **`{"object":"coddy.session_rewound","sessionId","messagesRev"}`**; **`400`** for a malformed id, an invalid JSON body or an out-of-range index, **`404`** for an unknown session, **`409`** for a read-only transcript (a subagent child or a scheduler job's session) or a turn in flight - the answer names which. The cut tail is kept in the bundle until **`POST .../rewind/undo`** takes it back or it stops applying. |
-| POST | **`/coddy/sessions/{id}/rewind/undo`** | Takes the last rewind back. A turn running in the session (the edited prompt) is cancelled first and awaited, whatever was appended after the cut is dropped, and the cut messages, their **`ui_log`** rows and **`tool_calls/`** records come back; **`messagesRev`** bumps and **`session_rewound`** is published as for a rewind. Available while **`GET .../messages`** carries **`rewindUndo`**: until a second prompt follows the edited one, another rewind replaces it, or the kept prefix changes (a compaction). File changes the removed turns made are not reverted. No body. **`200`** **`{"object":"coddy.session_rewind_undone","sessionId","messagesRev"}`**; **`400`** for a malformed id, **`404`** for an unknown session, **`409`** when there is nothing to undo, the turn did not stop, or the transcript is read-only. |
+| POST | **`/coddy/sessions/{id}/rewind`** | Truncates the session's history at one user message, in place. Body **`{"userMessageIndex":N}`** (0-based over **`user`** rows): the messages after that user message and their **`ui_log`** rows leave the history, their **`tool_calls/`** records move into the bundle's undo snapshot, and a pending permission prompt of a removed call is dropped, **`messagesRev`** bumps, and a **`session_rewound`** event is published to **`GET /coddy/events`** so every surface holding the session reloads the kept prefix. **`200`** **`{"object":"coddy.session_rewound","sessionId","messagesRev"}`**; **`400`** for a malformed id, an invalid JSON body or an out-of-range index, **`404`** for an unknown session, **`409`** for a child or archived transcript or a turn in flight - the answer names which. The cut tail is kept in the bundle until **`POST .../rewind/undo`** takes it back or it stops applying. |
+| POST | **`/coddy/sessions/{id}/rewind/undo`** | Takes the last rewind back. A turn running in the session (the edited prompt) is cancelled first and awaited, whatever was appended after the cut is dropped, and the cut messages, their **`ui_log`** rows and **`tool_calls/`** records come back; **`messagesRev`** bumps and **`session_rewound`** is published as for a rewind. Available while **`GET .../messages`** carries **`rewindUndo`**: until a second prompt follows the edited one, another rewind replaces it, or the kept prefix changes (a compaction). File changes the removed turns made are not reverted. No body. **`200`** **`{"object":"coddy.session_rewind_undone","sessionId","messagesRev"}`**; **`400`** for a malformed id, **`404`** for an unknown session, **`409`** when there is nothing to undo, the turn did not stop, or the chat is archived or belongs to a child. |
 | POST | **`/coddy/sessions/{id}/changes/delete`** | Deletes the named files of the current change set without restoring **`HEAD`**. The body is **`{"paths":[...]}`** with at least one path exactly as the list reports it. An added file disappears from the change set; a tracked file remains as a deletion. Unknown, unchanged, ignored, missing, empty or traversing paths are refused before any deletion, with the same body validation, workspace and running-turn guards as revert. Success returns **`{"object":"coddy.session_changes_deleted","sessionId","at"}`** and publishes **`session_changes`**. |
 | GET | **`/coddy/sessions/{id}/changes`** | What git reports for the session's folder: every tracked file that differs from **`HEAD`**, staged or not, and every new file git does not ignore, whoever made the change. Nothing is recorded per turn. When the session runs in a subfolder of a repository only that subfolder is reported, by paths relative to it. Without the **`git`** binary on PATH the server answers through its built-in implementation (go-git), which detects no renames: a staged rename reads as a deletion plus an addition. JSON **`{"object":"coddy.session_changes","sessionId","vcs","files":[{"path","status","additions","deletions","binary","truncated","digest","image","beforeImage","afterImage","beforeSize","afterSize"}],"totals":{"files","additions","deletions"},"skipped"}`** with **`status`** one of **`added`** / **`modified`** / **`deleted`**. **`digest`** is the SHA-256 of the status and both raw versions. **`image`** marks a supported raster image on either side, with exact raw byte counts in **`beforeSize`** and **`afterSize`** and per-side markers in **`beforeImage`** and **`afterImage`**. **`vcs`** is **`git`**, or empty when the folder is in no repository, and the set is then empty. New files are read up to 500 of them and 2 MB each, regular files only; **`skipped`** counts the ones left out, a symbolic link and a repository nested in the folder (one entry, never read) included. In a repository with no commit yet, every file of the index is an addition. A **`binary`** file carries no line counts and no patch. **`?include=patch`** adds the unified diff, **`?include=content`** the decoded **`before`** (at **`HEAD`**) / **`after`** (in the working copy) sides, and the two combine comma-separated. A patch cut short at 256 KB sets **`truncated`** while the line counts still describe the whole file. |
 | GET | **`/coddy/sessions/{id}/changes/file?path=`** | One file of the same set, always with **`patch`**, decoded text **`before`** and **`after`**, and the same digest and image metadata as the list; only that file is read. **`path`** is matched against what git reports, never resolved on disk, so an unchanged, ignored, unknown or traversing path is **`404`**; either separator names the same file. A missing **`path`** is **`400`**. With **`side=before|after`** and **`raw=1`** the route returns that image side's exact bytes with its detected **`image/*`** content type. **`side`** defaults to **`before`**. A missing side is **`404`**, a non-image raw request or an invalid **`side`** is **`400`**. |
@@ -23160,7 +23366,7 @@ After a successful stats write for a session with known usage, `token_usage` als
 | POST | **`/coddy/sessions/{id}/plan/archive`** | Archives active todos like **`coddy_todo_plan_archive`**. |
 | GET/POST | **`/coddy/sessions/{id}/plans`** | List or create design plan files **`plans/<slug>.plan.md`** (bundled UI; not core ACP). |
 | GET/PUT/DELETE | **`/coddy/sessions/{id}/plans/{slug}`** | Read, autosave, or discard a design plan file. |
-| PATCH | **`/coddy/sessions/{id}/plans/{slug}`** | Body **`{"runPlan":true}`** runs **`RunPlan`** (sync), which switches the session to **`agent`** mode. This route uses the plain prompt and selects it for later HTTP wakes. Prefer **`POST /v1/responses`** with **`metadata.runPlanSlug`** for streaming. **`409`** while the session is in **`ask`** mode (read-only: switch the mode first, then run); the same request through **`metadata.runPlanSlug`** or an **`@plans/...`** mention is refused or read-only the same way. **`409`** also for a child session spawned by **`spawn_agent`** (read-only transcript). |
+| PATCH | **`/coddy/sessions/{id}/plans/{slug}`** | Body **`{"runPlan":true}`** runs **`RunPlan`** (sync), which switches the session to **`agent`** mode. This route uses the plain prompt and selects it for later HTTP wakes. Prefer **`POST /v1/responses`** with **`metadata.runPlanSlug`** for streaming. **`409`** while the session is in **`ask`** mode (read-only: switch the mode first, then run); the same request through **`metadata.runPlanSlug`** or an **`@plans/...`** mention is refused or read-only the same way. **`409`** also for a child session. An archived session cannot start a plan (**409**). |
 
 Cursor's model routes run `agent models`, preserving any bracketed IDs the CLI lists. The CLI does not list the available values for each model parameter; enter supported overrides as part of the model ID. Personal Cursor CLI usage is unsupported; team spending can be checked separately as described above. Status and logout accept `?proxy=`; login and draft model discovery accept `proxy` in JSON. Omit it to keep a saved row's setting, send an empty value or `inherit` to follow the process proxy, or send `none` to connect directly. Explicit proxy URLs for the CLI must use HTTP or HTTPS. Coddy does not read or copy Cursor credentials.
 
@@ -23246,7 +23452,7 @@ curl -fS -H 'Content-Type: application/zip' --data-binary @session.zip \
 
 The server accepts PNG, JPEG, GIF and WebP pictures when the declared MIME type matches the format detected from the bytes. Pictures require `multimodal: true` on the child's effective model. SVG (`image/svg+xml`) follows the text path. Text files do not require a multimodal model. Coddy includes up to 64 KiB of UTF-8 text without NUL bytes per file in the prompt. It names PDFs and other non-text files without inlining their contents. The full files are saved in the child's session assets when the child processes the message.
 
-This route is for native delegated children with `subagent.directMessage`. A locally active child receives steering in its current run at any nesting depth. Cursor CLI and ACP children read it in their next provider prompt, without interrupting the current prompt. A stop or step limit can discard unread steering. Only finished native children with a promptable immediate parent can resume under that parent's restrictions. Scheduler and system runs and live runs owned by another process stay read-only. Admission is checked again on send. Generic prompt routes still refuse child sessions.
+This route accepts messages for child sessions, including scheduler and system runs. A locally active child, including a scheduler or system run and a child at any nesting depth, can receive operator steering in its current run. Cursor CLI and ACP read it in their next provider prompt; a stop or step limit can discard unread steering. A finished ordinary delegated child resumes through its original promptable parent under its checks and tool limits. Finished scheduler, system, nested, ACP and other children can instead continue with a restricted turn in the same transcript; this creates no scheduler run or unattended grants, and offers no tools when the original delegation cannot safely be recreated. Admission can still fail for an archived, busy, foreign-owned or deleted session, or for permissions. Generic prompt routes still refuse child sessions.
 
 ### Wallpaper gallery
 
@@ -23419,6 +23625,30 @@ These **`/coddy/sessions/{id}/memory/*`** routes register only when **`coddy`** 
 | POST | **`/coddy/sessions/{id}/memory/dir`** | JSON **`{"root","path"}`** for new subdirectory. |
 | DELETE | **`/coddy/sessions/{id}/memory/file`** | Query **`root`** + **`path`**. Removes a **`.md` / `.txt`** file or deletes a directory tree recursively. **`400`** when **`path`** targets the memory root itself. |
 
+### Swarm evaluations
+
+`POST /coddy/swarm/evals` (build tags `http swarm`) requires the destination's explicit
+HTTP bearer and YAML-only `swarm.allow_remote_evals: true` (default `false`). JSON settings
+saves cannot enable it. The request must be a single object with nonblank JavaScript `code`
+(up to 64 KiB in UTF-8) and optional integer `timeout_seconds` (1-60, default 60). Unknown or
+duplicate fields, null values and trailing JSON are rejected. For example:
+
+```json
+{"code":"return await tools.call(\"read\",{path:\"status.txt\"})","timeout_seconds":10}
+```
+
+HTTP 200 contains `{"result": ...}` with the raw JSON value, or `{"error":"..."}` on an
+evaluation failure. Invalid requests get 400, an absent or unaccepted HTTP bearer gets 401,
+and disabled evaluations or a refused origin get 403. No model is called. The script can
+only `read`, `glob`, `grep` or `print_tree` in the destination workspace. It cannot use MCP,
+writes, shell commands or the network.
+
+`POST /swarm/peers/evals` on the parent relay uses a live agent registration, not its HTTP
+client token. Send the registered name as `X-Coddy-Swarm-Node` and the lease secret as the
+bearer. Add `"to":"lower/leaf"` to the request object, taking the route from `GET /swarm/peers`.
+This peer route is unavailable with insecure open registration. See [Swarm](../operate/swarm.md#read-only-scripts-on-other-nodes)
+for hop limits, target credentials and which tiers are visible.
+
 ### Scheduler REST (**`-tags=http,scheduler`**)
 
 Paths are **missing** from a plain **`http`** build and from OpenAPI when **scheduler** is not linked (client **404**). When linked, responses use the same **`ErrorEnvelope`** JSON as other **`/coddy`** routes. **`503`** when **`scheduler.enable`** is false for that process. Handlers plus merged scheduler OpenAPI fragments live in **`external/httpserver/scheduler_http.go`** (**`http`**,**`scheduler`**); **`scheduler_http_stub.go`** registers nothing when **scheduler** is omitted.
@@ -23437,10 +23667,10 @@ Paths are **missing** from a plain **`http`** build and from OpenAPI when **sche
 | POST | **`/coddy/scheduler/jobs/{job_id}/trust`** | **`scope=project`** only. Approves the project job for its workspace: body **`{ digest }`**, the **`digest`** the client showed; the receipt in **`${CODDY_HOME}/scheduler-trust.json`** binds the workspace, the job id and that digest. **`409`** when the file changed since (the digest no longer matches) or the job is a conflict or invalid; **`400`** for a user job or under **`scheduler.project_trust: deny`**. |
 | POST | **`/coddy/scheduler/jobs/{job_id}/untrust`** | **`scope=project`** only. Withdraws the approval: **`{ trusted: false, removed }`**. |
 | POST | **`/coddy/scheduler/jobs/{job_id}/cancel`** | Stops the run in flight through the pool; the run is recorded as **`stopped`**. JSON **`{ cancelled: bool }`**, **false** when the job was not running. |
-| GET | **`/coddy/scheduler/jobs/{job_id}/runs`** | The runs of the job, newest first: **`{ object, job_id, session_id, runs[] }`** where **`session_id`** is the job session and each row carries **`task_id`** (the task under the job session), **`session_id`** (the **run** session, read-only; **`GET /coddy/sessions/{session_id}/messages`** is its transcript and names the job in its **`subagent.scheduler`** block), **`job_session_id`**, **`trigger`** (**`cron`** / **`manual`**), **`status`** (**`running`**, **`succeeded`**, **`failed`**, **`timed_out`**, **`stopped`**, **`orphaned`**), **`running`**, **`started_at`**, **`ended_at`**, **`elapsed_seconds`**, **`error`**, **`label`**. **`limit`** query (default **50**, max **100**). The same rows are the **`kind: "agent"`** tasks of **`GET /coddy/sessions/{job session}/background-tasks`**, which is what the runs panel polls (and whose **`…/stop`** is the panel's Stop). |
+| GET | **`/coddy/scheduler/jobs/{job_id}/runs`** | The runs of the job, newest first: **`{ object, job_id, session_id, runs[] }`** where **`session_id`** is the job session and each row carries **`task_id`** (the task under the job session), **`session_id`** (the **run** session; **`GET /coddy/sessions/{session_id}/messages`** is its transcript and names the job in its **`subagent.scheduler`** block), **`job_session_id`**, **`trigger`** (**`cron`** / **`manual`**), **`status`** (**`running`**, **`succeeded`**, **`failed`**, **`timed_out`**, **`stopped`**, **`orphaned`**), **`running`**, **`started_at`**, **`ended_at`**, **`elapsed_seconds`**, **`error`**, **`label`**. **`limit`** query (default **50**, max **100**). The same rows are the **`kind: "agent"`** tasks of **`GET /coddy/sessions/{job session}/background-tasks`**, which is what the runs panel polls (and whose **`…/stop`** is the panel's Stop). |
 | DELETE | **`/coddy/scheduler/jobs/{job_id}/runs`** | Clears every finished run of the job, task records and transcripts: **`{ cleared: n }`**. A run in flight stays. The session's own **`DELETE …/background-tasks`** would leave the transcripts behind, so the panel's Clear comes here. |
 
-Process logs for scheduler stay short; a run's full trace is its run session under the job session's bundle (**`<job session>/subagents/<run session>/`**), and the job session itself answers **`409`** to any prompt.
+Process logs for scheduler stay short; a run's full trace is its run session under the job session's bundle (**`<job session>/subagents/<run session>/`**), and the job session accepts ordinary prompts when not archived.
 
 > **Inline-file capability:** `POST /v1/responses` accepts `inline_files` only when the effective YAML model has **`multimodal: true`**. A non-empty list supplied for a non-multimodal model is refused with **400** and **`error.param`** **`inline_files`** before the provider or session assets/history are touched.
 
@@ -23463,6 +23693,10 @@ Process logs for scheduler stay short; a run's full trace is its run session und
 Chat Completions and profile Responses non-stream replies include **`metadata`** with **`model`** set to the effective YAML backend selector (**`api_model`** may expose the REST model id).
 
 ## Sessions and headers
+
+For delegated `POST /v1/responses` calls, Coddy sends the optional `X-Coddy-Swarm-Depth`
+header with depth `1` or `2`. A turn at depth `2` cannot dispatch more work through
+`swarm_dispatch`. Omit this header on ordinary calls. It does not grant authorization.
 
 For `agent`, `plan` and `ask` turns, the remote interactive console sends `metadata.surface: "console"`. This asks the server to suggest a title and tags for a new session from its first prompt. The web UI uses `/coddy/describe` separately. Omitting `surface` starts no automatic naming request.
 
@@ -24169,7 +24403,7 @@ Stop reasons: `end_turn` | `max_tokens` | `max_turns` | `agent_refused` | `cance
 
 Nothing protocol-level changes when the agent delegates to a subagent (`docs/features/subagents.md`). The parent's `tool_call` / `tool_call_update` rows carry the `spawn_agent` call and its result; the child runs in its own session and **its updates never reach the ACP client**: the child's progress goes to the background task's output log, so an editor is never sent `session/update` for a session id it did not create. The one message a client can receive on a child's behalf is a `session/request_permission` while the spawning turn is still in flight; it arrives with the **parent's** `sessionId` and a `toolCall.title` prefixed `[subagent <name>]`, and is answered like any other. After that turn has returned, a child's requests are denied without reaching the client.
 
-ACP treats child sessions as read-only transcripts. `session/list` omits them, `session/load` replays one like any other bundle, and `session/prompt` against a child's id returns an error naming the parent (`subagent sessions are read-only transcripts: sess_… belongs to sess_…`); the run-plan `_meta` hook is covered by the same guard. Nothing about the id says which is which - the bundle's `subagentRun` metadata does.
+ACP treats child sessions as read-only transcripts. `session/list` omits them, `session/load` replays one like any other bundle, and `session/prompt` against a child's id returns an error naming the parent (`child sessions require the subagent-message route: sess_… belongs to sess_…`); the run-plan `_meta` hook is covered by the same guard. Nothing about the id says which is which - the bundle's `subagentRun` metadata does.
 
 ### `session/cancel`
 
@@ -26702,7 +26936,7 @@ Maintains the state for each conversation session:
 - Working directory
 - Active context (skills + project rules in separate prompt sections)
 - In-memory plan entries for todo tools (**`session.Plan`**), mirrored to **`todos/active.md`** when persistence is enabled (**`filesystem.go`**)
-- Child sessions for subagent runs (**`subagent.go`**): **`CreateSubagentSession`**, **`RunSubagentTurn`** and **`RetireSubagentSession`** implement **`agent.SubagentRuntime`**, so a child is created, run for its one turn and retired through the manager, never built inside the agent. A child carries an ordinary **`sess_`** id and its bundle is written **inside its parent's**, under **`session.ChildSessionsDirName`** (**`subagents/`**), by **`FileStore.EnsureChildLayout`**; **`FileStore.SessionPath`** resolves a nested id from an index the store fills as bundles are created and, for a bundle written by an earlier process, by walking the root. Every prompt path against a child answers **`ErrSubagentReadOnly`** (**409** over HTTP), decided on the bundle's **`subagentRun`** metadata rather than on the shape of its id; Statistics enumerates nested bundles separately when importing usage; **`SessionTree`** / **`DeleteSessionTree`** walk that directory tree and remove a parent together with its descendants, stopping their tasks first. See **`docs/features/subagents.md`**.
+- Child sessions for subagent runs (**`subagent.go`**): **`CreateSubagentSession`**, **`RunSubagentTurn`** and **`RetireSubagentSession`** implement **`agent.SubagentRuntime`**, so a child is created, run for its one turn and retired through the manager, never built inside the agent. A child carries an ordinary **`sess_`** id and its bundle is written **inside its parent's**, under **`session.ChildSessionsDirName`** (**`subagents/`**), by **`FileStore.EnsureChildLayout`**; **`FileStore.SessionPath`** resolves a nested id from an index the store fills as bundles are created and, for a bundle written by an earlier process, by walking the root. Ordinary prompt paths against a child answer **`ErrSubagentReadOnly`** (**409** over HTTP), decided on the bundle's **`subagentRun`** metadata rather than on the shape of its id; the dedicated `subagent-message` route admits steering, resumption or restricted continuation; Statistics enumerates nested bundles separately when importing usage; **`SessionTree`** / **`DeleteSessionTree`** walk that directory tree and remove a parent together with its descendants, stopping their tasks first. See **`docs/features/subagents.md`**.
 
 ### ReAct Agent Loop (`internal/agent`)
 
